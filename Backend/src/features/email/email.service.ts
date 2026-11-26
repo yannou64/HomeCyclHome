@@ -19,17 +19,29 @@ export class EmailService {
         });
     }
 
+    // Réservation confirmée (US-04) : le rendez-vous, de l'heure de début à
+    // la fin arrondie, à l'heure de Paris (fuseau d'exploitation). Jamais le
+    // technicien (RG15).
     async sendInterventionConfirmationEmail(
         to: string,
         prenom: string,
-        dateCreation: string,
+        debut: Date,
+        fin: Date,
     ): Promise<void> {
-        const date = new Date(dateCreation).toLocaleDateString('fr-FR', {
+        const enParis = { timeZone: 'Europe/Paris' } as const;
+        const date = debut.toLocaleDateString('fr-FR', {
+            ...enParis,
             weekday: 'long',
             day: 'numeric',
             month: 'long',
             year: 'numeric',
         });
+        const heure = (d: Date) =>
+            d.toLocaleTimeString('fr-FR', {
+                ...enParis,
+                hour: '2-digit',
+                minute: '2-digit',
+            });
 
         await this.mailerService.sendMail({
             to,
@@ -37,8 +49,8 @@ export class EmailService {
             text: [
                 `Bonjour ${prenom},`,
                 ``,
-                `Votre intervention a bien été enregistrée le ${date}.`,
-                `Notre équipe vous contactera prochainement pour confirmer les détails.`,
+                `Votre intervention est réservée le ${date}, de ${heure(debut)} à ${heure(fin)}.`,
+                `Vous retrouvez son détail dans « Mes interventions ».`,
                 ``,
                 `À bientôt,`,
                 `L'équipe HomeCycl'Home`,

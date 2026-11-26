@@ -1,5 +1,6 @@
 import {
     BadRequestException,
+    Body,
     Controller,
     Get,
     Param,
@@ -25,6 +26,9 @@ import { GetClientInterventionsUseCase } from '../use-cases/get-client-intervent
 import { UploadInterventionPhotosUseCase } from '../use-cases/upload-intervention-photos.use-case';
 import { GetLimiteInterventionsUseCase } from '../use-cases/get-limite-interventions.use-case';
 import { LimiteInterventionsResponseDto } from '../dto/output/limite-interventions-response.dto';
+import { ConfirmerReservationUseCase } from '../use-cases/confirmer-reservation.use-case';
+import { CreateInterventionDto } from '../dto/input/create-intervention.dto';
+import { InterventionReserveeResponseDto } from '../dto/output/intervention-reservee-response.dto';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024; // 30 Mo
@@ -38,6 +42,7 @@ export class InterventionsController {
         private readonly getClientInterventionsUseCase: GetClientInterventionsUseCase,
         private readonly uploadInterventionPhotosUseCase: UploadInterventionPhotosUseCase,
         private readonly getLimiteInterventionsUseCase: GetLimiteInterventionsUseCase,
+        private readonly confirmerReservationUseCase: ConfirmerReservationUseCase,
     ) {}
 
     @ApiOkResponse({ description: 'Liste des interventions du client' })
@@ -45,6 +50,22 @@ export class InterventionsController {
     getMyInterventions(@Req() req: Request) {
         const { userId } = req.user as { userId: string };
         return this.getClientInterventionsUseCase.execute(userId);
+    }
+
+    // Confirmation de la réservation (US-04). Session obligatoire (guard du
+    // controller, RG1) : le client est celui de la session, jamais du corps.
+    @ApiOperation({
+        summary:
+            'Confirme une réservation : rejoue les règles, attribue le technicien, écrit l’intervention et ses créneaux',
+    })
+    @ApiCreatedResponse({ type: InterventionReserveeResponseDto })
+    @Post()
+    confirmer(
+        @Req() req: Request,
+        @Body() dto: CreateInterventionDto,
+    ): Promise<InterventionReserveeResponseDto> {
+        const { userId } = req.user as { userId: string };
+        return this.confirmerReservationUseCase.execute(userId, dto);
     }
 
     // Session obligatoire (guard du controller) : le tunnel ne contrôle à

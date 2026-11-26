@@ -18,9 +18,10 @@ export type LimiteInterventions = {
     limiteAtteinte: boolean; // vrai : la confirmation refusera la réservation
 };
 
-// Réponse du backend — miroir de InterventionCreated
+// Réponse de POST /interventions (US-04) — miroir de InterventionReserveeResponseDto
 export type InterventionCreated = {
     id: string;
-    statut: 'Planifiee' | 'Terminee' | 'Annulee';
-    dateCreation: string;
+    statut: 'Planifiee';
+    debut: string; // ISO 8601
+    fin: string; // ISO 8601 — fin arrondie
 };

@@ -226,7 +226,9 @@ export function useAdminForfaits() {
 
 **Erreurs de l'API :** `getApiErrorMessage(err, 'Message par défaut')`
 (`shared/utils/apiError`) dans le `catch`. Il gère le message unique d'une exception
-métier et la liste de messages du `ValidationPipe`.
+métier et la liste de messages du `ValidationPipe`. Quand le backend joint un code
+métier au refus (`{ message, code }`), `getApiErrorCode(err)` le lit pour que
+l'écran réagisse (retour au calendrier…) sans comparer de message.
 
 **Effets et état (règle `react-hooks/set-state-in-effect`, imposée par le lint) :**
 - jamais de `setState` synchrone dans un `useEffect` ; un effet sert à se

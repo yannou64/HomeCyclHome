@@ -108,7 +108,9 @@ IUsersRepository`, l'interface importée avec `type`. Les autres dépendances
 réduite par `Pick<EmailService, …>` exige `@Inject(EmailService)`. Le module se
 contente de lister la classe. Portent toutes les vérifications et règles, et lancent
 des exceptions NestJS (`NotFoundException`, `ConflictException`,
-`ForbiddenException`…). Le test unitaire construit le use case avec `new` et un faux
+`ForbiddenException`…). Quand l'écran doit réagir à un refus précis, l'exception
+porte un code : `new ConflictException({ message, code: 'HORAIRE_INDISPONIBLE' })`
+(lu côté frontend par `getApiErrorCode`). Le test unitaire construit le use case avec `new` et un faux
 repository. Référence : module `admin`.
 
 **Mots de passe :** hachés dans le use case (`bcrypt`, coût `PASSWORD_HASH_ROUNDS`
@@ -198,6 +200,10 @@ par heure** : `shared/domain/horaires.ts` — `unHoraireParHeure(blocs, creneaux
 garde, pour chaque heure de début, le bloc du technicien le moins chargé du jour ;
 à égalité, le premier dans l'ordre des créneaux (le repository les trie par heure
 puis par technicien). Sert à la consultation et au recalcul à la confirmation.
+**Couverture d'une adresse** : `shared/domain/couverture-zone.ts` —
+`pointDansPolygone` (ray casting) et `zoneContenant(zones, point)`. Sert à la
+vérification de couverture du tunnel et à la confirmation, qui déduit la zone de
+l'adresse au lieu de la recevoir du client.
 
 **Verrou de période.** Une transaction qui supprime ou remplace un ensemble de
 lignes que d'autres requêtes peuvent modifier en même temps (les créneaux d'une

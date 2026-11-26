@@ -6,8 +6,17 @@ import type {
     GetAdminInterventionsParams,
     ForfaitReservation,
     ZoneReservation,
+    InterventionPlanifiee,
+    ReservationBloc,
+    ResultatReservation,
+    ZoneAvecTrace,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
+import {
+    estEtatModifieEntreTemps,
+    exigerLignesModifiees,
+} from '../../../shared/database/ecriture-conditionnelle';
+import { ajouterAuCommentaire } from '../../../shared/database/commentaire-partage';
 import type { InterventionListItemResponseDto } from '../dto/output/intervention-list-item-response.dto';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
@@ -35,6 +44,239 @@ function zoneDe(creneaux: { zone: { id: string; nom_zone: string } }[]) {
 @Injectable()
 export class InterventionsPrismaRepository implements IInterventionsRepository {
     constructor(private readonly prisma: PrismaService) {}
+
+    // --- Confirmation ---
+
+    async listerPlanifieesDuClient(
+        clientId: string,
+    ): Promise<InterventionPlanifiee[]> {
+        const interventions = await this.prisma.intervention.findMany({
+            where: { client_id: clientId, statut: 'Planifiee' },
+            select: { date_prevue: true, duree_minutes_snapshot: true },
+        });
+        return interventions.map((i) => ({
+            datePrevue: i.date_prevue,
+            dureeMinutes: i.duree_minutes_snapshot,
+        }));
+    }
+
+    async cycleAppartientAuClient(
+        cycleId: string,
+        clientId: string,
+    ): Promise<boolean> {
+        const n = await this.prisma.cycle.count({
+            where: { id: cycleId, utilisateur_id: clientId },
+        });
+        return n === 1;
+    }
+
+    async trouverMarqueEtType(
+        marqueId: string,
+        typeCycleId: string,
+    ): Promise<{ marque: string; type: string } | null> {
+        const [marque, type] = await Promise.all([
+            this.prisma.marque.findUnique({
+                where: { id: marqueId },
+                select: { libelle: true },
+            }),
+            this.prisma.typeCycle.findUnique({
+                where: { id: typeCycleId },
+                select: { libelle: true },
+            }),
+        ]);
+        return marque && type
+            ? { marque: marque.libelle, type: type.libelle }
+            : null;
+    }
+
+    async trouverAdresseDuClient(
+        adresseId: string,
+        clientId: string,
+    ): Promise<{ latitude: number; longitude: number } | null> {
+        // Une adresse est partagée : c'est le lien PeutSeSituer, encore
+        // valide, qui dit qu'elle appartient au client
+        const lien = await this.prisma.peutSeSituer.findFirst({
+            where: {
+                adresse_id: adresseId,
+                utilisateur_id: clientId,
+                is_valide: true,
+            },
+            select: {
+                adresse: { select: { latitude: true, longitude: true } },
+            },
+        });
+        return lien
+            ? {
+                  latitude: Number(lien.adresse.latitude),
+                  longitude: Number(lien.adresse.longitude),
+              }
+            : null;
+    }
+
+    async trouverZonesActives(): Promise<ZoneAvecTrace[]> {
+        const zones = await this.prisma.zone.findMany({
+            where: { is_active: true },
+            select: {
+                id: true,
+                points: {
+                    orderBy: { ordre: 'asc' },
+                    select: { latitude: true, longitude: true },
+                },
+            },
+        });
+        return zones.map((z) => ({
+            id: z.id,
+            points: z.points.map((p) => ({
+                latitude: Number(p.latitude),
+                longitude: Number(p.longitude),
+            })),
+        }));
+    }
+
+    async trouverClient(
+        clientId: string,
+    ): Promise<{ email: string; prenom: string } | null> {
+        return this.prisma.utilisateur.findUnique({
+            where: { id: clientId },
+            select: { email: true, prenom: true },
+        });
+    }
+
+    async reserverBloc(d: ReservationBloc): Promise<ResultatReservation> {
+        try {
+            // Tout ou rien (RG23) : une exception dans le callback annule
+            // toutes les écritures, cycle et adresse compris (CA18)
+            const interventionId = await this.prisma.$transaction(
+                async (tx) => {
+                    // Cycle nouveau : créé pour ce client (CA12)
+                    const cycleId =
+                        'cycleId' in d.cycle
+                            ? d.cycle.cycleId
+                            : (
+                                  await tx.cycle.create({
+                                      data: {
+                                          libelle: d.cycle.nouveau.libelle,
+                                          utilisateur_id: d.clientId,
+                                          marque_id: d.cycle.nouveau.marqueId,
+                                          type_cycle_id:
+                                              d.cycle.nouveau.typeCycleId,
+                                      },
+                                      select: { id: true },
+                                  })
+                              ).id;
+
+                    // Adresse autocomplétée : retrouvée par son google_place_id
+                    // ou créée, puis reliée au client s'il ne l'est pas (CA13)
+                    let adresseId: string;
+                    if ('adresseId' in d.adresse) {
+                        adresseId = d.adresse.adresseId;
+                    } else {
+                        const a = d.adresse.nouvelle;
+                        adresseId = (
+                            await tx.adresse.upsert({
+                                where: { google_place_id: a.googlePlaceId },
+                                update: {},
+                                create: {
+                                    numero: a.numero,
+                                    rue: a.rue,
+                                    code_postal: a.codePostal,
+                                    ville: a.ville,
+                                    latitude: a.latitude,
+                                    longitude: a.longitude,
+                                    google_place_id: a.googlePlaceId,
+                                },
+                                select: { id: true },
+                            })
+                        ).id;
+                        const dejaReliee = await tx.peutSeSituer.count({
+                            where: {
+                                utilisateur_id: d.clientId,
+                                adresse_id: adresseId,
+                                is_valide: true,
+                            },
+                        });
+                        if (dejaReliee === 0) {
+                            await tx.peutSeSituer.create({
+                                data: {
+                                    utilisateur_id: d.clientId,
+                                    adresse_id: adresseId,
+                                },
+                            });
+                        }
+                    }
+
+                    // L'intervention naît Planifiée, avec prix, durée, technicien,
+                    // date et heure figés (RG24, CA15)
+                    const intervention = await tx.intervention.create({
+                        data: {
+                            statut: 'Planifiee',
+                            client_id: d.clientId,
+                            technicien_id: d.technicienId,
+                            cycle_id: cycleId,
+                            adresse_id: adresseId,
+                            historique_prix_forfait_id: d.prixId,
+                            duree_minutes_snapshot: d.dureeMinutes,
+                            date_prevue: d.datePrevue,
+                            commentaire_client: d.commentaire,
+                        },
+                        select: { id: true },
+                    });
+
+                    // Écriture conditionnelle (CA16, CA17) : les créneaux
+                    // d'intervention ne sont réservés que s'ils sont encore
+                    // Libres ; s'il en manque un, exception → rollback
+                    exigerLignesModifiees(
+                        await tx.creneau.updateMany({
+                            where: {
+                                id: { in: d.creneauxIntervention },
+                                technicien_id: d.technicienId,
+                                statut: 'Libre',
+                            },
+                            data: {
+                                statut: 'InterventionReservee',
+                                intervention_id: intervention.id,
+                            },
+                        }),
+                        d.creneauxIntervention.length,
+                    );
+
+                    // Déplacements : un Libre passe Déplacement, un Déplacement
+                    // déjà posé est conservé (RG10). Un créneau réservé entre-temps
+                    // ne remplit plus la condition → rollback.
+                    exigerLignesModifiees(
+                        await tx.creneau.updateMany({
+                            where: {
+                                id: { in: d.deplacements },
+                                technicien_id: d.technicienId,
+                                statut: { in: ['Libre', 'Deplacement'] },
+                            },
+                            data: {
+                                statut: 'Deplacement',
+                                intervention_id: null,
+                            },
+                        }),
+                        d.deplacements.length,
+                    );
+
+                    return intervention.id;
+                },
+            );
+            return { ok: true, interventionId };
+        } catch (err) {
+            // L'état des créneaux a changé : le use case répond par le refus
+            // « Cet horaire n'est plus disponible »
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            throw err;
+        }
+    }
+
+    async ajouterCommentaireSysteme(
+        interventionId: string,
+        entree: string,
+    ): Promise<void> {
+        // Concaténation en tête, en une requête SQL (brique partagée)
+        await ajouterAuCommentaire(this.prisma, interventionId, entree);
+    }
 
     // --- Réservation ---
 

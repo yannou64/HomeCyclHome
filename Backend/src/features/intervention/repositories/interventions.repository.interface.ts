@@ -32,7 +32,91 @@ export type ForfaitReservation = {
     prixActifId: string | null;
 };
 
+/** Intervention Planifiée du client : de quoi tester un chevauchement (RG20). */
+export type InterventionPlanifiee = { datePrevue: Date; dureeMinutes: number };
+
+/** Zone active et son tracé, pour déduire la zone d'une adresse (RG2). */
+export type ZoneAvecTrace = {
+    id: string;
+    points: { latitude: number; longitude: number }[];
+};
+
+/** Adresse issue de l'autocomplétion, à créer ou retrouver (RG21). */
+export type NouvelleAdresse = {
+    numero: string | null;
+    rue: string;
+    codePostal: string;
+    ville: string;
+    latitude: number;
+    longitude: number;
+    googlePlaceId: string;
+};
+
+/**
+ * Tout ce que la transaction de la confirmation écrit (RG23, RG24). Les ids
+ * de créneaux viennent du bloc recalculé par le use case.
+ */
+export type ReservationBloc = {
+    clientId: string;
+    technicienId: string;
+    prixId: string; // prix actif, figé (RG24)
+    dureeMinutes: number; // durée du forfait, figée (RG24)
+    datePrevue: Date; // début de l'intervention, figé (RG24)
+    commentaire: string | null;
+    // Cycle existant, ou à créer dans la transaction
+    cycle:
+        | { cycleId: string }
+        | {
+              nouveau: {
+                  marqueId: string;
+                  typeCycleId: string;
+                  libelle: string;
+              };
+          };
+    // Adresse enregistrée, ou à créer / retrouver dans la transaction
+    adresse: { adresseId: string } | { nouvelle: NouvelleAdresse };
+    creneauxIntervention: string[]; // à passer Intervention réservée
+    deplacements: string[]; // les deux déplacements, posés ou à poser
+};
+
+export type ResultatReservation =
+    { ok: true; interventionId: string } | { ok: false }; // un créneau n'était plus dans l'état attendu
+
 export interface IInterventionsRepository {
+    // --- Confirmation ---
+    listerPlanifieesDuClient(
+        clientId: string,
+    ): Promise<InterventionPlanifiee[]>;
+    cycleAppartientAuClient(
+        cycleId: string,
+        clientId: string,
+    ): Promise<boolean>;
+    /** Libellés de la marque et du type, ou null si l'un n'existe pas. */
+    trouverMarqueEtType(
+        marqueId: string,
+        typeCycleId: string,
+    ): Promise<{ marque: string; type: string } | null>;
+    /** Position d'une adresse reliée au client (lien valide), ou null. */
+    trouverAdresseDuClient(
+        adresseId: string,
+        clientId: string,
+    ): Promise<{ latitude: number; longitude: number } | null>;
+    trouverZonesActives(): Promise<ZoneAvecTrace[]>;
+    trouverClient(
+        clientId: string,
+    ): Promise<{ email: string; prenom: string } | null>;
+    /**
+     * Une seule transaction (RG23) : cycle et adresse s'ils sont nouveaux,
+     * intervention, puis créneaux par écriture conditionnelle. `ok: false` si
+     * un créneau n'était plus dans l'état attendu : rien n'est enregistré.
+     */
+    reserverBloc(data: ReservationBloc): Promise<ResultatReservation>;
+    /** Ajoute une entrée déjà formatée au commentaire partagé. */
+    ajouterCommentaireSysteme(
+        interventionId: string,
+        entree: string,
+    ): Promise<void>;
+
     // --- Réservation ---
     /** Nombre d'interventions au statut Planifiée du client (RG19). */
     compterPlanifieesDuClient(clientId: string): Promise<number>;

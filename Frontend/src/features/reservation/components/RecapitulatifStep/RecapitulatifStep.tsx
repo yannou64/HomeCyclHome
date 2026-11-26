@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useReservation } from '../../../../app/providers/reservationContext/useReservation';
 import {
     PENDING_RESERVATION_KEY,
@@ -46,7 +46,8 @@ function formatDuree(minutes: number): string {
 export function RecapitulatifStep() {
     const { adresse, cycle, forfait, creneau, commentaire, reset, goToStep } =
         useReservation();
-    const { createIntervention, isLoading, error } = useCreateIntervention();
+    const { createIntervention, isLoading, error, errorCode } =
+        useCreateIntervention();
     const navigate = useNavigate();
 
     const [showCommentForm, setShowCommentForm] = useState(false);
@@ -237,7 +238,26 @@ export function RecapitulatifStep() {
                 </div>
             )}
 
-            {error && <p className={styles.errorText}>{error}</p>}
+            {error && (
+                <div className={styles.errorText}>
+                    <p>{error}</p>
+                    {/* Bloc pris entre-temps : retour au calendrier (CA09) */}
+                    {errorCode === 'HORAIRE_INDISPONIBLE' && (
+                        <button
+                            className={styles.backButton}
+                            onClick={() => goToStep('creneau')}
+                        >
+                            Choisir un autre horaire
+                        </button>
+                    )}
+                    {/* Limite atteinte : lien vers ses interventions (CA06) */}
+                    {errorCode === 'LIMITE_ATTEINTE' && (
+                        <Link to="/interventions" className={styles.backButton}>
+                            Voir mes interventions →
+                        </Link>
+                    )}
+                </div>
+            )}
 
             <div className={styles.actions}>
                 <CTAButton onClick={handleSubmit} disabled={isLoading}>
