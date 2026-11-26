@@ -4,7 +4,10 @@ import { PrismaService } from '../../../shared/prisma/prisma.service';
 import type {
     IInterventionsRepository,
     GetAdminInterventionsParams,
+    ForfaitReservation,
+    ZoneReservation,
 } from './interventions.repository.interface';
+import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import type { InterventionListItemResponseDto } from '../dto/output/intervention-list-item-response.dto';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
@@ -32,6 +35,78 @@ function zoneDe(creneaux: { zone: { id: string; nom_zone: string } }[]) {
 @Injectable()
 export class InterventionsPrismaRepository implements IInterventionsRepository {
     constructor(private readonly prisma: PrismaService) {}
+
+    // --- Réservation ---
+
+    async trouverZone(zoneId: string): Promise<ZoneReservation | null> {
+        const zone = await this.prisma.zone.findUnique({
+            where: { id: zoneId },
+            select: { id: true, is_active: true },
+        });
+        return zone ? { id: zone.id, isActive: zone.is_active } : null;
+    }
+
+    async trouverForfait(
+        forfaitId: string,
+        a: Date,
+    ): Promise<ForfaitReservation | null> {
+        const forfait = await this.prisma.forfait.findUnique({
+            where: { id: forfaitId },
+            select: {
+                id: true,
+                duree_minutes: true,
+                is_actif: true,
+                // Prix actif à l'instant `a` : commencé, et pas encore fini
+                // (date_fin vide ou postérieure). Un prix programmé pour plus
+                // tard n'est pas encore actif.
+                historique_prix: {
+                    where: {
+                        date_debut: { lte: a },
+                        OR: [{ date_fin: null }, { date_fin: { gt: a } }],
+                    },
+                    orderBy: { date_debut: 'desc' },
+                    take: 1,
+                    select: { id: true },
+                },
+            },
+        });
+        if (!forfait) return null;
+        return {
+            id: forfait.id,
+            dureeMinutes: forfait.duree_minutes,
+            isActif: forfait.is_actif,
+            prixActifId: forfait.historique_prix[0]?.id ?? null,
+        };
+    }
+
+    async trouverCreneauxDeLaZone(
+        zoneId: string,
+        debut: Date,
+        fin: Date,
+    ): Promise<CreneauPlanifie[]> {
+        // Bornes déjà calculées en jours de Paris par le use case : ici, une
+        // simple plage d'instants UTC, [debut, fin[.
+        const creneaux = await this.prisma.creneau.findMany({
+            where: { zone_id: zoneId, date_debut: { gte: debut, lt: fin } },
+            // Heure puis technicien : un ordre stable, qui fait le « premier
+            // trouvé » de RG13 à charge égale
+            orderBy: [{ date_debut: 'asc' }, { technicien_id: 'asc' }],
+            select: {
+                id: true,
+                technicien_id: true,
+                zone_id: true,
+                date_debut: true,
+                statut: true,
+            },
+        });
+        return creneaux.map((c) => ({
+            id: c.id,
+            technicienId: c.technicien_id,
+            zoneId: c.zone_id,
+            dateDebut: c.date_debut,
+            statut: c.statut,
+        }));
+    }
 
     async getInterventionsByClientId(
         clientId: string,

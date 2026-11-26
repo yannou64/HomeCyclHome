@@ -193,7 +193,11 @@ code une fois, dans `shared/domain/`, et se teste seul. **Calcul des blocs** :
 supérieur), `finArrondie`, `blocsPossibles(creneaux, zoneId, duree)` (blocs
 déplacement + N créneaux + déplacement, avec les ids à réserver et les déplacements
 réutilisés). Utilisé par la réservation et par la création d'une intervention par
-l'admin ; ses tests couvrent CA05 à CA13 de l'US-02 de *Réserver*.
+l'admin ; ses tests couvrent CA05 à CA13 de l'US-02 de *Réserver*. **Un horaire
+par heure** : `shared/domain/horaires.ts` — `unHoraireParHeure(blocs, creneaux)`
+garde, pour chaque heure de début, le bloc du technicien le moins chargé du jour ;
+à égalité, le premier dans l'ordre des créneaux (le repository les trie par heure
+puis par technicien). Sert à la consultation et au recalcul à la confirmation.
 
 **Verrou de période.** Une transaction qui supprime ou remplace un ensemble de
 lignes que d'autres requêtes peuvent modifier en même temps (les créneaux d'une
@@ -329,6 +333,7 @@ En CI, le job `test-backend` fournit une base PostgreSQL jetable et les variable
 | `seConnecter(app, utilisateur)` | Connexion par la vraie route `/api/auth/login`, renvoie les cookies à passer en `.set('Cookie', cookies)` |
 | `creerIntervention(prisma, options?)` | Intervention avec tout ce qu'elle exige (client, technicien, cycle, adresse liée, forfait, prix) ; options `statut`, `clientId`, `technicienId` pour réutiliser un utilisateur déjà connecté |
 | `creerCycle(prisma, utilisateurId)` · `creerAdresseDe(prisma, utilisateurId)` | Un cycle de l'utilisateur ; une `Adresse` et son lien `PeutSeSituer` (renvoie les deux ids) |
+| `creerForfait(prisma, { dureeMinutes?, isActif?, prix? })` | Forfait au nom unique, 60 min, actif, prix actif depuis la veille ; `prix: null` = sans prix ; renvoie `id` et `prixId` |
 | `creerZone(prisma, { couleur?, isActive? })` | Zone au nom unique, tracé de 3 points, active par défaut |
 | `creerCreneau(prisma, { technicienId, zoneId, dateDebut?, statut?, interventionId? })` | Créneau de 30 min, Libre par défaut |
 | `creerBlocReserve(prisma, { technicienId, zoneId, interventionId, jour, debut, nbReserves? })` | Bloc réservé d'une intervention, un jour de Paris : déplacement, N créneaux réservés liés (2 par défaut), déplacement, à partir de `debut` (minutes d'horloge) |

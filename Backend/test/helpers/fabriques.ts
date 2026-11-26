@@ -168,6 +168,44 @@ export async function creerIntervention(
     };
 }
 
+/** Options de creerForfait : tout est facultatif. */
+export type OptionsForfait = {
+    dureeMinutes?: number; // 60 par défaut
+    isActif?: boolean; // actif par défaut
+    prix?: number | null; // 59 par défaut, actif depuis hier ; null = sans prix
+};
+
+/**
+ * Crée un forfait au nom unique, avec un prix actif par défaut (commencé la
+ * veille, sans fin). Renvoie son id et celui de son prix (null sans prix).
+ */
+export async function creerForfait(
+    prisma: PrismaService,
+    options: OptionsForfait = {},
+): Promise<{ id: string; prixId: string | null }> {
+    const prix = options.prix === undefined ? 59 : options.prix;
+    const forfait = await prisma.forfait.create({
+        data: {
+            nom: `Forfait ${randomUUID()}`,
+            duree_minutes: options.dureeMinutes ?? 60,
+            is_actif: options.isActif ?? true,
+            historique_prix:
+                prix === null
+                    ? undefined
+                    : {
+                          create: {
+                              montant: prix,
+                              date_debut: new Date(
+                                  Date.now() - 24 * 60 * 60 * 1000,
+                              ),
+                          },
+                      },
+        },
+        select: { id: true, historique_prix: { select: { id: true } } },
+    });
+    return { id: forfait.id, prixId: forfait.historique_prix[0]?.id ?? null };
+}
+
 /** Options de creerZone : tout est facultatif. */
 export type OptionsZone = {
     couleur?: CouleurZone; // Rouge (défaut du schéma) si absente
