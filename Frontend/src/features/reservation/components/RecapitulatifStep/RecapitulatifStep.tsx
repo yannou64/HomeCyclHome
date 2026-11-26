@@ -63,7 +63,7 @@ export function RecapitulatifStep() {
                     adresse,
                     cycle,
                     forfaitId: forfait.forfaitId,
-                    creneauId: creneau.creneauId,
+                    debut: creneau.dateDebut,
                     commentaire: commentaire?.commentaire || undefined,
                 },
                 commentaire?.photos,
@@ -222,14 +222,6 @@ export function RecapitulatifStep() {
                         </span>
                     </span>
                 </div>
-                {creneau.technicienPrenom && (
-                    <div className={styles.recapRow}>
-                        <span className={styles.recapLabel}>Technicien</span>
-                        <span className={styles.recapValue}>
-                            {creneau.technicienPrenom}
-                        </span>
-                    </div>
-                )}
             </div>
 
             {!showCommentForm ? (

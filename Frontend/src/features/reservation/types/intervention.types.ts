@@ -8,7 +8,7 @@ export type CreateInterventionRequest = {
     adresse: AdresseBooking;
     cycle: CycleBooking;
     forfaitId: string;
-    creneauId: string;
+    debut: string; // ISO 8601 — horaire choisi ; le serveur recalcule le bloc (RG22)
     commentaire?: string;
 };
 

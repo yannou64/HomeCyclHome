@@ -174,7 +174,7 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
   (« Confirmer l'annulation »), le bouton de renoncement s'appelle « Retour »,
   pour ne pas afficher deux « Annuler ».
 - Références : `admin/components/planning/ModeleForm` (retour et
-  annuler), `reservation/components/CreneauSelector` (étape précédente).
+  annuler), `reservation/components/CalendrierHoraires` (étape précédente).
 
 ---
 

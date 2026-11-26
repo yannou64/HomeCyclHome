@@ -1,0 +1,109 @@
+@use '../../../../app/styles/index' as *;
+
+// Règles reprises telles quelles de l'ancienne barre de CreneauSelector
+// (déplacées, sans changement visuel).
+
+.barre {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    padding: 10px $spacing-sm;
+    background-color: #fff;
+    border-bottom: 1px solid $color-border;
+
+    @include desktop {
+        padding: 16px $spacing-sm;
+    }
+}
+
+.navButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background-color: $color-myOrange;
+    color: #fff;
+    border: none;
+    border-radius: $radius-sm;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s;
+
+    &:hover:not(:disabled) {
+        background-color: $color-myBrown;
+    }
+
+    &:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+}
+
+// Bouton central : date + jour sur une ligne, centré
+.dateTrigger {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: $radius-sm;
+    transition: background-color 0.15s;
+
+    &:hover {
+        background-color: rgba($color-myOrange, 0.06);
+    }
+}
+
+.dateText {
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+    white-space: nowrap;
+
+    @include desktop {
+        font-size: $font-size-h2;
+    }
+}
+
+.dateSeparator {
+    font-size: $font-size-body;
+    color: $color-text-label;
+
+    @include desktop {
+        font-size: $font-size-h2;
+    }
+}
+
+.dayName {
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+    color: $color-myYellow;
+    text-transform: capitalize;
+    white-space: nowrap;
+
+    @include desktop {
+        font-size: $font-size-h1;
+    }
+}
+
+// Input date masqué — fonctionne via showPicker() déclenché par .dateTrigger
+.hiddenDateInput {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
