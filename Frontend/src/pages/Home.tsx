@@ -9,6 +9,7 @@ import { CreneauSelector } from '../features/reservation/components/CreneauSelec
 import { AuthStep } from '../features/reservation/components/AuthStep/AuthStep';
 import { RecapitulatifStep } from '../features/reservation/components/RecapitulatifStep/RecapitulatifStep';
 import { RestoreCard } from '../features/reservation/components/RestoreCard/RestoreCard';
+import { AvertissementLimite } from '../features/reservation/components/AvertissementLimite/AvertissementLimite';
 import { useReservation } from '../app/providers/reservationContext/useReservation';
 import { useAuth } from '../app/providers/authContext/useAuth';
 import {
@@ -93,7 +94,14 @@ export default function Home() {
                     />
                 ) : (
                     <>
-                        {currentStep === 'adresse' && <AdresseSelector />}
+                        {/* Entrée du tunnel : avertissement de la limite
+                            (US-01), au-dessus de l'adresse */}
+                        {currentStep === 'adresse' && (
+                            <>
+                                <AvertissementLimite />
+                                <AdresseSelector />
+                            </>
+                        )}
                         {currentStep === 'cycle' && <CycleEtForfaitForm />}
                         {currentStep === 'creneau' && <CreneauSelector />}
                         {currentStep === 'auth' && !isAuthenticated && (

@@ -8,6 +8,7 @@ import { GetAdminInterventionDetailUseCase } from './use-cases/get-admin-interve
 import { UploadInterventionPhotosUseCase } from './use-cases/upload-intervention-photos.use-case';
 import { GetHorairesDisponiblesUseCase } from './use-cases/get-horaires-disponibles.use-case';
 import { HorairesController } from './controllers/horaires.controller';
+import { GetLimiteInterventionsUseCase } from './use-cases/get-limite-interventions.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
 
@@ -28,6 +29,7 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetAdminInterventionDetailUseCase,
         UploadInterventionPhotosUseCase,
         GetHorairesDisponiblesUseCase,
+        GetLimiteInterventionsUseCase,
     ],
 })
 export class InterventionModule {}

@@ -23,6 +23,8 @@ import { Request } from 'express';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 import { GetClientInterventionsUseCase } from '../use-cases/get-client-interventions.use-case';
 import { UploadInterventionPhotosUseCase } from '../use-cases/upload-intervention-photos.use-case';
+import { GetLimiteInterventionsUseCase } from '../use-cases/get-limite-interventions.use-case';
+import { LimiteInterventionsResponseDto } from '../dto/output/limite-interventions-response.dto';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE_BYTES = 30 * 1024 * 1024; // 30 Mo
@@ -35,6 +37,7 @@ export class InterventionsController {
     constructor(
         private readonly getClientInterventionsUseCase: GetClientInterventionsUseCase,
         private readonly uploadInterventionPhotosUseCase: UploadInterventionPhotosUseCase,
+        private readonly getLimiteInterventionsUseCase: GetLimiteInterventionsUseCase,
     ) {}
 
     @ApiOkResponse({ description: 'Liste des interventions du client' })
@@ -42,6 +45,19 @@ export class InterventionsController {
     getMyInterventions(@Req() req: Request) {
         const { userId } = req.user as { userId: string };
         return this.getClientInterventionsUseCase.execute(userId);
+    }
+
+    // Session obligatoire (guard du controller) : le tunnel ne contrôle à
+    // son entrée que le client connecté (US-01, CA07). Déclarée avant toute
+    // route « :id » pour ne jamais être prise pour un identifiant.
+    @ApiOperation({
+        summary: 'Interventions Planifiées du client et limite de réservation',
+    })
+    @ApiOkResponse({ type: LimiteInterventionsResponseDto })
+    @Get('limite')
+    getLimite(@Req() req: Request): Promise<LimiteInterventionsResponseDto> {
+        const { userId } = req.user as { userId: string };
+        return this.getLimiteInterventionsUseCase.execute(userId);
     }
 
     @ApiOperation({

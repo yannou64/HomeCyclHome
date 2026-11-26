@@ -12,6 +12,12 @@ export type CreateInterventionRequest = {
     commentaire?: string;
 };
 
+// Réponse de GET /interventions/limite (US-01) : comptage à l'entrée du tunnel
+export type LimiteInterventions = {
+    planifiees: number;
+    limiteAtteinte: boolean; // vrai : la confirmation refusera la réservation
+};
+
 // Réponse du backend — miroir de InterventionCreated
 export type InterventionCreated = {
     id: string;

@@ -34,6 +34,8 @@ export type ForfaitReservation = {
 
 export interface IInterventionsRepository {
     // --- Réservation ---
+    /** Nombre d'interventions au statut Planifiée du client (RG19). */
+    compterPlanifieesDuClient(clientId: string): Promise<number>;
     trouverZone(zoneId: string): Promise<ZoneReservation | null>;
     /** Le forfait et son prix actif à l'instant `a`. */
     trouverForfait(

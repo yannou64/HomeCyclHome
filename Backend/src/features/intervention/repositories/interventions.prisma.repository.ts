@@ -38,6 +38,14 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
 
     // --- Réservation ---
 
+    async compterPlanifieesDuClient(clientId: string): Promise<number> {
+        // Le filtre fait la règle RG19 : seul le statut Planifiée compte, et
+        // seulement pour ce client
+        return this.prisma.intervention.count({
+            where: { client_id: clientId, statut: 'Planifiee' },
+        });
+    }
+
     async trouverZone(zoneId: string): Promise<ZoneReservation | null> {
         const zone = await this.prisma.zone.findUnique({
             where: { id: zoneId },
