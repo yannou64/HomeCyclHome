@@ -179,6 +179,10 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
 - Références : `admin/components/planning/ModeleForm` (retour et
   annuler), `reservation/components/CalendrierHoraires` (étape précédente).
 
+**Confirmer depuis un dialogue** — une action lancée depuis un dialogue (annuler,
+confirmer) se confirme **dans ce même dialogue**, jamais dans un second dialogue
+empilé. Référence : `intervention/components/AnnulationIntervention`.
+
 ---
 
 ## 5. Données, appels API et état
