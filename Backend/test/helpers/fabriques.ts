@@ -112,6 +112,10 @@ export type OptionsIntervention = {
     statut?: StatutIntervention; // Planifiee par défaut
     clientId?: string; // un client existant ; sinon un nouveau est créé
     technicienId?: string; // un technicien existant ; sinon un nouveau est créé
+    datePrevue?: Date; // 01/06/2026 8h30 (Paris) par défaut
+    dureeMinutes?: number; // 60 par défaut (forfait et durée figée)
+    commentaireClient?: string; // aucun par défaut
+    commentaireTechnicien?: string; // commentaire partagé ; aucun par défaut
 };
 
 /**
@@ -140,7 +144,7 @@ export async function creerIntervention(
     const forfait = await prisma.forfait.create({
         data: {
             nom: `Forfait ${suffixe}`,
-            duree_minutes: 60,
+            duree_minutes: options.dureeMinutes ?? 60,
             historique_prix: {
                 create: { montant: 59, date_debut: new Date() },
             },
@@ -154,9 +158,12 @@ export async function creerIntervention(
             cycle_id: cycle.id,
             adresse_id: adresseId,
             historique_prix_forfait_id: forfait.historique_prix[0].id,
-            duree_minutes_snapshot: 60,
-            date_prevue: new Date('2026-06-01T07:30:00.000Z'),
+            duree_minutes_snapshot: options.dureeMinutes ?? 60,
+            date_prevue:
+                options.datePrevue ?? new Date('2026-06-01T07:30:00.000Z'),
             statut: options.statut ?? 'Planifiee',
+            commentaire_client: options.commentaireClient,
+            commentaire_technicien: options.commentaireTechnicien,
         },
     });
     return {
@@ -166,6 +173,28 @@ export async function creerIntervention(
         cycleId: cycle.id,
         adresseId,
     };
+}
+
+/**
+ * Joint une photo à une intervention, directement en base (aucun dépôt S3).
+ * `contexte` : qui l'a jointe, le client (défaut) ou le technicien.
+ */
+export async function creerPhoto(
+    prisma: PrismaService,
+    interventionId: string,
+    contexte: 'client' | 'technicien' = 'client',
+): Promise<{ id: string; url: string }> {
+    const cle = `interventions/${interventionId}/${randomUUID()}.jpg`;
+    const photo = await prisma.photo.create({
+        data: {
+            intervention_id: interventionId,
+            url_s3: `https://s3.test/${cle}`,
+            cle_s3: cle,
+            contexte,
+        },
+        select: { id: true, url_s3: true },
+    });
+    return { id: photo.id, url: photo.url_s3 };
 }
 
 /** Options de creerForfait : tout est facultatif. */

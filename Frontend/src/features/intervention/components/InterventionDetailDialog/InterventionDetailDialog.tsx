@@ -1,0 +1,119 @@
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+} from '../../../../shared/components/ui/dialog';
+import { useInterventionDetail } from '../../hooks/useInterventionDetail';
+import {
+    STATUT_LABELS,
+    formatAdresse,
+    formatDate,
+    formatPlage,
+    formatPrix,
+} from '../../utils/formatIntervention';
+import styles from './InterventionDetailDialog.module.scss';
+
+// Socle des composants shadcn (positionnement et fond du Dialog), sans le
+// preflight Tailwind réservé à l'admin.
+import '../../../../app/styles/shadcn.css';
+
+interface InterventionDetailDialogProps {
+    interventionId: string | null; // null : dialogue fermé
+    onClose: () => void;
+}
+
+/**
+ * Détail d'une intervention du client (US-01, CA11). Le contenu vit dans un
+ * sous-composant de DialogContent : Radix le démonte à la fermeture, le
+ * détail est rechargé à chaque ouverture.
+ */
+export function InterventionDetailDialog({
+    interventionId,
+    onClose,
+}: InterventionDetailDialogProps) {
+    return (
+        <Dialog
+            open={interventionId !== null}
+            onOpenChange={(open) => !open && onClose()}
+        >
+            <DialogContent className={styles.dialogContent}>
+                {interventionId && <ContenuDetail id={interventionId} />}
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function ContenuDetail({ id }: { id: string }) {
+    const { detail, isLoading, error } = useInterventionDetail(id);
+
+    if (isLoading) return <p className={styles.message}>Chargement…</p>;
+    if (error || !detail) {
+        return <p className={styles.error}>{error ?? 'Introuvable.'}</p>;
+    }
+
+    const lignes: [string, string][] = [
+        ['Horaire', formatPlage(detail)],
+        ['Forfait', `${detail.forfait} · ${formatPrix(detail.prix)}`],
+        ['Technicien', detail.technicienPrenom],
+        ['Vélo', detail.cycle],
+        ['Adresse', formatAdresse(detail.adresse)],
+    ];
+
+    return (
+        <>
+            <DialogHeader>
+                <DialogTitle className={styles.title}>
+                    Intervention du {formatDate(detail.debut)}
+                </DialogTitle>
+            </DialogHeader>
+
+            <span
+                className={`${styles.statut} ${detail.statut === 'AReconfirmer' ? styles.statutAReconfirmer : ''}`}
+            >
+                {STATUT_LABELS[detail.statut]}
+            </span>
+
+            <dl className={styles.infos}>
+                {lignes.map(([label, valeur]) => (
+                    <div key={label} className={styles.row}>
+                        <dt className={styles.label}>{label}</dt>
+                        <dd className={styles.value}>{valeur}</dd>
+                    </div>
+                ))}
+            </dl>
+
+            {/* RG11 : seulement ce que le client a joint lui-même */}
+            <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Votre commentaire</h3>
+                <p className={styles.value}>
+                    {detail.commentaire ?? 'Aucun commentaire.'}
+                </p>
+            </section>
+
+            <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Vos photos</h3>
+                {detail.photos.length === 0 ? (
+                    <p className={styles.message}>Aucune photo.</p>
+                ) : (
+                    <div className={styles.photos}>
+                        {detail.photos.map((p) => (
+                            <a
+                                key={p.id}
+                                href={p.url}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                <img
+                                    src={p.url}
+                                    alt="Photo de votre vélo"
+                                    className={styles.photo}
+                                />
+                            </a>
+                        ))}
+                    </div>
+                )}
+            </section>
+        </>
+    );
+}

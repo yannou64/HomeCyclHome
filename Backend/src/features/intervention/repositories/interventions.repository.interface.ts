@@ -1,4 +1,4 @@
-import type { InterventionListItemResponseDto } from '../dto/output/intervention-list-item-response.dto';
+import type { StatutIntervention } from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
@@ -82,6 +82,35 @@ export type ReservationBloc = {
 export type ResultatReservation =
     { ok: true; interventionId: string } | { ok: false }; // un créneau n'était plus dans l'état attendu
 
+/**
+ * Intervention telle que le repository la lit pour son client (US-01 de
+ * « Suivre et annuler »). Statut brut et début en Date : le use case calcule
+ * le statut client, la fin arrondie et l'ordre.
+ */
+export type InterventionClient = {
+    id: string;
+    statut: StatutIntervention;
+    debut: Date;
+    dureeMinutes: number; // durée figée
+    forfait: string;
+    prix: number; // prix figé
+    cycle: string; // libellé donné par le client
+    adresse: {
+        numero: string | null;
+        rue: string;
+        codePostal: string;
+        ville: string;
+    };
+    technicienPrenom: string;
+};
+
+/** Détail : le client propriétaire, son commentaire et ses seules photos. */
+export type DetailInterventionClient = InterventionClient & {
+    clientId: string;
+    commentaire: string | null;
+    photos: { id: string; url: string }[]; // contexte « client » seulement
+};
+
 export interface IInterventionsRepository {
     // --- Confirmation ---
     listerPlanifieesDuClient(
@@ -137,9 +166,13 @@ export interface IInterventionsRepository {
         fin: Date,
     ): Promise<CreneauPlanifie[]>;
 
-    getInterventionsByClientId(
-        clientId: string,
-    ): Promise<InterventionListItemResponseDto[]>;
+    // --- Suivi par le client ---
+    /** Interventions du client, sans ordre garanti : le use case trie. */
+    getInterventionsByClientId(clientId: string): Promise<InterventionClient[]>;
+    /** Détail d'une intervention, quel que soit son client, ou null. */
+    trouverDetailIntervention(
+        interventionId: string,
+    ): Promise<DetailInterventionClient | null>;
     findAllInterventions(params: GetAdminInterventionsParams): Promise<{
         interventions: AdminInterventionListItemResponseDto[];
         total: number;

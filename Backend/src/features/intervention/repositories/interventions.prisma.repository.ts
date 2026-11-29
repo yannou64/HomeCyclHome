@@ -10,6 +10,8 @@ import type {
     ReservationBloc,
     ResultatReservation,
     ZoneAvecTrace,
+    InterventionClient,
+    DetailInterventionClient,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -17,7 +19,6 @@ import {
     exigerLignesModifiees,
 } from '../../../shared/database/ecriture-conditionnelle';
 import { ajouterAuCommentaire } from '../../../shared/database/commentaire-partage';
-import type { InterventionListItemResponseDto } from '../dto/output/intervention-list-item-response.dto';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
 
@@ -39,6 +40,48 @@ const ZONE_DU_PREMIER_CRENEAU = {
 function zoneDe(creneaux: { zone: { id: string; nom_zone: string } }[]) {
     const zone = creneaux[0]?.zone;
     return zone ? { id: zone.id, nom: zone.nom_zone } : null;
+}
+
+// Ce que le client voit d'une intervention (US-01 de « Suivre et annuler ») :
+// jamais commentaire_technicien (RG11), du technicien seulement son prénom (RG3)
+const SELECT_INTERVENTION_CLIENT = {
+    id: true,
+    statut: true,
+    date_prevue: true,
+    duree_minutes_snapshot: true,
+    historique_prix: {
+        select: { montant: true, forfait: { select: { nom: true } } },
+    },
+    cycle: { select: { libelle: true } },
+    adresse: {
+        select: { numero: true, rue: true, code_postal: true, ville: true },
+    },
+    technicien: { select: { prenom: true } },
+} satisfies Prisma.InterventionSelect;
+
+type LigneInterventionClient = Prisma.InterventionGetPayload<{
+    select: typeof SELECT_INTERVENTION_CLIENT;
+}>;
+
+function versInterventionClient(
+    i: LigneInterventionClient,
+): InterventionClient {
+    return {
+        id: i.id,
+        statut: i.statut,
+        debut: i.date_prevue,
+        dureeMinutes: i.duree_minutes_snapshot,
+        forfait: i.historique_prix.forfait.nom,
+        prix: Number(i.historique_prix.montant),
+        cycle: i.cycle.libelle,
+        adresse: {
+            numero: i.adresse.numero,
+            rue: i.adresse.rue,
+            codePostal: i.adresse.code_postal,
+            ville: i.adresse.ville,
+        },
+        technicienPrenom: i.technicien.prenom,
+    };
 }
 
 @Injectable()
@@ -358,61 +401,42 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
         }));
     }
 
+    // --- Suivi par le client ---
+
     async getInterventionsByClientId(
         clientId: string,
-    ): Promise<InterventionListItemResponseDto[]> {
+    ): Promise<InterventionClient[]> {
         const interventions = await this.prisma.intervention.findMany({
             where: { client_id: clientId },
-            orderBy: { date_creation: 'desc' },
+            select: SELECT_INTERVENTION_CLIENT,
+        });
+        return interventions.map(versInterventionClient);
+    }
+
+    async trouverDetailIntervention(
+        interventionId: string,
+    ): Promise<DetailInterventionClient | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id: interventionId },
             select: {
-                id: true,
-                statut: true,
-                date_creation: true,
-                date_prevue: true,
-                duree_minutes_snapshot: true,
+                ...SELECT_INTERVENTION_CLIENT,
+                client_id: true,
                 commentaire_client: true,
-                historique_prix: {
-                    select: { forfait: { select: { nom: true } } },
-                },
-                adresse: {
-                    select: {
-                        numero: true,
-                        rue: true,
-                        code_postal: true,
-                        ville: true,
-                    },
-                },
-                cycle: {
-                    select: {
-                        libelle: true,
-                        marque: { select: { libelle: true } },
-                        type_cycle: { select: { libelle: true } },
-                    },
+                // RG11 : seules les photos jointes par le client lui-même
+                photos: {
+                    where: { contexte: 'client' },
+                    orderBy: { date_creation: 'asc' },
+                    select: { id: true, url_s3: true },
                 },
             },
         });
-
-        return interventions.map((i) => ({
-            id: i.id,
-            statut: i.statut,
-            dateCreation: i.date_creation.toISOString(),
-            dateDebut: i.date_prevue.toISOString(),
-            dateFin: finPrevue(i.date_prevue, i.duree_minutes_snapshot),
-            forfaitNom: i.historique_prix.forfait.nom,
-            dureeMinutesSnapshot: i.duree_minutes_snapshot,
-            adresse: {
-                numero: i.adresse.numero,
-                rue: i.adresse.rue,
-                codePostal: i.adresse.code_postal,
-                ville: i.adresse.ville,
-            },
-            cycle: {
-                libelle: i.cycle.libelle,
-                marque: i.cycle.marque.libelle,
-                type: i.cycle.type_cycle.libelle,
-            },
+        if (!i) return null;
+        return {
+            ...versInterventionClient(i),
+            clientId: i.client_id,
             commentaire: i.commentaire_client,
-        }));
+            photos: i.photos.map((ph) => ({ id: ph.id, url: ph.url_s3 })),
+        };
     }
 
     async findAllInterventions(params: GetAdminInterventionsParams): Promise<{

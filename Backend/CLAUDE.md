@@ -337,7 +337,8 @@ En CI, le job `test-backend` fournit une base PostgreSQL jetable et les variable
 | `viderLaBase(prisma)` | `TRUNCATE … CASCADE` de toutes les tables sauf `_prisma_migrations` ; à appeler en `beforeEach` |
 | `creerUtilisateur(prisma, role)` | Utilisateur actif, email unique, mot de passe `MOT_DE_PASSE_DE_TEST` |
 | `seConnecter(app, utilisateur)` | Connexion par la vraie route `/api/auth/login`, renvoie les cookies à passer en `.set('Cookie', cookies)` |
-| `creerIntervention(prisma, options?)` | Intervention avec tout ce qu'elle exige (client, technicien, cycle, adresse liée, forfait, prix) ; options `statut`, `clientId`, `technicienId` pour réutiliser un utilisateur déjà connecté |
+| `creerIntervention(prisma, options?)` | Intervention avec tout ce qu'elle exige (client, technicien, cycle, adresse liée, forfait, prix) ; options `statut`, `clientId`, `technicienId` pour réutiliser un utilisateur déjà connecté, `datePrevue`, `dureeMinutes`, `commentaireClient`, `commentaireTechnicien` |
+| `creerPhoto(prisma, interventionId, contexte?)` | Photo jointe directement en base, contexte `client` par défaut ; renvoie `id` et `url` |
 | `creerCycle(prisma, utilisateurId)` · `creerAdresseDe(prisma, utilisateurId)` | Un cycle de l'utilisateur ; une `Adresse` et son lien `PeutSeSituer` (renvoie les deux ids) |
 | `creerForfait(prisma, { dureeMinutes?, isActif?, prix? })` | Forfait au nom unique, 60 min, actif, prix actif depuis la veille ; `prix: null` = sans prix ; renvoie `id` et `prixId` |
 | `creerZone(prisma, { couleur?, isActive? })` | Zone au nom unique, tracé de 3 points, active par défaut |

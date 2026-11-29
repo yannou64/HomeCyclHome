@@ -14,7 +14,7 @@ export function CancelInterventionDialog({
 }: CancelInterventionDialogProps) {
     if (!intervention) return null;
 
-    const dateFormatee = new Date(intervention.dateDebut).toLocaleDateString(
+    const dateFormatee = new Date(intervention.debut).toLocaleDateString(
         'fr-FR',
         {
             weekday: 'long',

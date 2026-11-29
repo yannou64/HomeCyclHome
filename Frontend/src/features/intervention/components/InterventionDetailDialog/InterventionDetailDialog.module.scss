@@ -1,0 +1,113 @@
+@use '../../../../app/styles/index' as *;
+
+// Même socle que le dialogue de suppression de compte (shadcn hors admin :
+// !important pour passer devant les utilitaires Tailwind du composant)
+.dialogContent {
+    font-family: $font-primary !important;
+    max-width: 480px !important;
+    max-height: 90vh;
+    overflow-y: auto;
+    background-color: white !important;
+    padding: $spacing-lg !important;
+    border-radius: $radius-lg !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: $spacing-sm !important;
+}
+
+.title {
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+    text-transform: none;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.statut {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: $radius-full;
+    font-size: $font-size-caption;
+    font-weight: $font-semibold;
+    background: rgba($color-myOrange, 0.12);
+    color: $color-text-primary;
+}
+
+// « À reconfirmer » (RG4) : couleurs d'avertissement, comme sur la carte
+.statutAReconfirmer {
+    background: $color-warning-bg;
+    color: $color-warning;
+    border: 1px solid $color-warning;
+}
+
+.infos {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    margin: 0;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: $spacing-xs;
+    align-items: baseline;
+}
+
+.label {
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+    color: $color-text-label;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.value {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+}
+
+.photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: $spacing-xs;
+}
+
+.photo {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: $radius-sm;
+    border: 1px solid $color-border;
+}
+
+.message {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+.error {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-error;
+}

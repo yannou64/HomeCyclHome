@@ -4,6 +4,7 @@ import {
     Controller,
     Get,
     Param,
+    ParseUUIDPipe,
     Post,
     Req,
     UploadedFiles,
@@ -27,6 +28,8 @@ import { UploadInterventionPhotosUseCase } from '../use-cases/upload-interventio
 import { GetLimiteInterventionsUseCase } from '../use-cases/get-limite-interventions.use-case';
 import { LimiteInterventionsResponseDto } from '../dto/output/limite-interventions-response.dto';
 import { ConfirmerReservationUseCase } from '../use-cases/confirmer-reservation.use-case';
+import { GetClientInterventionDetailUseCase } from '../use-cases/get-client-intervention-detail.use-case';
+import { InterventionClientDetailResponseDto } from '../dto/output/intervention-client-detail-response.dto';
 import { CreateInterventionDto } from '../dto/input/create-intervention.dto';
 import { InterventionReserveeResponseDto } from '../dto/output/intervention-reservee-response.dto';
 
@@ -43,6 +46,7 @@ export class InterventionsController {
         private readonly uploadInterventionPhotosUseCase: UploadInterventionPhotosUseCase,
         private readonly getLimiteInterventionsUseCase: GetLimiteInterventionsUseCase,
         private readonly confirmerReservationUseCase: ConfirmerReservationUseCase,
+        private readonly getClientInterventionDetailUseCase: GetClientInterventionDetailUseCase,
     ) {}
 
     @ApiOkResponse({ description: 'Liste des interventions du client' })
@@ -79,6 +83,19 @@ export class InterventionsController {
     getLimite(@Req() req: Request): Promise<LimiteInterventionsResponseDto> {
         const { userId } = req.user as { userId: string };
         return this.getLimiteInterventionsUseCase.execute(userId);
+    }
+
+    // Détail d'une intervention du client (US-01 de « Suivre et annuler »).
+    // Déclarée après « limite » : ce mot n'est jamais pris pour un id.
+    @ApiOperation({ summary: 'Détail d’une de mes interventions' })
+    @ApiOkResponse({ type: InterventionClientDetailResponseDto })
+    @Get(':id')
+    getDetail(
+        @Req() req: Request,
+        @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    ): Promise<InterventionClientDetailResponseDto> {
+        const { userId } = req.user as { userId: string };
+        return this.getClientInterventionDetailUseCase.execute(id, userId);
     }
 
     @ApiOperation({

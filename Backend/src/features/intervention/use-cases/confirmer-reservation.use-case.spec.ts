@@ -81,7 +81,10 @@ describe('US-04 Confirmer la réservation 2.0', () => {
     let useCase: ConfirmerReservationUseCase;
 
     // Réservation valide par défaut : adresse et cycle enregistrés, 8h30
-    const dto = (surcharge: Partial<CreateInterventionDto> = {}) => ({
+    // Type de retour explicite : « source » garde son type littéral
+    const dto = (
+        surcharge: Partial<CreateInterventionDto> = {},
+    ): CreateInterventionDto => ({
         adresse: { source: 'saved', adresseId: 'adresse-1' },
         cycle: { source: 'existing', cycleId: 'cycle-1' },
         forfaitId: 'forfait-1',
