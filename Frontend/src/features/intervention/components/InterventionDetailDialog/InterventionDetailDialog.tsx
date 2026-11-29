@@ -6,6 +6,7 @@ import {
 } from '../../../../shared/components/ui/dialog';
 import { useInterventionDetail } from '../../hooks/useInterventionDetail';
 import { AnnulationIntervention } from '../AnnulationIntervention/AnnulationIntervention';
+import { AjoutPhotos } from '../AjoutPhotos/AjoutPhotos';
 import {
     STATUT_LABELS,
     formatAdresse,
@@ -62,7 +63,7 @@ function ContenuDetail({
     id: string;
     onAnnulee: () => void;
 }) {
-    const { detail, isLoading, error } = useInterventionDetail(id);
+    const { detail, isLoading, error, reload } = useInterventionDetail(id);
 
     if (isLoading) return <p className={styles.message}>Chargement…</p>;
     if (error || !detail) {
@@ -129,6 +130,14 @@ function ContenuDetail({
                             </a>
                         ))}
                     </div>
+                )}
+                {/* US-02 : seulement tant que l'intervention est Planifiée */}
+                {detail.statut === 'Planifiee' && (
+                    <AjoutPhotos
+                        interventionId={detail.id}
+                        nbPhotos={detail.photos.length}
+                        onAjoutees={reload}
+                    />
                 )}
             </section>
 

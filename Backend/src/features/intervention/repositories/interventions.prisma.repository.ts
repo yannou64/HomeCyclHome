@@ -618,20 +618,27 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
         };
     }
 
-    async isInterventionOwnedByClient(
-        interventionId: string,
-        clientId: string,
-    ): Promise<boolean> {
-        const count = await this.prisma.intervention.count({
-            where: { id: interventionId, client_id: clientId },
+    async trouverEtatPhotos(interventionId: string): Promise<{
+        clientId: string;
+        statut: StatutIntervention;
+        nbPhotos: number;
+    } | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id: interventionId },
+            select: {
+                client_id: true,
+                statut: true,
+                // Cumul de RG10 : toutes les photos, quel que soit leur contexte
+                _count: { select: { photos: true } },
+            },
         });
-        return count > 0;
-    }
-
-    async getPhotosCount(interventionId: string): Promise<number> {
-        return this.prisma.photo.count({
-            where: { intervention_id: interventionId },
-        });
+        return i
+            ? {
+                  clientId: i.client_id,
+                  statut: i.statut,
+                  nbPhotos: i._count.photos,
+              }
+            : null;
     }
 
     async createPhotos(

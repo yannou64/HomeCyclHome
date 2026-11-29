@@ -4,8 +4,7 @@ import { useAuth } from '../../../../app/providers/authContext/useAuth';
 import { CTAButton } from '../../../../shared/components/CTAButton/CTAButton';
 import { Form } from '../../../../shared/components/Form/Form';
 import styles from './CommentaireEtPhotosForm.module.scss';
-
-const MAX_PHOTOS = 5;
+import { MAX_PHOTOS } from '../../../../shared/utils/limitesPhotos';
 
 type PhotoEntry = { file: File; preview: string };
 

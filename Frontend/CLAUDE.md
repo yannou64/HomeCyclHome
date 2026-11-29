@@ -147,6 +147,9 @@ Ses valeurs viennent de la spec.
 - **Couleur d'une zone** : `shared/utils/couleursZones.ts`. Toujours afficher
   `couleurAffichee(zone)` (gris si la zone est inactive), jamais la couleur
   enregistrée directement ; l'API ne transmet que le nom de la couleur.
+- **Limites des photos** (nombre, formats, taille) : `shared/utils/limitesPhotos.ts`,
+  `refusPhotos(fichiers, reste)` pour le message avant l'envoi. Les mêmes valeurs
+  que la route photos du backend, qui les revérifie.
 
 **Styles inline :** seulement pour une valeur calculée à l'exécution (variable CSS,
 durée d'animation).

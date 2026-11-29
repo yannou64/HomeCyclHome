@@ -1,0 +1,40 @@
+@use '../../../../app/styles/index' as *;
+
+.ajout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $spacing-xs;
+}
+
+// Même allure que « + Ajouter un commentaire ou des photos » du tunnel :
+// lien d'action, sans fond
+.bouton {
+    background: none;
+    border: none;
+    padding: 4px 0;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: $color-myOrange;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        text-decoration: underline;
+    }
+
+    &:disabled {
+        color: $color-text-label;
+        cursor: wait;
+    }
+}
+
+// Sélecteur natif masqué, ouvert par le bouton
+.input {
+    display: none;
+}
+
+.error {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-error;
+}

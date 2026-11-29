@@ -199,11 +199,12 @@ export interface IInterventionsRepository {
         id: string,
     ): Promise<AdminInterventionDetailResponseDto | null>;
     // --- Photos ---
-    isInterventionOwnedByClient(
-        interventionId: string,
-        clientId: string,
-    ): Promise<boolean>;
-    getPhotosCount(interventionId: string): Promise<number>;
+    /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
+    trouverEtatPhotos(interventionId: string): Promise<{
+        clientId: string;
+        statut: StatutIntervention;
+        nbPhotos: number;
+    } | null>;
     createPhotos(
         interventionId: string,
         photos: { urlS3: string; cleS3: string }[],
