@@ -19,8 +19,13 @@ import {
     exigerLignesModifiees,
 } from '../../../shared/database/ecriture-conditionnelle';
 import { ajouterAuCommentaire } from '../../../shared/database/commentaire-partage';
+import { creneauxALiberer } from '../../../shared/domain/liberation-bloc';
+import type { StatutIntervention } from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
+
+// Durée d'un créneau : la fenêtre verrouillée à l'annulation s'en déduit
+const DEMI_HEURE_MS = 30 * 60 * 1000;
 
 // Fin prévue d'une intervention : sa date de début plus sa durée figée.
 function finPrevue(datePrevue: Date, dureeMinutes: number): string {
@@ -399,6 +404,122 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             dateDebut: c.date_debut,
             statut: c.statut,
         }));
+    }
+
+    // --- Annulation par le client ---
+
+    async trouverInterventionAAnnuler(interventionId: string): Promise<{
+        clientId: string;
+        statut: StatutIntervention;
+        datePrevue: Date;
+    } | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id: interventionId },
+            select: { client_id: true, statut: true, date_prevue: true },
+        });
+        return i
+            ? {
+                  clientId: i.client_id,
+                  statut: i.statut,
+                  datePrevue: i.date_prevue,
+              }
+            : null;
+    }
+
+    async annulerIntervention(d: {
+        interventionId: string;
+        statutAttendu: StatutIntervention;
+        entreeCommentaire: string;
+    }): Promise<{ ok: boolean }> {
+        try {
+            // Tout ou rien (RG7, CA16) : statut, créneaux et commentaire
+            await this.prisma.$transaction(async (tx) => {
+                // 1. Écriture conditionnelle (CA15) : Annulée seulement si le
+                //    statut est encore celui que le use case a lu
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: {
+                            id: d.interventionId,
+                            statut: d.statutAttendu,
+                        },
+                        data: { statut: 'Annulee' },
+                    }),
+                );
+
+                // 2. Libération du bloc, s'il en a encore un (CA11)
+                const propres = await tx.creneau.findMany({
+                    where: { intervention_id: d.interventionId },
+                    select: { technicien_id: true, date_debut: true },
+                    orderBy: { date_debut: 'asc' },
+                });
+                if (propres.length > 0) {
+                    // Fenêtre : le bloc, ses deux déplacements et le créneau
+                    // au-delà de chacun, où se lit le partage (écart F4)
+                    const technicienId = propres[0].technicien_id;
+                    const debut = new Date(
+                        propres[0].date_debut.getTime() - 2 * DEMI_HEURE_MS,
+                    );
+                    const fin = new Date(
+                        propres[propres.length - 1].date_debut.getTime() +
+                            3 * DEMI_HEURE_MS,
+                    );
+                    // Verrou : une réservation qui réutiliserait un de ces
+                    // déplacements attend la fin de l'annulation ; ce qui est
+                    // lu ensuite est à jour (pattern « verrou de période »)
+                    await tx.$queryRaw`
+                        SELECT id FROM "Creneaux"
+                        WHERE technicien_id = ${technicienId}
+                          AND date_debut >= ${debut}
+                          AND date_debut < ${fin}
+                        FOR UPDATE
+                    `;
+                    const autour = await tx.creneau.findMany({
+                        where: {
+                            technicien_id: technicienId,
+                            date_debut: { gte: debut, lt: fin },
+                        },
+                        select: {
+                            id: true,
+                            date_debut: true,
+                            statut: true,
+                            intervention_id: true,
+                        },
+                    });
+                    const ids = creneauxALiberer(
+                        autour.map((c) => ({
+                            id: c.id,
+                            dateDebut: c.date_debut,
+                            statut: c.statut,
+                            interventionId: c.intervention_id,
+                        })),
+                        d.interventionId,
+                    );
+                    // Libres, et lien vers l'intervention vidé dans la même
+                    // écriture (CA09, CA10, CA17)
+                    exigerLignesModifiees(
+                        await tx.creneau.updateMany({
+                            where: { id: { in: ids } },
+                            data: { statut: 'Libre', intervention_id: null },
+                        }),
+                        ids.length,
+                    );
+                }
+
+                // 3. Trace dans le commentaire partagé (RG8, CA12)
+                exigerLignesModifiees({
+                    count: await ajouterAuCommentaire(
+                        tx,
+                        d.interventionId,
+                        d.entreeCommentaire,
+                    ),
+                });
+            });
+            return { ok: true };
+        } catch (err) {
+            // Le statut a changé entre la lecture et l'écriture
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            throw err;
+        }
     }
 
     // --- Suivi par le client ---

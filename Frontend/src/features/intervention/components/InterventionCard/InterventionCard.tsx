@@ -11,7 +11,6 @@ import styles from './InterventionCard.module.scss';
 interface InterventionCardProps {
     intervention: InterventionClient;
     onOpenDetail: () => void;
-    onCancel?: () => void;
 }
 
 /**
@@ -23,7 +22,6 @@ interface InterventionCardProps {
 export function InterventionCard({
     intervention,
     onOpenDetail,
-    onCancel,
 }: InterventionCardProps) {
     const i = intervention;
     const aReconfirmer = i.statut === 'AReconfirmer';
@@ -68,11 +66,6 @@ export function InterventionCard({
             </div>
 
             <div className={styles.footer}>
-                {onCancel && (
-                    <button className={styles.cancelButton} onClick={onCancel}>
-                        Annuler l&apos;intervention
-                    </button>
-                )}
                 <button className={styles.detailLink} onClick={onOpenDetail}>
                     Voir le détail →
                 </button>

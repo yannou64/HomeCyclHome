@@ -203,7 +203,11 @@ puis par technicien). Sert à la consultation et au recalcul à la confirmation.
 **Couverture d'une adresse** : `shared/domain/couverture-zone.ts` —
 `pointDansPolygone` (ray casting) et `zoneContenant(zones, point)`. Sert à la
 vérification de couverture du tunnel et à la confirmation, qui déduit la zone de
-l'adresse au lieu de la recevoir du client.
+l'adresse au lieu de la recevoir du client. **Libération d'un bloc** :
+`shared/domain/liberation-bloc.ts` — `creneauxALiberer(creneaux, interventionId)` :
+les créneaux d'intervention et les deux déplacements, sauf un déplacement partagé
+(le créneau au-delà est réservé par une autre intervention). Lue sous verrou dans
+`annulerIntervention` ; servira à l'annulation par l'admin.
 
 **Verrou de période.** Une transaction qui supprime ou remplace un ensemble de
 lignes que d'autres requêtes peuvent modifier en même temps (les créneaux d'une

@@ -5,6 +5,7 @@ import {
     DialogTitle,
 } from '../../../../shared/components/ui/dialog';
 import { useInterventionDetail } from '../../hooks/useInterventionDetail';
+import { AnnulationIntervention } from '../AnnulationIntervention/AnnulationIntervention';
 import {
     STATUT_LABELS,
     formatAdresse,
@@ -21,6 +22,7 @@ import '../../../../app/styles/shadcn.css';
 interface InterventionDetailDialogProps {
     interventionId: string | null; // null : dialogue fermé
     onClose: () => void;
+    onAnnulee: () => void; // annulation faite : la liste se recharge
 }
 
 /**
@@ -31,6 +33,7 @@ interface InterventionDetailDialogProps {
 export function InterventionDetailDialog({
     interventionId,
     onClose,
+    onAnnulee,
 }: InterventionDetailDialogProps) {
     return (
         <Dialog
@@ -38,13 +41,27 @@ export function InterventionDetailDialog({
             onOpenChange={(open) => !open && onClose()}
         >
             <DialogContent className={styles.dialogContent}>
-                {interventionId && <ContenuDetail id={interventionId} />}
+                {interventionId && (
+                    <ContenuDetail
+                        id={interventionId}
+                        onAnnulee={() => {
+                            onAnnulee();
+                            onClose();
+                        }}
+                    />
+                )}
             </DialogContent>
         </Dialog>
     );
 }
 
-function ContenuDetail({ id }: { id: string }) {
+function ContenuDetail({
+    id,
+    onAnnulee,
+}: {
+    id: string;
+    onAnnulee: () => void;
+}) {
     const { detail, isLoading, error } = useInterventionDetail(id);
 
     if (isLoading) return <p className={styles.message}>Chargement…</p>;
@@ -114,6 +131,16 @@ function ContenuDetail({ id }: { id: string }) {
                     </div>
                 )}
             </section>
+
+            {/* US-03 : le bouton n'existe que si le serveur accepterait
+                l'annulation (RG5) — jamais pour une intervention commencée */}
+            {detail.annulable && (
+                <AnnulationIntervention
+                    interventionId={detail.id}
+                    debut={detail.debut}
+                    onAnnulee={onAnnulee}
+                />
+            )}
         </>
     );
 }

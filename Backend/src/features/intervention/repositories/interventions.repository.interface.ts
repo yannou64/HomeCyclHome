@@ -166,6 +166,24 @@ export interface IInterventionsRepository {
         fin: Date,
     ): Promise<CreneauPlanifie[]>;
 
+    // --- Annulation par le client ---
+    /** Ce que les règles d'annulation lisent, ou null si inexistante. */
+    trouverInterventionAAnnuler(interventionId: string): Promise<{
+        clientId: string;
+        statut: StatutIntervention;
+        datePrevue: Date;
+    } | null>;
+    /**
+     * Une seule transaction (RG7) : statut passé Annulée seulement s'il vaut
+     * encore `statutAttendu`, bloc libéré sous verrou, entrée ajoutée au
+     * commentaire partagé. `ok: false` si le statut a changé : rien n'est fait.
+     */
+    annulerIntervention(d: {
+        interventionId: string;
+        statutAttendu: StatutIntervention;
+        entreeCommentaire: string;
+    }): Promise<{ ok: boolean }>;
+
     // --- Suivi par le client ---
     /** Interventions du client, sans ordre garanti : le use case trie. */
     getInterventionsByClientId(clientId: string): Promise<InterventionClient[]>;

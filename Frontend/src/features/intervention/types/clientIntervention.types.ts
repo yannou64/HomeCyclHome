@@ -26,4 +26,6 @@ export type InterventionClient = {
 export type InterventionDetail = InterventionClient & {
     commentaire: string | null;
     photos: { id: string; url: string }[];
+    // RG5 calculée par le serveur : vrai si le client peut l'annuler maintenant
+    annulable: boolean;
 };

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useInterventions } from '../../hooks/useInterventions';
 import { InterventionCard } from '../InterventionCard/InterventionCard';
-import { CancelInterventionDialog } from '../CancelInterventionDialog/CancelInterventionDialog';
 import { InterventionDetailDialog } from '../InterventionDetailDialog/InterventionDetailDialog';
 import type { InterventionClient } from '../../types/clientIntervention.types';
 import styles from './MesInterventions.module.scss';
@@ -9,19 +8,11 @@ import styles from './MesInterventions.module.scss';
 /**
  * « Mes interventions » (US-01 « Consulter mes interventions 2.0 ») : deux
  * sections, À venir puis Passées, dans l'ordre renvoyé par l'API (RG2).
+ * L'annulation se fait depuis le dialogue de détail (US-03).
  */
 export function MesInterventions() {
-    const { aVenir, passees, isLoading, error, cancelIntervention } =
-        useInterventions();
-
-    const [cancelingIntervention, setCancelingIntervention] =
-        useState<InterventionClient | null>(null);
+    const { aVenir, passees, isLoading, error, reload } = useInterventions();
     const [detailId, setDetailId] = useState<string | null>(null);
-
-    const handleConfirmCancel = async () => {
-        if (!cancelingIntervention) return;
-        await cancelIntervention(cancelingIntervention.id);
-    };
 
     if (isLoading) {
         return (
@@ -41,11 +32,9 @@ export function MesInterventions() {
         );
     }
 
-    // L'annulation sera reprise par l'US-03 : bouton conservé tel quel sur
-    // les interventions planifiées à venir
-    const sections: [string, InterventionClient[], boolean][] = [
-        ['À venir', aVenir, true],
-        ['Passées', passees, false],
+    const sections: [string, InterventionClient[]][] = [
+        ['À venir', aVenir],
+        ['Passées', passees],
     ];
 
     return (
@@ -53,7 +42,7 @@ export function MesInterventions() {
             <h2 className={styles.pageTitle}>Mes interventions</h2>
 
             {sections.map(
-                ([titre, liste, annulable]) =>
+                ([titre, liste]) =>
                     liste.length > 0 && (
                         <section key={titre} className={styles.section}>
                             <h3 className={styles.sectionTitle}>{titre}</h3>
@@ -65,15 +54,6 @@ export function MesInterventions() {
                                         onOpenDetail={() =>
                                             setDetailId(intervention.id)
                                         }
-                                        onCancel={
-                                            annulable &&
-                                            intervention.statut === 'Planifiee'
-                                                ? () =>
-                                                      setCancelingIntervention(
-                                                          intervention,
-                                                      )
-                                                : undefined
-                                        }
                                     />
                                 ))}
                             </div>
@@ -81,14 +61,11 @@ export function MesInterventions() {
                     ),
             )}
 
+            {/* Annulation faite : la liste est rechargée */}
             <InterventionDetailDialog
                 interventionId={detailId}
                 onClose={() => setDetailId(null)}
-            />
-            <CancelInterventionDialog
-                intervention={cancelingIntervention}
-                onClose={() => setCancelingIntervention(null)}
-                onConfirm={handleConfirmCancel}
+                onAnnulee={reload}
             />
         </div>
     );

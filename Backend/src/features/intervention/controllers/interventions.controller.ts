@@ -5,6 +5,7 @@ import {
     Get,
     Param,
     ParseUUIDPipe,
+    Patch,
     Post,
     Req,
     UploadedFiles,
@@ -30,6 +31,8 @@ import { LimiteInterventionsResponseDto } from '../dto/output/limite-interventio
 import { ConfirmerReservationUseCase } from '../use-cases/confirmer-reservation.use-case';
 import { GetClientInterventionDetailUseCase } from '../use-cases/get-client-intervention-detail.use-case';
 import { InterventionClientDetailResponseDto } from '../dto/output/intervention-client-detail-response.dto';
+import { AnnulerInterventionUseCase } from '../use-cases/annuler-intervention.use-case';
+import { InterventionAnnuleeResponseDto } from '../dto/output/intervention-annulee-response.dto';
 import { CreateInterventionDto } from '../dto/input/create-intervention.dto';
 import { InterventionReserveeResponseDto } from '../dto/output/intervention-reservee-response.dto';
 
@@ -47,6 +50,7 @@ export class InterventionsController {
         private readonly getLimiteInterventionsUseCase: GetLimiteInterventionsUseCase,
         private readonly confirmerReservationUseCase: ConfirmerReservationUseCase,
         private readonly getClientInterventionDetailUseCase: GetClientInterventionDetailUseCase,
+        private readonly annulerInterventionUseCase: AnnulerInterventionUseCase,
     ) {}
 
     @ApiOkResponse({ description: 'Liste des interventions du client' })
@@ -96,6 +100,19 @@ export class InterventionsController {
     ): Promise<InterventionClientDetailResponseDto> {
         const { userId } = req.user as { userId: string };
         return this.getClientInterventionDetailUseCase.execute(id, userId);
+    }
+
+    // Annulation par le client (US-03). Le dialogue de confirmation est à
+    // l'écran (CA07) : la requête n'arrive qu'une fois l'annulation confirmée.
+    @ApiOperation({ summary: 'Annule une de mes interventions' })
+    @ApiOkResponse({ type: InterventionAnnuleeResponseDto })
+    @Patch(':id/annuler')
+    annuler(
+        @Req() req: Request,
+        @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    ): Promise<InterventionAnnuleeResponseDto> {
+        const { userId } = req.user as { userId: string };
+        return this.annulerInterventionUseCase.execute(id, userId);
     }
 
     @ApiOperation({

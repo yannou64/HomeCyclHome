@@ -19,11 +19,6 @@ export function useInterventions() {
         'Impossible de charger vos interventions.',
     );
 
-    const cancelIntervention = async (id: string) => {
-        await clientInterventionService.cancelIntervention(id);
-        reload();
-    };
-
     // L'API renvoie la liste déjà triée (à venir, puis passées) : on la coupe
     // seulement en deux sections, sans rien retrier
     const aVenir = data.liste.filter(
@@ -33,5 +28,5 @@ export function useInterventions() {
         (i) => new Date(i.debut).getTime() < data.chargeeA,
     );
 
-    return { aVenir, passees, isLoading, error, cancelIntervention };
+    return { aVenir, passees, isLoading, error, reload };
 }

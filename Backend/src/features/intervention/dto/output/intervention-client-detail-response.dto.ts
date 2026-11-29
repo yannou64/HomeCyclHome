@@ -25,4 +25,10 @@ export class InterventionClientDetailResponseDto extends InterventionListItemRes
 
     @ApiProperty({ type: () => [PhotoClientResponseDto] })
     photos!: PhotoClientResponseDto[];
+
+    @ApiProperty({
+        description:
+            'Vrai si le client peut l’annuler maintenant (RG5) : l’écran affiche alors le bouton',
+    })
+    annulable!: boolean;
 }
