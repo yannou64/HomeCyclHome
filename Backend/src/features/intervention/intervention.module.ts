@@ -6,12 +6,23 @@ import { GetClientInterventionsUseCase } from './use-cases/get-client-interventi
 import { GetAdminInterventionsUseCase } from './use-cases/get-admin-interventions.use-case';
 import { GetAdminInterventionDetailUseCase } from './use-cases/get-admin-intervention-detail.use-case';
 import { UploadInterventionPhotosUseCase } from './use-cases/upload-intervention-photos.use-case';
+import { GetHorairesDisponiblesUseCase } from './use-cases/get-horaires-disponibles.use-case';
+import { HorairesController } from './controllers/horaires.controller';
+import { GetLimiteInterventionsUseCase } from './use-cases/get-limite-interventions.use-case';
+import { ConfirmerReservationUseCase } from './use-cases/confirmer-reservation.use-case';
+import { GetClientInterventionDetailUseCase } from './use-cases/get-client-intervention-detail.use-case';
+import { AnnulerInterventionUseCase } from './use-cases/annuler-intervention.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
+import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
 
 @Module({
-    imports: [StorageModule],
-    controllers: [InterventionsController, AdminInterventionsController],
+    imports: [StorageModule, EmailModule],
+    controllers: [
+        InterventionsController,
+        AdminInterventionsController,
+        HorairesController,
+    ],
     providers: [
         {
             provide: INTERVENTIONS_REPO,
@@ -21,6 +32,11 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetAdminInterventionsUseCase,
         GetAdminInterventionDetailUseCase,
         UploadInterventionPhotosUseCase,
+        GetHorairesDisponiblesUseCase,
+        GetLimiteInterventionsUseCase,
+        ConfirmerReservationUseCase,
+        GetClientInterventionDetailUseCase,
+        AnnulerInterventionUseCase,
     ],
 })
 export class InterventionModule {}

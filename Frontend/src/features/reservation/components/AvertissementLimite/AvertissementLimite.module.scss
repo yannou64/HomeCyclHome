@@ -1,0 +1,30 @@
+@use '../../../../app/styles/index' as *;
+
+// Avertissement : couleurs d'état $color-warning (Frontend/CLAUDE.md)
+.bandeau {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+    margin-bottom: $spacing-sm;
+    background-color: $color-warning-bg;
+    border: 1px solid $color-warning;
+    border-radius: $radius-md;
+}
+
+.texte {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-warning;
+    font-weight: $font-semibold;
+}
+
+.lien {
+    font-size: $font-size-body;
+    color: $color-warning;
+    text-decoration: underline;
+
+    &:hover {
+        color: $color-text-primary;
+    }
+}

@@ -31,15 +31,12 @@ export type ForfaitInfo = {
     prix: number | null;
 };
 
-// Créneau choisi pour cette réservation
+// Horaire choisi pour cette réservation (US-03, CA13). Ni créneau ni
+// technicien : le serveur recalcule le bloc et attribue le technicien à la
+// confirmation (RG22) ; le client ne voit jamais son nom (RG15).
 export type CreneauInfo = {
-    creneauId: string;
     dateDebut: string; // ISO 8601
-    dateFin: string; // ISO 8601 — dateDebut + dureeMinutes
-    technicienId: string | null;
-    // Optionnel : une réservation mise en attente dans le localStorage avant
-    // l'ajout de ce champ doit rester restaurable après connexion.
-    technicienPrenom?: string | null;
+    dateFin: string; // ISO 8601 — fin arrondie (RG16)
 };
 
 // Données optionnelles saisies avant la confirmation

@@ -4,10 +4,28 @@ import { PrismaService } from '../../../shared/prisma/prisma.service';
 import type {
     IInterventionsRepository,
     GetAdminInterventionsParams,
+    ForfaitReservation,
+    ZoneReservation,
+    InterventionPlanifiee,
+    ReservationBloc,
+    ResultatReservation,
+    ZoneAvecTrace,
+    InterventionClient,
+    DetailInterventionClient,
 } from './interventions.repository.interface';
-import type { InterventionListItemResponseDto } from '../dto/output/intervention-list-item-response.dto';
+import type { CreneauPlanifie } from '../../../shared/domain/blocs';
+import {
+    estEtatModifieEntreTemps,
+    exigerLignesModifiees,
+} from '../../../shared/database/ecriture-conditionnelle';
+import { ajouterAuCommentaire } from '../../../shared/database/commentaire-partage';
+import { creneauxALiberer } from '../../../shared/domain/liberation-bloc';
+import type { StatutIntervention } from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
+
+// Durée d'un créneau : la fenêtre verrouillée à l'annulation s'en déduit
+const DEMI_HEURE_MS = 30 * 60 * 1000;
 
 // Fin prévue d'une intervention : sa date de début plus sa durée figée.
 function finPrevue(datePrevue: Date, dureeMinutes: number): string {
@@ -29,65 +47,517 @@ function zoneDe(creneaux: { zone: { id: string; nom_zone: string } }[]) {
     return zone ? { id: zone.id, nom: zone.nom_zone } : null;
 }
 
+// Ce que le client voit d'une intervention (US-01 de « Suivre et annuler ») :
+// jamais commentaire_technicien (RG11), du technicien seulement son prénom (RG3)
+const SELECT_INTERVENTION_CLIENT = {
+    id: true,
+    statut: true,
+    date_prevue: true,
+    duree_minutes_snapshot: true,
+    historique_prix: {
+        select: { montant: true, forfait: { select: { nom: true } } },
+    },
+    cycle: { select: { libelle: true } },
+    adresse: {
+        select: { numero: true, rue: true, code_postal: true, ville: true },
+    },
+    technicien: { select: { prenom: true } },
+} satisfies Prisma.InterventionSelect;
+
+type LigneInterventionClient = Prisma.InterventionGetPayload<{
+    select: typeof SELECT_INTERVENTION_CLIENT;
+}>;
+
+function versInterventionClient(
+    i: LigneInterventionClient,
+): InterventionClient {
+    return {
+        id: i.id,
+        statut: i.statut,
+        debut: i.date_prevue,
+        dureeMinutes: i.duree_minutes_snapshot,
+        forfait: i.historique_prix.forfait.nom,
+        prix: Number(i.historique_prix.montant),
+        cycle: i.cycle.libelle,
+        adresse: {
+            numero: i.adresse.numero,
+            rue: i.adresse.rue,
+            codePostal: i.adresse.code_postal,
+            ville: i.adresse.ville,
+        },
+        technicienPrenom: i.technicien.prenom,
+    };
+}
+
 @Injectable()
 export class InterventionsPrismaRepository implements IInterventionsRepository {
     constructor(private readonly prisma: PrismaService) {}
 
-    async getInterventionsByClientId(
+    // --- Confirmation ---
+
+    async listerPlanifieesDuClient(
         clientId: string,
-    ): Promise<InterventionListItemResponseDto[]> {
+    ): Promise<InterventionPlanifiee[]> {
         const interventions = await this.prisma.intervention.findMany({
-            where: { client_id: clientId },
-            orderBy: { date_creation: 'desc' },
+            where: { client_id: clientId, statut: 'Planifiee' },
+            select: { date_prevue: true, duree_minutes_snapshot: true },
+        });
+        return interventions.map((i) => ({
+            datePrevue: i.date_prevue,
+            dureeMinutes: i.duree_minutes_snapshot,
+        }));
+    }
+
+    async cycleAppartientAuClient(
+        cycleId: string,
+        clientId: string,
+    ): Promise<boolean> {
+        const n = await this.prisma.cycle.count({
+            where: { id: cycleId, utilisateur_id: clientId },
+        });
+        return n === 1;
+    }
+
+    async trouverMarqueEtType(
+        marqueId: string,
+        typeCycleId: string,
+    ): Promise<{ marque: string; type: string } | null> {
+        const [marque, type] = await Promise.all([
+            this.prisma.marque.findUnique({
+                where: { id: marqueId },
+                select: { libelle: true },
+            }),
+            this.prisma.typeCycle.findUnique({
+                where: { id: typeCycleId },
+                select: { libelle: true },
+            }),
+        ]);
+        return marque && type
+            ? { marque: marque.libelle, type: type.libelle }
+            : null;
+    }
+
+    async trouverAdresseDuClient(
+        adresseId: string,
+        clientId: string,
+    ): Promise<{ latitude: number; longitude: number } | null> {
+        // Une adresse est partagée : c'est le lien PeutSeSituer, encore
+        // valide, qui dit qu'elle appartient au client
+        const lien = await this.prisma.peutSeSituer.findFirst({
+            where: {
+                adresse_id: adresseId,
+                utilisateur_id: clientId,
+                is_valide: true,
+            },
+            select: {
+                adresse: { select: { latitude: true, longitude: true } },
+            },
+        });
+        return lien
+            ? {
+                  latitude: Number(lien.adresse.latitude),
+                  longitude: Number(lien.adresse.longitude),
+              }
+            : null;
+    }
+
+    async trouverZonesActives(): Promise<ZoneAvecTrace[]> {
+        const zones = await this.prisma.zone.findMany({
+            where: { is_active: true },
             select: {
                 id: true,
-                statut: true,
-                date_creation: true,
-                date_prevue: true,
-                duree_minutes_snapshot: true,
-                commentaire_client: true,
-                historique_prix: {
-                    select: { forfait: { select: { nom: true } } },
-                },
-                adresse: {
-                    select: {
-                        numero: true,
-                        rue: true,
-                        code_postal: true,
-                        ville: true,
-                    },
-                },
-                cycle: {
-                    select: {
-                        libelle: true,
-                        marque: { select: { libelle: true } },
-                        type_cycle: { select: { libelle: true } },
-                    },
+                points: {
+                    orderBy: { ordre: 'asc' },
+                    select: { latitude: true, longitude: true },
                 },
             },
         });
-
-        return interventions.map((i) => ({
-            id: i.id,
-            statut: i.statut,
-            dateCreation: i.date_creation.toISOString(),
-            dateDebut: i.date_prevue.toISOString(),
-            dateFin: finPrevue(i.date_prevue, i.duree_minutes_snapshot),
-            forfaitNom: i.historique_prix.forfait.nom,
-            dureeMinutesSnapshot: i.duree_minutes_snapshot,
-            adresse: {
-                numero: i.adresse.numero,
-                rue: i.adresse.rue,
-                codePostal: i.adresse.code_postal,
-                ville: i.adresse.ville,
-            },
-            cycle: {
-                libelle: i.cycle.libelle,
-                marque: i.cycle.marque.libelle,
-                type: i.cycle.type_cycle.libelle,
-            },
-            commentaire: i.commentaire_client,
+        return zones.map((z) => ({
+            id: z.id,
+            points: z.points.map((p) => ({
+                latitude: Number(p.latitude),
+                longitude: Number(p.longitude),
+            })),
         }));
+    }
+
+    async trouverClient(
+        clientId: string,
+    ): Promise<{ email: string; prenom: string } | null> {
+        return this.prisma.utilisateur.findUnique({
+            where: { id: clientId },
+            select: { email: true, prenom: true },
+        });
+    }
+
+    async reserverBloc(d: ReservationBloc): Promise<ResultatReservation> {
+        try {
+            // Tout ou rien (RG23) : une exception dans le callback annule
+            // toutes les écritures, cycle et adresse compris (CA18)
+            const interventionId = await this.prisma.$transaction(
+                async (tx) => {
+                    // Cycle nouveau : créé pour ce client (CA12)
+                    const cycleId =
+                        'cycleId' in d.cycle
+                            ? d.cycle.cycleId
+                            : (
+                                  await tx.cycle.create({
+                                      data: {
+                                          libelle: d.cycle.nouveau.libelle,
+                                          utilisateur_id: d.clientId,
+                                          marque_id: d.cycle.nouveau.marqueId,
+                                          type_cycle_id:
+                                              d.cycle.nouveau.typeCycleId,
+                                      },
+                                      select: { id: true },
+                                  })
+                              ).id;
+
+                    // Adresse autocomplétée : retrouvée par son google_place_id
+                    // ou créée, puis reliée au client s'il ne l'est pas (CA13)
+                    let adresseId: string;
+                    if ('adresseId' in d.adresse) {
+                        adresseId = d.adresse.adresseId;
+                    } else {
+                        const a = d.adresse.nouvelle;
+                        adresseId = (
+                            await tx.adresse.upsert({
+                                where: { google_place_id: a.googlePlaceId },
+                                update: {},
+                                create: {
+                                    numero: a.numero,
+                                    rue: a.rue,
+                                    code_postal: a.codePostal,
+                                    ville: a.ville,
+                                    latitude: a.latitude,
+                                    longitude: a.longitude,
+                                    google_place_id: a.googlePlaceId,
+                                },
+                                select: { id: true },
+                            })
+                        ).id;
+                        const dejaReliee = await tx.peutSeSituer.count({
+                            where: {
+                                utilisateur_id: d.clientId,
+                                adresse_id: adresseId,
+                                is_valide: true,
+                            },
+                        });
+                        if (dejaReliee === 0) {
+                            await tx.peutSeSituer.create({
+                                data: {
+                                    utilisateur_id: d.clientId,
+                                    adresse_id: adresseId,
+                                },
+                            });
+                        }
+                    }
+
+                    // L'intervention naît Planifiée, avec prix, durée, technicien,
+                    // date et heure figés (RG24, CA15)
+                    const intervention = await tx.intervention.create({
+                        data: {
+                            statut: 'Planifiee',
+                            client_id: d.clientId,
+                            technicien_id: d.technicienId,
+                            cycle_id: cycleId,
+                            adresse_id: adresseId,
+                            historique_prix_forfait_id: d.prixId,
+                            duree_minutes_snapshot: d.dureeMinutes,
+                            date_prevue: d.datePrevue,
+                            commentaire_client: d.commentaire,
+                        },
+                        select: { id: true },
+                    });
+
+                    // Écriture conditionnelle (CA16, CA17) : les créneaux
+                    // d'intervention ne sont réservés que s'ils sont encore
+                    // Libres ; s'il en manque un, exception → rollback
+                    exigerLignesModifiees(
+                        await tx.creneau.updateMany({
+                            where: {
+                                id: { in: d.creneauxIntervention },
+                                technicien_id: d.technicienId,
+                                statut: 'Libre',
+                            },
+                            data: {
+                                statut: 'InterventionReservee',
+                                intervention_id: intervention.id,
+                            },
+                        }),
+                        d.creneauxIntervention.length,
+                    );
+
+                    // Déplacements : un Libre passe Déplacement, un Déplacement
+                    // déjà posé est conservé (RG10). Un créneau réservé entre-temps
+                    // ne remplit plus la condition → rollback.
+                    exigerLignesModifiees(
+                        await tx.creneau.updateMany({
+                            where: {
+                                id: { in: d.deplacements },
+                                technicien_id: d.technicienId,
+                                statut: { in: ['Libre', 'Deplacement'] },
+                            },
+                            data: {
+                                statut: 'Deplacement',
+                                intervention_id: null,
+                            },
+                        }),
+                        d.deplacements.length,
+                    );
+
+                    return intervention.id;
+                },
+            );
+            return { ok: true, interventionId };
+        } catch (err) {
+            // L'état des créneaux a changé : le use case répond par le refus
+            // « Cet horaire n'est plus disponible »
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            throw err;
+        }
+    }
+
+    async ajouterCommentaireSysteme(
+        interventionId: string,
+        entree: string,
+    ): Promise<void> {
+        // Concaténation en tête, en une requête SQL (brique partagée)
+        await ajouterAuCommentaire(this.prisma, interventionId, entree);
+    }
+
+    // --- Réservation ---
+
+    async compterPlanifieesDuClient(clientId: string): Promise<number> {
+        // Le filtre fait la règle RG19 : seul le statut Planifiée compte, et
+        // seulement pour ce client
+        return this.prisma.intervention.count({
+            where: { client_id: clientId, statut: 'Planifiee' },
+        });
+    }
+
+    async trouverZone(zoneId: string): Promise<ZoneReservation | null> {
+        const zone = await this.prisma.zone.findUnique({
+            where: { id: zoneId },
+            select: { id: true, is_active: true },
+        });
+        return zone ? { id: zone.id, isActive: zone.is_active } : null;
+    }
+
+    async trouverForfait(
+        forfaitId: string,
+        a: Date,
+    ): Promise<ForfaitReservation | null> {
+        const forfait = await this.prisma.forfait.findUnique({
+            where: { id: forfaitId },
+            select: {
+                id: true,
+                duree_minutes: true,
+                is_actif: true,
+                // Prix actif à l'instant `a` : commencé, et pas encore fini
+                // (date_fin vide ou postérieure). Un prix programmé pour plus
+                // tard n'est pas encore actif.
+                historique_prix: {
+                    where: {
+                        date_debut: { lte: a },
+                        OR: [{ date_fin: null }, { date_fin: { gt: a } }],
+                    },
+                    orderBy: { date_debut: 'desc' },
+                    take: 1,
+                    select: { id: true },
+                },
+            },
+        });
+        if (!forfait) return null;
+        return {
+            id: forfait.id,
+            dureeMinutes: forfait.duree_minutes,
+            isActif: forfait.is_actif,
+            prixActifId: forfait.historique_prix[0]?.id ?? null,
+        };
+    }
+
+    async trouverCreneauxDeLaZone(
+        zoneId: string,
+        debut: Date,
+        fin: Date,
+    ): Promise<CreneauPlanifie[]> {
+        // Bornes déjà calculées en jours de Paris par le use case : ici, une
+        // simple plage d'instants UTC, [debut, fin[.
+        const creneaux = await this.prisma.creneau.findMany({
+            where: { zone_id: zoneId, date_debut: { gte: debut, lt: fin } },
+            // Heure puis technicien : un ordre stable, qui fait le « premier
+            // trouvé » de RG13 à charge égale
+            orderBy: [{ date_debut: 'asc' }, { technicien_id: 'asc' }],
+            select: {
+                id: true,
+                technicien_id: true,
+                zone_id: true,
+                date_debut: true,
+                statut: true,
+            },
+        });
+        return creneaux.map((c) => ({
+            id: c.id,
+            technicienId: c.technicien_id,
+            zoneId: c.zone_id,
+            dateDebut: c.date_debut,
+            statut: c.statut,
+        }));
+    }
+
+    // --- Annulation par le client ---
+
+    async trouverInterventionAAnnuler(interventionId: string): Promise<{
+        clientId: string;
+        statut: StatutIntervention;
+        datePrevue: Date;
+    } | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id: interventionId },
+            select: { client_id: true, statut: true, date_prevue: true },
+        });
+        return i
+            ? {
+                  clientId: i.client_id,
+                  statut: i.statut,
+                  datePrevue: i.date_prevue,
+              }
+            : null;
+    }
+
+    async annulerIntervention(d: {
+        interventionId: string;
+        statutAttendu: StatutIntervention;
+        entreeCommentaire: string;
+    }): Promise<{ ok: boolean }> {
+        try {
+            // Tout ou rien (RG7, CA16) : statut, créneaux et commentaire
+            await this.prisma.$transaction(async (tx) => {
+                // 1. Écriture conditionnelle (CA15) : Annulée seulement si le
+                //    statut est encore celui que le use case a lu
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: {
+                            id: d.interventionId,
+                            statut: d.statutAttendu,
+                        },
+                        data: { statut: 'Annulee' },
+                    }),
+                );
+
+                // 2. Libération du bloc, s'il en a encore un (CA11)
+                const propres = await tx.creneau.findMany({
+                    where: { intervention_id: d.interventionId },
+                    select: { technicien_id: true, date_debut: true },
+                    orderBy: { date_debut: 'asc' },
+                });
+                if (propres.length > 0) {
+                    // Fenêtre : le bloc, ses deux déplacements et le créneau
+                    // au-delà de chacun, où se lit le partage (écart F4)
+                    const technicienId = propres[0].technicien_id;
+                    const debut = new Date(
+                        propres[0].date_debut.getTime() - 2 * DEMI_HEURE_MS,
+                    );
+                    const fin = new Date(
+                        propres[propres.length - 1].date_debut.getTime() +
+                            3 * DEMI_HEURE_MS,
+                    );
+                    // Verrou : une réservation qui réutiliserait un de ces
+                    // déplacements attend la fin de l'annulation ; ce qui est
+                    // lu ensuite est à jour (pattern « verrou de période »)
+                    await tx.$queryRaw`
+                        SELECT id FROM "Creneaux"
+                        WHERE technicien_id = ${technicienId}
+                          AND date_debut >= ${debut}
+                          AND date_debut < ${fin}
+                        FOR UPDATE
+                    `;
+                    const autour = await tx.creneau.findMany({
+                        where: {
+                            technicien_id: technicienId,
+                            date_debut: { gte: debut, lt: fin },
+                        },
+                        select: {
+                            id: true,
+                            date_debut: true,
+                            statut: true,
+                            intervention_id: true,
+                        },
+                    });
+                    const ids = creneauxALiberer(
+                        autour.map((c) => ({
+                            id: c.id,
+                            dateDebut: c.date_debut,
+                            statut: c.statut,
+                            interventionId: c.intervention_id,
+                        })),
+                        d.interventionId,
+                    );
+                    // Libres, et lien vers l'intervention vidé dans la même
+                    // écriture (CA09, CA10, CA17)
+                    exigerLignesModifiees(
+                        await tx.creneau.updateMany({
+                            where: { id: { in: ids } },
+                            data: { statut: 'Libre', intervention_id: null },
+                        }),
+                        ids.length,
+                    );
+                }
+
+                // 3. Trace dans le commentaire partagé (RG8, CA12)
+                exigerLignesModifiees({
+                    count: await ajouterAuCommentaire(
+                        tx,
+                        d.interventionId,
+                        d.entreeCommentaire,
+                    ),
+                });
+            });
+            return { ok: true };
+        } catch (err) {
+            // Le statut a changé entre la lecture et l'écriture
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            throw err;
+        }
+    }
+
+    // --- Suivi par le client ---
+
+    async getInterventionsByClientId(
+        clientId: string,
+    ): Promise<InterventionClient[]> {
+        const interventions = await this.prisma.intervention.findMany({
+            where: { client_id: clientId },
+            select: SELECT_INTERVENTION_CLIENT,
+        });
+        return interventions.map(versInterventionClient);
+    }
+
+    async trouverDetailIntervention(
+        interventionId: string,
+    ): Promise<DetailInterventionClient | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id: interventionId },
+            select: {
+                ...SELECT_INTERVENTION_CLIENT,
+                client_id: true,
+                commentaire_client: true,
+                // RG11 : seules les photos jointes par le client lui-même
+                photos: {
+                    where: { contexte: 'client' },
+                    orderBy: { date_creation: 'asc' },
+                    select: { id: true, url_s3: true },
+                },
+            },
+        });
+        if (!i) return null;
+        return {
+            ...versInterventionClient(i),
+            clientId: i.client_id,
+            commentaire: i.commentaire_client,
+            photos: i.photos.map((ph) => ({ id: ph.id, url: ph.url_s3 })),
+        };
     }
 
     async findAllInterventions(params: GetAdminInterventionsParams): Promise<{
@@ -148,20 +618,27 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
         };
     }
 
-    async isInterventionOwnedByClient(
-        interventionId: string,
-        clientId: string,
-    ): Promise<boolean> {
-        const count = await this.prisma.intervention.count({
-            where: { id: interventionId, client_id: clientId },
+    async trouverEtatPhotos(interventionId: string): Promise<{
+        clientId: string;
+        statut: StatutIntervention;
+        nbPhotos: number;
+    } | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id: interventionId },
+            select: {
+                client_id: true,
+                statut: true,
+                // Cumul de RG10 : toutes les photos, quel que soit leur contexte
+                _count: { select: { photos: true } },
+            },
         });
-        return count > 0;
-    }
-
-    async getPhotosCount(interventionId: string): Promise<number> {
-        return this.prisma.photo.count({
-            where: { intervention_id: interventionId },
-        });
+        return i
+            ? {
+                  clientId: i.client_id,
+                  statut: i.statut,
+                  nbPhotos: i._count.photos,
+              }
+            : null;
     }
 
     async createPhotos(

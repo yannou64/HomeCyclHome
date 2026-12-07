@@ -1,86 +1,76 @@
-import { ForbiddenException, BadRequestException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { UploadInterventionPhotosUseCase } from './upload-intervention-photos.use-case';
 import type { IInterventionsRepository } from '../repositories/interventions.repository.interface';
-import type { StorageService } from '../../../shared/storage/storage.service';
 
-const makeRepo = (
-    overrides: Partial<IInterventionsRepository> = {},
-): IInterventionsRepository =>
-    ({
-        isInterventionOwnedByClient: jest.fn().mockResolvedValue(true),
-        getPhotosCount: jest.fn().mockResolvedValue(0),
-        createPhotos: jest.fn().mockResolvedValue(undefined),
-        ...overrides,
-    }) as unknown as IInterventionsRepository;
+// Limite de 5 photos en cumul (RG10), repository et stockage simulés. Les
+// droits d'accès, le statut, les formats et le tout ou rien sont testés sur
+// PostgreSQL : test/ajouter-photos.e2e-spec.ts.
 
-const makeStorage = (): Pick<StorageService, 'uploadFile'> => ({
-    uploadFile: jest.fn().mockResolvedValue({
-        url: 'https://s3.example.com/photo.jpg',
-        cle: 'interventions/abc/photo.jpg',
-    }),
-});
+const CLIENT = 'client-1';
 
-const fakeFile = {
+// Une photo envoyée (le contenu importe peu ici)
+const photo = {
     originalname: 'velo.jpg',
     mimetype: 'image/jpeg',
     buffer: Buffer.from('x'),
 } as Express.Multer.File;
 
-describe('UploadInterventionPhotosUseCase', () => {
-    it(`lève ForbiddenException si le client ne possède pas l'intervention`, async () => {
-        const repo = makeRepo({
-            isInterventionOwnedByClient: jest.fn().mockResolvedValue(false),
-        });
-        const useCase = new UploadInterventionPhotosUseCase(
-            repo,
-            makeStorage(),
-        );
+describe('US-02 Ajouter des photos à une intervention 2.0', () => {
+    let repo: { trouverEtatPhotos: jest.Mock; createPhotos: jest.Mock };
+    let stockage: { uploadFile: jest.Mock; deleteFile: jest.Mock };
+    let useCase: UploadInterventionPhotosUseCase;
 
-        await expect(
-            useCase.execute('intervention-id', 'autre-client', [fakeFile]),
-        ).rejects.toThrow(ForbiddenException);
+    beforeEach(() => {
+        // Intervention Planifiée du client, qui a déjà 3 photos
+        repo = {
+            trouverEtatPhotos: jest.fn().mockResolvedValue({
+                clientId: CLIENT,
+                statut: 'Planifiee',
+                nbPhotos: 3,
+            }),
+            createPhotos: jest.fn().mockResolvedValue(undefined),
+        };
+        let n = 0;
+        stockage = {
+            uploadFile: jest.fn().mockImplementation(() => {
+                n += 1;
+                return Promise.resolve({
+                    url: `https://s3/p${n}`,
+                    cle: `p${n}`,
+                });
+            }),
+            deleteFile: jest.fn().mockResolvedValue(undefined),
+        };
+        useCase = new UploadInterventionPhotosUseCase(
+            repo as unknown as IInterventionsRepository,
+            stockage,
+        );
     });
 
-    it(`lève BadRequestException si le total de photos dépasse 5`, async () => {
-        const repo = makeRepo({
-            getPhotosCount: jest.fn().mockResolvedValue(4),
+    it('CA06 — 3 photos déjà jointes et 2 envoyées : elles sont acceptées, total 5 [RG10]', async () => {
+        const resultat = await useCase.execute('int-1', CLIENT, [photo, photo]);
+
+        expect(resultat).toEqual({
+            count: 2,
+            urls: ['https://s3/p1', 'https://s3/p2'],
         });
-        const useCase = new UploadInterventionPhotosUseCase(
-            repo,
-            makeStorage(),
-        );
-
-        // 4 existantes + 2 nouvelles = 6 → refus
-        await expect(
-            useCase.execute('intervention-id', 'client-id', [
-                fakeFile,
-                fakeFile,
-            ]),
-        ).rejects.toThrow(BadRequestException);
-    });
-
-    it(`uploade les fichiers et persiste les photos en base`, async () => {
-        const repo = makeRepo();
-        const storage = makeStorage();
-        const useCase = new UploadInterventionPhotosUseCase(repo, storage);
-
-        await useCase.execute('intervention-id', 'client-id', [
-            fakeFile,
-            fakeFile,
-        ]);
-
-        expect(storage.uploadFile).toHaveBeenCalledTimes(2);
         expect(repo.createPhotos).toHaveBeenCalledWith(
-            'intervention-id',
-            expect.arrayContaining([
-                expect.objectContaining({
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-                    urlS3: expect.any(String),
-                    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-                    cleS3: expect.any(String),
-                }),
-            ]),
+            'int-1',
+            [
+                { urlS3: 'https://s3/p1', cleS3: 'p1' },
+                { urlS3: 'https://s3/p2', cleS3: 'p2' },
+            ],
             'client',
         );
+    });
+
+    it('CA07 — 3 photos déjà jointes et 3 envoyées : tout l’envoi est refusé, avec un message indiquant qu’il peut encore en ajouter 2 [RG10]', async () => {
+        const refus = useCase.execute('int-1', CLIENT, [photo, photo, photo]);
+
+        await expect(refus).rejects.toThrow(BadRequestException);
+        await expect(refus).rejects.toThrow(/encore en ajouter 2/);
+        // Refusé en entier : rien n'est déposé ni enregistré
+        expect(stockage.uploadFile).not.toHaveBeenCalled();
+        expect(repo.createPhotos).not.toHaveBeenCalled();
     });
 });

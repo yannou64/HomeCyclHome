@@ -11,6 +11,17 @@ import axios from 'axios';
  * À utiliser dans le `catch` d'un gestionnaire de formulaire :
  *   setError(getApiErrorMessage(err, 'Une erreur est survenue.'));
  */
+/**
+ * Code métier joint par certaines exceptions (`{ message, code }`), par
+ * exemple `HORAIRE_INDISPONIBLE` à la confirmation d'une réservation : il
+ * permet à l'écran de réagir (retour au calendrier…) sans lire le message.
+ */
+export function getApiErrorCode(err: unknown): string | null {
+    if (!axios.isAxiosError<{ code?: unknown }>(err)) return null;
+    const code = err.response?.data?.code;
+    return typeof code === 'string' ? code : null;
+}
+
 export function getApiErrorMessage(err: unknown, fallback: string): string {
     // isAxiosError vérifie la forme de l'erreur : pas besoin de « as » forcé.
     if (!axios.isAxiosError<{ message?: string | string[] }>(err)) {

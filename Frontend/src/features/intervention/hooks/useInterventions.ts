@@ -2,50 +2,31 @@ import { useAsyncData } from '../../../shared/hooks/useAsyncData';
 import { clientInterventionService } from '../services/clientInterventionService';
 import type { InterventionClient } from '../types/clientIntervention.types';
 
-// Loader défini hors du composant : référence stable, la liste n'est
-// chargée qu'au montage puis à chaque reload().
-const loadInterventions = () => clientInterventionService.getMyInterventions();
+type ListeChargee = { liste: InterventionClient[]; chargeeA: number };
+
+// Loader défini hors du composant : référence stable, la liste n'est chargée
+// qu'au montage puis à chaque reload(). L'instant du chargement est noté ici,
+// hors du rendu (un rendu doit rester pur : pas de Date.now() dedans).
+const loadInterventions = async (): Promise<ListeChargee> => ({
+    liste: await clientInterventionService.getMyInterventions(),
+    chargeeA: Date.now(),
+});
 
 export function useInterventions() {
-    const {
-        data: interventions,
-        isLoading,
-        error,
-        reload,
-    } = useAsyncData<InterventionClient[]>(
+    const { data, isLoading, error, reload } = useAsyncData<ListeChargee>(
         loadInterventions,
-        [],
+        { liste: [], chargeeA: 0 },
         'Impossible de charger vos interventions.',
     );
 
-    const cancelIntervention = async (id: string) => {
-        await clientInterventionService.cancelIntervention(id);
-        reload();
-    };
-
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const tomorrowStart = new Date(todayStart);
-    tomorrowStart.setDate(todayStart.getDate() + 1);
-
-    const precedentes = interventions.filter(
-        (i) => new Date(i.dateDebut) < todayStart,
+    // L'API renvoie la liste déjà triée (à venir, puis passées) : on la coupe
+    // seulement en deux sections, sans rien retrier
+    const aVenir = data.liste.filter(
+        (i) => new Date(i.debut).getTime() >= data.chargeeA,
     );
-    const aujourdhui = interventions.filter((i) => {
-        const d = new Date(i.dateDebut);
-        return d >= todayStart && d < tomorrowStart;
-    });
-    const planifiees = interventions.filter(
-        (i) =>
-            new Date(i.dateDebut) >= tomorrowStart && i.statut === 'Planifiee',
+    const passees = data.liste.filter(
+        (i) => new Date(i.debut).getTime() < data.chargeeA,
     );
 
-    return {
-        precedentes,
-        aujourdhui,
-        planifiees,
-        isLoading,
-        error,
-        cancelIntervention,
-    };
+    return { aVenir, passees, isLoading, error, reload };
 }

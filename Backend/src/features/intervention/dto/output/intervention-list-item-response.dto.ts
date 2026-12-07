@@ -1,6 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-class AdresseSnapshotDto {
+/**
+ * Statut vu par le client (RG4 de « (Client) Suivre et annuler ses
+ * interventions 2.0 ») : *En conflit* n'est jamais montré sous ce libellé
+ * interne, il devient « À reconfirmer ».
+ */
+export type StatutClient =
+    'Planifiee' | 'Realisee' | 'Annulee' | 'AReconfirmer';
+
+export class AdresseInterventionResponseDto {
     @ApiProperty({ nullable: true, type: String })
     numero!: string | null;
 
@@ -14,45 +22,38 @@ class AdresseSnapshotDto {
     ville!: string;
 }
 
-class CycleSnapshotDto {
-    @ApiProperty()
-    libelle!: string;
-
-    @ApiProperty()
-    marque!: string;
-
-    @ApiProperty()
-    type!: string;
-}
-
+/**
+ * Une intervention dans « Mes interventions » (US-01). Jamais le commentaire
+ * partagé (RG11), jamais le nom ni l'id du technicien (RG3).
+ */
 export class InterventionListItemResponseDto {
     @ApiProperty()
     id!: string;
 
-    @ApiProperty({ enum: ['Planifiee', 'Realisee', 'Annulee', 'EnConflit'] })
-    statut!: 'Planifiee' | 'Realisee' | 'Annulee' | 'EnConflit';
+    @ApiProperty({ enum: ['Planifiee', 'Realisee', 'Annulee', 'AReconfirmer'] })
+    statut!: StatutClient;
 
-    @ApiProperty()
-    dateCreation!: string;
+    @ApiProperty({ example: '2026-06-02T06:30:00.000Z' })
+    debut!: string;
 
-    @ApiProperty()
-    dateDebut!: string;
+    @ApiProperty({
+        example: '2026-06-02T07:30:00.000Z',
+        description: 'Fin arrondie : début + N créneaux de 30 min',
+    })
+    fin!: string;
 
-    @ApiProperty({ nullable: true, type: String })
-    dateFin!: string | null;
+    @ApiProperty({ description: 'Nom du forfait' })
+    forfait!: string;
 
-    @ApiProperty()
-    forfaitNom!: string;
+    @ApiProperty({ description: 'Prix figé à la réservation', example: 59 })
+    prix!: number;
 
-    @ApiProperty()
-    dureeMinutesSnapshot!: number;
+    @ApiProperty({ description: 'Libellé que le client a donné au cycle' })
+    cycle!: string;
 
-    @ApiProperty({ type: () => AdresseSnapshotDto })
-    adresse!: AdresseSnapshotDto;
+    @ApiProperty({ type: () => AdresseInterventionResponseDto })
+    adresse!: AdresseInterventionResponseDto;
 
-    @ApiProperty({ type: () => CycleSnapshotDto })
-    cycle!: CycleSnapshotDto;
-
-    @ApiProperty({ nullable: true, type: String })
-    commentaire!: string | null;
+    @ApiProperty({ description: 'Prénom seul du technicien (RG3)' })
+    technicienPrenom!: string;
 }

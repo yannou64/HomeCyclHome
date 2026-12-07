@@ -7,6 +7,17 @@
     background: #fff;
 }
 
+// « À reconfirmer » (RG4) : toute la carte sur le fond d'avertissement
+.cardAReconfirmer {
+    background: $color-warning-bg;
+    border-color: $color-warning;
+
+    .header {
+        background: $color-warning-bg;
+        border-bottom-color: $color-warning;
+    }
+}
+
 .header {
     display: flex;
     align-items: flex-start;
@@ -49,17 +60,20 @@
         color: $color-myOrange;
     }
 
-    &.badgeTerminee {
+    &.badgeRealisee {
         background: rgba(#15803d, 0.1);
         color: #15803d;
     }
 
-    &.badgeAnnulee {
-        background: rgba($color-text-label, 0.12);
-        color: $color-text-label;
+    &.badgeAReconfirmer {
+        background: transparent;
+        border: 1px solid $color-warning;
+        color: $color-warning;
+        white-space: normal;
+        text-align: right;
     }
 
-    &.badgePassee {
+    &.badgeAnnulee {
         background: rgba($color-text-label, 0.12);
         color: $color-text-label;
     }
@@ -96,24 +110,23 @@
     padding: $spacing-xs $spacing-md $spacing-sm;
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-sm;
     border-top: 1px solid $color-border;
 }
 
-.cancelButton {
+// Ouvre le dialogue de détail : lien texte, en bas à droite de la carte
+.detailLink {
     background: none;
-    border: 1px solid $color-myOrange;
-    color: $color-myOrange;
-    padding: 6px 16px;
-    border-radius: $radius-sm;
+    border: none;
+    padding: 6px 0;
     font-size: $font-size-label;
     font-weight: $font-semibold;
+    color: $color-text-primary;
     cursor: pointer;
-    transition:
-        background 0.15s,
-        color 0.15s;
+    text-decoration: underline;
 
     &:hover {
-        background: $color-myOrange;
-        color: #fff;
+        color: $color-myOrange;
     }
 }

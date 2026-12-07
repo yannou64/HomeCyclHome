@@ -147,6 +147,9 @@ Ses valeurs viennent de la spec.
 - **Couleur d'une zone** : `shared/utils/couleursZones.ts`. Toujours afficher
   `couleurAffichee(zone)` (gris si la zone est inactive), jamais la couleur
   enregistrée directement ; l'API ne transmet que le nom de la couleur.
+- **Limites des photos** (nombre, formats, taille) : `shared/utils/limitesPhotos.ts`,
+  `refusPhotos(fichiers, reste)` pour le message avant l'envoi. Les mêmes valeurs
+  que la route photos du backend, qui les revérifie.
 
 **Styles inline :** seulement pour une valeur calculée à l'exécution (variable CSS,
 durée d'animation).
@@ -174,7 +177,11 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
   (« Confirmer l'annulation »), le bouton de renoncement s'appelle « Retour »,
   pour ne pas afficher deux « Annuler ».
 - Références : `admin/components/planning/ModeleForm` (retour et
-  annuler), `reservation/components/CreneauSelector` (étape précédente).
+  annuler), `reservation/components/CalendrierHoraires` (étape précédente).
+
+**Confirmer depuis un dialogue** — une action lancée depuis un dialogue (annuler,
+confirmer) se confirme **dans ce même dialogue**, jamais dans un second dialogue
+empilé. Référence : `intervention/components/AnnulationIntervention`.
 
 ---
 
@@ -226,7 +233,9 @@ export function useAdminForfaits() {
 
 **Erreurs de l'API :** `getApiErrorMessage(err, 'Message par défaut')`
 (`shared/utils/apiError`) dans le `catch`. Il gère le message unique d'une exception
-métier et la liste de messages du `ValidationPipe`.
+métier et la liste de messages du `ValidationPipe`. Quand le backend joint un code
+métier au refus (`{ message, code }`), `getApiErrorCode(err)` le lit pour que
+l'écran réagisse (retour au calendrier…) sans comparer de message.
 
 **Effets et état (règle `react-hooks/set-state-in-effect`, imposée par le lint) :**
 - jamais de `setState` synchrone dans un `useEffect` ; un effet sert à se

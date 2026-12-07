@@ -30,12 +30,26 @@ export class ForfaitsPrismaRepository implements IForfaitsRepository {
     }
 
     async findAllActifs(): Promise<ForfaitResponseDto[]> {
+        // Prix actif maintenant : commencé, et pas encore fini (date_fin vide
+        // ou postérieure). Même définition que le calcul des horaires
+        // (trouverForfait de interventions.prisma.repository.ts). Un prix
+        // programmé pour plus tard n'est pas encore actif : on ne peut pas
+        // se fier à `date_fin: null`, que porte justement le prix futur.
+        const maintenant = new Date();
+        const prixActif: Prisma.HistoriquePrixForfaitWhereInput = {
+            date_debut: { lte: maintenant },
+            OR: [{ date_fin: null }, { date_fin: { gt: maintenant } }],
+        };
         const forfaits = await this.prisma.forfait.findMany({
-            where: { is_actif: true },
+            // RG3 : le tunnel ne propose que les forfaits actifs ET tarifés
+            // (`some` : au moins un prix actif dans l'historique)
+            where: { is_actif: true, historique_prix: { some: prixActif } },
             orderBy: { nom: 'asc' },
             include: {
+                // Le prix affiché est ce même prix actif
                 historique_prix: {
-                    where: { date_fin: null },
+                    where: prixActif,
+                    orderBy: { date_debut: 'desc' },
                     take: 1,
                 },
             },

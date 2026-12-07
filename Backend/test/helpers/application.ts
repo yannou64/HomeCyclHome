@@ -28,8 +28,16 @@ export async function creerApplicationDeTest(): Promise<ApplicationDeTest> {
             .fn()
             .mockResolvedValue(undefined),
     };
+    // Même forme que StorageService : un dépôt renvoie { url, cle }, une clé
+    // différente à chaque appel (pour vérifier les suppressions)
+    let depots = 0;
     const stockage = {
-        uploadFile: jest.fn().mockResolvedValue('photos/fausse-cle.jpg'),
+        uploadFile: jest.fn().mockImplementation(() => {
+            depots += 1;
+            const cle = `interventions/test/photo-${depots}.jpg`;
+            return Promise.resolve({ url: `https://s3.test/${cle}`, cle });
+        }),
+        deleteFile: jest.fn().mockResolvedValue(undefined),
     };
 
     const moduleDeTest = await Test.createTestingModule({

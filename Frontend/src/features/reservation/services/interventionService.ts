@@ -2,6 +2,7 @@ import { apiClient } from '../../../shared/services/apiClient';
 import type {
     CreateInterventionRequest,
     InterventionCreated,
+    LimiteInterventions,
 } from '../types/intervention.types';
 
 // Aplatit AdresseBooking (union discriminée frontend) en objet plat attendu par le backend
@@ -37,6 +38,15 @@ function mapCycle(cycle: CreateInterventionRequest['cycle']) {
 }
 
 export const interventionService = {
+    // Interventions Planifiées du client connecté (US-01). Session requise :
+    // le tunnel ne l'appelle que pour un client connecté.
+    async getLimite(): Promise<LimiteInterventions> {
+        const r = await apiClient.get<LimiteInterventions>(
+            '/interventions/limite',
+        );
+        return r.data;
+    },
+
     async create(
         request: CreateInterventionRequest,
     ): Promise<InterventionCreated> {
@@ -44,7 +54,7 @@ export const interventionService = {
             adresse: mapAdresse(request.adresse),
             cycle: mapCycle(request.cycle),
             forfaitId: request.forfaitId,
-            creneauId: request.creneauId,
+            debut: request.debut,
             commentaire: request.commentaire,
         };
         const r = await apiClient.post<InterventionCreated>(

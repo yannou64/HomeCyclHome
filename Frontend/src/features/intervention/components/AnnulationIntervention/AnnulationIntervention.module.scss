@@ -1,0 +1,89 @@
+@use '../../../../app/styles/index' as *;
+
+// Action destructrice : $color-danger (Frontend/CLAUDE.md, couleurs d'état)
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-sm;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}
+
+// Demande d'annulation : bouton secondaire, contour danger
+.demande {
+    background: none;
+    border: 1px solid $color-danger;
+    color: $color-danger;
+    padding: 8px 16px;
+    border-radius: $radius-sm;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    &:hover {
+        background: $color-danger;
+        color: #fff;
+    }
+}
+
+.confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+
+    .actions {
+        border-top: none;
+        padding-top: 0;
+    }
+}
+
+.message {
+    margin: 0;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+}
+
+.error {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-error;
+}
+
+// Renoncer : bouton secondaire, à gauche du bouton principal
+.retour {
+    background: none;
+    border: 1px solid $color-border;
+    color: $color-text-label;
+    padding: 8px 16px;
+    border-radius: $radius-sm;
+    font-size: $font-size-body;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        border-color: $color-text-label;
+    }
+}
+
+// Confirmer : bouton principal, fond danger
+.confirmer {
+    background: $color-danger;
+    border: none;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: $radius-sm;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}

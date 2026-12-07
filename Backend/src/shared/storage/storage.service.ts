@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import {
+    S3Client,
+    PutObjectCommand,
+    DeleteObjectCommand,
+} from '@aws-sdk/client-s3';
 import { randomUUID } from 'crypto';
 import { extname } from 'path';
 
@@ -31,5 +35,16 @@ export class StorageService {
 
         const url = `https://${this.bucket}.s3.${process.env.AWS_REGION}.amazonaws.com/${cle}`;
         return { url, cle };
+    }
+
+    /**
+     * Supprime un fichier déposé, par sa clé. Sert à défaire un envoi de
+     * photos qui échoue en cours de route : aucun fichier orphelin ne reste
+     * (écart du 29/11/2026, option A).
+     */
+    async deleteFile(cle: string): Promise<void> {
+        await this.s3.send(
+            new DeleteObjectCommand({ Bucket: this.bucket, Key: cle }),
+        );
     }
 }
