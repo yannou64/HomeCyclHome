@@ -1,16 +1,10 @@
 import { useState } from 'react';
-import { useEnregistrerModele } from '../../../hooks/useEnregistrerModele';
-import { useGenererCreneaux } from '../../../hooks/useGenererCreneaux';
+import { usePlanificationActions } from '../../../hooks/usePlanificationActions';
 import type {
     EcranPlanification,
     ModeleDetail,
     Periode,
 } from '../../../types/planning.types';
-import {
-    erreurSaisieModele,
-    erreurSaisiePlanification,
-} from '../../../utils/blocsHoraires';
-import { messageResultat } from '../../../utils/messagePlanification';
 import { CalendrierPlanification } from '../CalendrierPlanification/CalendrierPlanification';
 import { IntituleChamp } from '../IntituleChamp/IntituleChamp';
 import { PeriodeChoix } from '../PeriodeChoix/PeriodeChoix';
@@ -53,13 +47,10 @@ export function PlanificationForm({
     onRetour,
     onSupprimerModele,
 }: PlanificationFormProps) {
-    const enregistrement = useEnregistrerModele(technicienId, modele?.id);
-    const generation = useGenererCreneaux(technicienId);
-    const isSubmitting = enregistrement.isSubmitting || generation.isSubmitting;
-    const error = enregistrement.error ?? generation.error;
-    // Message affiché après une action réussie : l'admin reste sur l'écran
-    // (« Modifié, sans fenêtre » ; « Créneaux générés »)
-    const [confirmation, setConfirmation] = useState<string | null>(null);
+    // Logique des actions (messages, validation, génération en deux
+    // temps) : usePlanificationActions. Ce composant garde les champs
+    const actions = usePlanificationActions(technicienId, modele?.id);
+    const { isSubmitting, error, confirmation } = actions;
 
     // RG6 : début prérempli avec demain (calculé par l'API), fin vide (CA04)
     const [periode, setPeriode] = useState<Periode>({
@@ -78,50 +69,9 @@ export function PlanificationForm({
     }));
 
     // Toute nouvelle saisie efface les messages de l'action précédente
-    const reinitialiserMessages = () => {
-        setConfirmation(null);
-        enregistrement.setError(null);
-        generation.setError(null);
-    };
     const changerValeurs = (v: ValeursSaisie) => {
         setValeurs(v);
-        reinitialiserMessages();
-    };
-
-    const modifierModele = async () => {
-        reinitialiserMessages();
-        const manque = erreurSaisieModele({ intitule, ...valeurs });
-        if (manque) {
-            enregistrement.setError(manque);
-            return;
-        }
-        // Mêmes validations et même route qu'une modification ordinaire
-        // (CA16 de « Modifier un modèle »)
-        const ok = await enregistrement.enregistrer({
-            intitule: intitule.trim(),
-            ...valeurs,
-        });
-        if (ok) setConfirmation('Le modèle est modifié.');
-    };
-
-    // « Générer les créneaux » : aperçu, puis génération directe si la
-    // période est vide, sinon la fenêtre d'avertissement s'ouvre (RG10)
-    const generer = async () => {
-        reinitialiserMessages();
-        const saisie = { ...periode, ...valeurs };
-        const manque = erreurSaisiePlanification(saisie);
-        if (manque) {
-            generation.setError(manque);
-            return;
-        }
-        const resultat = await generation.demander(saisie);
-        if (resultat) setConfirmation(messageResultat(resultat));
-    };
-
-    // « Réinitialiser et générer » dans la fenêtre ; une erreur y reste
-    const confirmerGeneration = async () => {
-        const resultat = await generation.confirmer();
-        setConfirmation(messageResultat(resultat));
+        actions.reinitialiserMessages();
     };
 
     return (
@@ -182,15 +132,19 @@ export function PlanificationForm({
                 CA09 de l'US-01) ; « Générer » partout */}
             <PlanificationActions
                 isSubmitting={isSubmitting}
-                onGenerer={generer}
-                onModifierModele={modele ? modifierModele : undefined}
+                onGenerer={() => actions.generer(periode, valeurs)}
+                onModifierModele={
+                    modele
+                        ? () => actions.modifierModele(intitule, valeurs)
+                        : undefined
+                }
                 onSupprimerModele={modele ? onSupprimerModele : undefined}
             />
 
             <ReinitialiserPeriodeDialog
-                avertissement={generation.avertissement}
-                onAnnuler={generation.annuler}
-                onConfirmer={confirmerGeneration}
+                avertissement={actions.avertissement}
+                onAnnuler={actions.annulerGeneration}
+                onConfirmer={actions.confirmerGeneration}
             />
         </div>
     );
