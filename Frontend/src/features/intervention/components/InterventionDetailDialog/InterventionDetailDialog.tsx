@@ -150,6 +150,18 @@ function ContenuDetail({
                     onAnnulee={onAnnulee}
                 />
             )}
+            {/* RG5 : une Planifiée que le serveur refuse d'annuler a
+                forcément commencé (seul refus possible pour ce statut, voir
+                motifDeRefus côté backend). À la place du bouton, on invite
+                le client à contacter l'entreprise (choix de Yannick du
+                07/12/2026). Aucun calcul d'heure ici : `annulable` vient du
+                serveur. */}
+            {detail.statut === 'Planifiee' && !detail.annulable && (
+                <p className={styles.contacter} role="note">
+                    Cette intervention a déjà commencé : pour l&apos;annuler,
+                    merci de contacter l&apos;entreprise.
+                </p>
+            )}
         </>
     );
 }

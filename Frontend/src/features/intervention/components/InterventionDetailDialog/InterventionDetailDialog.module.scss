@@ -111,3 +111,16 @@
     font-size: $font-size-body;
     color: $color-error;
 }
+
+// RG5 : intervention commencée, à la place du bouton d'annulation. Mêmes
+// couleurs d'avertissement que « À reconfirmer » : le client doit agir
+// (contacter l'entreprise)
+.contacter {
+    margin: 0;
+    padding: $spacing-sm $spacing-md;
+    border: 1px solid $color-warning;
+    border-radius: $radius-md;
+    background: $color-warning-bg;
+    color: $color-warning;
+    font-size: $font-size-body;
+}
