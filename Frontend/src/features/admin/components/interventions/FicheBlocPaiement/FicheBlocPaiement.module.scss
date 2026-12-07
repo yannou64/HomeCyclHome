@@ -12,9 +12,10 @@
     font-weight: $font-bold;
 }
 
+// Centrées verticalement face à l'encadré des montants, souvent plus haut
 .dates {
     grid-area: dates;
-    align-self: start;
+    align-self: center;
 }
 
 // Libellé / valeur, sur deux colonnes
@@ -58,6 +59,13 @@
 .alerte {
     font-weight: $font-bold;
     color: $color-warning;
+}
+
+// Dans l'encadré, c'est le libellé qui passe à la ligne quand la place
+// manque, jamais le montant : « 59,00 € » est insécable (l'espace avant
+// l'euro l'est) et débordait de l'encadré quand l'écran rétrécit
+.montants .champs {
+    grid-template-columns: minmax(0, 1fr) max-content;
 }
 
 .montant {

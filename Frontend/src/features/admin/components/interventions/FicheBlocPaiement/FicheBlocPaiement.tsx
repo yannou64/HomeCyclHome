@@ -41,8 +41,8 @@ export function FicheBlocPaiement({ fiche }: FicheBlocPaiementProps) {
                 <dd>{paiement?.modePaiement ?? '—'}</dd>
             </dl>
 
-            {/* Sur la ligne de la saisie du commentaire, même hauteur et même
-                arrondi (choix de Yannick du 07/12/2026) */}
+            {/* À droite des dates, de la largeur de la journée du technicien
+                (choix de Yannick du 07/12/2026) */}
             <div
                 className={`${styles.montants} ${ecartMontant ? styles.ecart : ''}`}
             >

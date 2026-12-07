@@ -36,6 +36,9 @@
 
     dd {
         margin: 0;
+        // Un e-mail n'a aucune espace où passer à la ligne : sans cette
+        // règle, il déborde sur la colonne voisine quand l'écran rétrécit
+        overflow-wrap: anywhere;
     }
 }
 
@@ -60,11 +63,13 @@
     border: 1px solid $color-border;
 }
 
-// Deux colonnes sur desktop (wireframe), l'une sous l'autre sur mobile
+// Deux colonnes sur desktop, l'une sous l'autre sur mobile. Les deux
+// listes s'alignent en haut (start) : la gauche n'a que deux lignes.
 .colonnes {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: $spacing-md;
+    gap: $spacing-xs $spacing-md;
+    align-items: start;
 }
 
 @include desktop {
@@ -73,13 +78,9 @@
     }
 }
 
-.droite {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-}
-
 .label {
+    // Sépare le commentaire des champs, au-dessus
+    margin-top: $spacing-xs;
     font-size: $font-size-body;
     color: $color-text-label;
 }

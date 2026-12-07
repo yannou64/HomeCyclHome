@@ -99,17 +99,19 @@ export function FicheIntervention({
                         onMoisChange={f.changerMois}
                     />
 
-                    {/* Commentaire à gauche, paiement à droite : une grille
-                        à zones nommées, dans laquelle les deux composants
-                        placent leurs éléments (display: contents) */}
+                    {/* Paiement en haut, commentaire dessous : une grille à
+                        zones nommées, dans laquelle les deux composants
+                        placent leurs éléments (display: contents). L'ordre
+                        du code suit celui de l'écran, pour le clavier et les
+                        lecteurs d'écran. */}
                     <section className={styles.blocBas}>
+                        <FicheBlocPaiement fiche={fiche} />
                         <FicheCommentaire
                             commentaire={fiche.commentairePartage}
                             onAjouter={f.ajouterCommentaire}
                             isEnvoi={f.isEnvoi}
                             erreur={f.erreurEnvoi}
                         />
-                        <FicheBlocPaiement fiche={fiche} />
                         <div className={styles.cloture}>
                             <FicheActions
                                 actions={actionsCloture ?? []}

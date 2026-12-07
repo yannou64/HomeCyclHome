@@ -8,6 +8,8 @@
 
 .titre {
     grid-area: titreC;
+    // Sépare le commentaire du paiement, au-dessus
+    margin-top: $spacing-sm;
     font-size: $font-size-h2;
     font-weight: $font-bold;
 }
@@ -69,7 +71,7 @@
     color: $color-text-primary;
     padding: $spacing-xs;
     border: 1px solid $color-border;
-    // Même arrondi que l'encadré des montants, en face
+    // Même arrondi que l'encadré des montants
     border-radius: $radius-lg;
     resize: vertical;
 

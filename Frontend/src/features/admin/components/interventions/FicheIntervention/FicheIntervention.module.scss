@@ -61,24 +61,23 @@
     gap: $spacing-xs;
 }
 
-// Dernier bloc : commentaire et paiement. Grille à zones nommées : les
-// éléments de FicheCommentaire et FicheBlocPaiement (display: contents) y
-// prennent leur zone. La saisie du commentaire et l'encadré des montants
-// partagent ainsi une ligne, donc la même hauteur, quelle que soit la
-// longueur de l'historique au-dessus. Mobile : tout en une colonne.
+// Dernier bloc : paiement en haut, commentaire dessous sur toute la
+// largeur. Grille à zones nommées : les éléments de FicheBlocPaiement et
+// FicheCommentaire (display: contents) y prennent leur zone. Mobile : tout
+// en une colonne.
 .blocBas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
+        'titreP'
+        'dates'
+        'montants'
         'titreC'
         'entrees'
         'label'
         'saisie'
         'envoi'
-        'cloture'
-        'titreP'
-        'dates'
-        'montants';
+        'cloture';
     gap: $spacing-xs $spacing-md;
     padding: $spacing-sm;
     border: 1px solid $color-border;
@@ -87,16 +86,21 @@
     color: $color-text-primary;
 }
 
+// Desktop : mêmes colonnes que le bloc Planning (deux 1fr, même écart, même
+// marge intérieure) : l'encadré des montants a ainsi la largeur de la
+// journée du technicien, au-dessus de lui
 @include desktop {
     .blocBas {
-        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-areas:
-            'titreC   titreP'
-            'entrees  dates'
-            'label    .'
-            'saisie   montants'
-            'envoi    .'
-            'cloture  .';
+            'titreP   titreP'
+            'dates    montants'
+            'titreC   titreC'
+            'entrees  entrees'
+            'label    label'
+            'saisie   saisie'
+            'envoi    envoi'
+            'cloture  cloture';
     }
 }
 
