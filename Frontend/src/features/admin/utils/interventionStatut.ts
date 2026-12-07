@@ -1,28 +1,37 @@
-import type { AdminInterventionListItem } from '../types/adminIntervention.types';
+import type { InterventionStatut } from '../types/adminIntervention.types';
 
-export type InterventionDisplayStatut =
-    'Planifiee' | 'EnRetard' | 'Terminee' | 'Annulee';
+// Statut tel qu'il s'affiche : les quatre statuts, plus « Réalisée ·
+// clôturée », qui n'est pas un statut (RG6) mais une Réalisée dont la date
+// de clôture est renseignée. Sert aussi de suffixe de classe CSS du badge.
+export type StatutAffiche = InterventionStatut | 'RealiseeCloturee';
 
-const STATUT_LABELS: Record<InterventionDisplayStatut, string> = {
+const LIBELLES: Record<StatutAffiche, string> = {
+    EnConflit: 'En conflit',
     Planifiee: 'Planifiée',
-    EnRetard: 'En retard',
-    Terminee: 'Terminée',
+    Realisee: 'Réalisée',
+    RealiseeCloturee: 'Réalisée · clôturée',
     Annulee: 'Annulée',
 };
 
-// Dérive le statut d'affichage à partir du booléen enRetard calculé côté serveur —
-// jamais de recalcul de date côté client (évite tout décalage d'horloge).
-export function getDisplayStatut(
-    intervention: Pick<AdminInterventionListItem, 'statut' | 'enRetard'>,
-): InterventionDisplayStatut {
-    if (intervention.statut === 'Planifiee' && intervention.enRetard) {
-        return 'EnRetard';
-    }
-    return intervention.statut;
+/** Statut affiché d'une intervention, d'après ce que renvoie l'API. */
+export function statutAffiche(intervention: {
+    statut: InterventionStatut;
+    cloturee?: boolean;
+}): StatutAffiche {
+    return intervention.statut === 'Realisee' && intervention.cloturee
+        ? 'RealiseeCloturee'
+        : intervention.statut;
 }
 
-export function getStatutLabel(
-    displayStatut: InterventionDisplayStatut,
-): string {
-    return STATUT_LABELS[displayStatut];
+export function libelleStatut(statut: StatutAffiche): string {
+    return LIBELLES[statut];
 }
+
+// Valeurs proposées par le filtre de statut de « Toutes » : les quatre
+// statuts, sans « clôturée » (écart du 07/12/2026)
+export const STATUTS_FILTRABLES: InterventionStatut[] = [
+    'EnConflit',
+    'Planifiee',
+    'Realisee',
+    'Annulee',
+];

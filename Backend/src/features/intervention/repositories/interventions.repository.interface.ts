@@ -2,17 +2,30 @@ import type { StatutIntervention } from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
+import type { JourCalendaire } from '../../../shared/domain/jour-travail';
+import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
+import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
 
 // Jeton d'injection : l'interface disparaît à la compilation, Nest
 // retrouve l'implémentation par ce nom (voir le module).
 export const INTERVENTIONS_REPO = 'INTERVENTIONS_REPO';
 
+/** Ce que l'admin demande : un onglet, une page et, pour « toutes », des filtres. */
 export type GetAdminInterventionsParams = {
-    statut?: 'Planifiee' | 'enRetard' | 'archivees';
-    zoneId?: string;
-    technicienId?: string;
+    onglet: OngletInterventions;
     page: number;
-    limit: number;
+    statut?: StatutIntervention;
+    technicienId?: string;
+    zoneId?: string;
+    du?: JourCalendaire; // période, bornes incluses, jours de Paris
+    au?: JourCalendaire;
+};
+
+/** Ce que le repository reçoit en plus : la taille de page et l'instant présent. */
+export type RechercheOnglet = GetAdminInterventionsParams & {
+    taille: number;
+    // Sépare les interventions à venir des passées (tri de « toutes », RG7)
+    maintenant: Date;
 };
 
 // --- Réservation : ce que les gardes de RG2 et RG3 lisent, et rien d'autre ---
@@ -191,10 +204,14 @@ export interface IInterventionsRepository {
     trouverDetailIntervention(
         interventionId: string,
     ): Promise<DetailInterventionClient | null>;
-    findAllInterventions(params: GetAdminInterventionsParams): Promise<{
+    // --- Supervision par l'admin ---
+    /** Une page d'un onglet, triée et filtrée par la base, et le total. */
+    findInterventionsOnglet(recherche: RechercheOnglet): Promise<{
         interventions: AdminInterventionListItemResponseDto[];
         total: number;
     }>;
+    /** Compteurs de Conflits, Planifiés et À clôturer (RG2). */
+    compterParOnglet(): Promise<CompteursInterventionsResponseDto>;
     findInterventionDetailById(
         id: string,
     ): Promise<AdminInterventionDetailResponseDto | null>;

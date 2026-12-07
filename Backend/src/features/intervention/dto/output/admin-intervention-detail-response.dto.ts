@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { AdminInterventionListItemResponseDto } from './admin-intervention-list-item-response.dto';
 
 class ClientSnapshotDto {
     @ApiProperty()
@@ -51,7 +50,49 @@ class PhotoDto {
     urlS3!: string;
 }
 
-export class AdminInterventionDetailResponseDto extends AdminInterventionListItemResponseDto {
+class ZoneDetailDto {
+    @ApiProperty()
+    id!: string;
+
+    @ApiProperty()
+    nom!: string;
+}
+
+class TechnicienDetailDto {
+    @ApiProperty()
+    id!: string;
+
+    @ApiProperty()
+    prenom!: string;
+
+    @ApiProperty()
+    nom!: string;
+}
+
+// Fiche de la V1, provisoire : refondue par l'US-02 « Consulter la fiche
+// d'une intervention 2.0 ».
+export class AdminInterventionDetailResponseDto {
+    @ApiProperty()
+    id!: string;
+
+    @ApiProperty({ enum: ['Planifiee', 'Realisee', 'Annulee', 'EnConflit'] })
+    statut!: 'Planifiee' | 'Realisee' | 'Annulee' | 'EnConflit';
+
+    @ApiProperty()
+    enRetard!: boolean;
+
+    @ApiProperty()
+    dateDebut!: string;
+
+    @ApiProperty()
+    forfaitNom!: string;
+
+    @ApiProperty({ nullable: true, type: () => ZoneDetailDto })
+    zone!: ZoneDetailDto | null;
+
+    @ApiProperty({ nullable: true, type: () => TechnicienDetailDto })
+    technicien!: TechnicienDetailDto | null;
+
     @ApiProperty()
     dateCreation!: string;
 

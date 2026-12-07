@@ -3,92 +3,111 @@ import {
     Tabs,
     TabsList,
     TabsTrigger,
-    TabsContent,
 } from '../../../../../shared/components/ui/tabs';
 import { useAdminInterventions } from '../../../hooks/useAdminInterventions';
 import { useAdminInterventionFilters } from '../../../hooks/useAdminInterventionFilters';
 import { AdminInterventionsList } from '../AdminInterventionsList/AdminInterventionsList';
+import { AdminInterventionsFilterBar } from '../AdminInterventionsFilterBar/AdminInterventionsFilterBar';
 import { AdminInterventionDetailDialog } from '../AdminInterventionDetailDialog/AdminInterventionDetailDialog';
-import type { ActiveInterventionTab } from '../../../types/adminIntervention.types';
+import type {
+    CompteursInterventions,
+    OngletInterventions,
+} from '../../../types/adminIntervention.types';
 import styles from './AdminInterventionsSection.module.scss';
 
+// Les quatre onglets, dans l'ordre de RG2. `compteur` désigne le chiffre
+// affiché à côté du libellé ; Toutes n'en a pas.
+const ONGLETS: {
+    valeur: OngletInterventions;
+    libelle: string;
+    compteur?: keyof CompteursInterventions;
+}[] = [
+    { valeur: 'conflits', libelle: 'Conflits', compteur: 'conflits' },
+    { valeur: 'planifies', libelle: 'Planifiés', compteur: 'planifies' },
+    { valeur: 'a-cloturer', libelle: 'À clôturer', compteur: 'aCloturer' },
+    { valeur: 'toutes', libelle: 'Toutes' },
+];
+
+/**
+ * Supervision des interventions (US-01 « Consulter les interventions par
+ * onglet 2.0 ») : quatre onglets avec leurs compteurs, la liste de l'onglet
+ * courant, et les filtres pour « Toutes ».
+ */
 export function AdminInterventionsSection() {
     const {
         interventions,
         meta,
         isLoading,
         error,
-        activeTab,
-        setActiveTab,
-        zoneId,
-        setZoneId,
-        technicienId,
-        setTechnicienId,
+        compteurs,
+        onglet,
+        setOnglet,
+        filtres,
+        setFiltres,
         setPage,
     } = useAdminInterventions();
 
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const { zones, techniciens, loadError } = useAdminInterventionFilters();
 
-    const listProps = {
-        interventions,
-        isLoading,
-        error,
-        zones,
-        techniciens,
-        zoneId,
-        technicienId,
-        onZoneFilter: setZoneId,
-        onTechnicienFilter: setTechnicienId,
-        onRowClick: setSelectedId,
-        meta,
-        onPageChange: setPage,
+    // Radix renvoie la valeur en texte : on retrouve l'onglet correspondant
+    // plutôt que de forcer le type
+    const changerOnglet = (valeur: string) => {
+        const choisi = ONGLETS.find((o) => o.valeur === valeur);
+        if (choisi) setOnglet(choisi.valeur);
     };
 
     return (
         <div className={styles.wrapper}>
             <h2 className={styles.title}>Interventions</h2>
 
-            {loadError && <p className={styles.error}>{loadError}</p>}
-
             <Tabs
-                value={activeTab}
-                onValueChange={(v) => setActiveTab(v as ActiveInterventionTab)}
+                value={onglet}
+                onValueChange={changerOnglet}
                 className={styles.tabs}
             >
                 <TabsList className={styles.tabsList}>
-                    <TabsTrigger
-                        value="planifiees"
-                        className={styles.tabsTrigger}
-                    >
-                        Planifiées
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="enRetard"
-                        className={styles.tabsTrigger}
-                    >
-                        En retard
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="archivees"
-                        className={styles.tabsTrigger}
-                    >
-                        Archivées
-                    </TabsTrigger>
+                    {ONGLETS.map((o) => (
+                        <TabsTrigger
+                            key={o.valeur}
+                            value={o.valeur}
+                            className={styles.tabsTrigger}
+                        >
+                            {o.libelle}
+                            {o.compteur && (
+                                <span
+                                    className={`${styles.compteur} ${styles[`compteur-${o.valeur}`]}`}
+                                >
+                                    {compteurs[o.compteur]}
+                                </span>
+                            )}
+                        </TabsTrigger>
+                    ))}
                 </TabsList>
-
-                <TabsContent value="planifiees">
-                    <AdminInterventionsList {...listProps} />
-                </TabsContent>
-
-                <TabsContent value="enRetard">
-                    <AdminInterventionsList {...listProps} />
-                </TabsContent>
-
-                <TabsContent value="archivees">
-                    <AdminInterventionsList {...listProps} />
-                </TabsContent>
             </Tabs>
+
+            {/* Un seul contenu : la liste suit l'onglet courant */}
+            {onglet === 'toutes' && (
+                <>
+                    {loadError && <p className={styles.error}>{loadError}</p>}
+                    <AdminInterventionsFilterBar
+                        zones={zones}
+                        techniciens={techniciens}
+                        filtres={filtres}
+                        onChange={setFiltres}
+                    />
+                </>
+            )}
+
+            <AdminInterventionsList
+                onglet={onglet}
+                interventions={interventions}
+                isLoading={isLoading}
+                error={error}
+                meta={meta}
+                onPageChange={setPage}
+                onRowClick={setSelectedId}
+            />
 
             <AdminInterventionDetailDialog
                 id={selectedId}

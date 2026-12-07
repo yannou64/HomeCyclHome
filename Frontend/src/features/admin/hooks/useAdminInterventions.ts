@@ -2,82 +2,81 @@ import { useCallback, useState } from 'react';
 import { useAsyncData } from '../../../shared/hooks/useAsyncData';
 import { adminInterventionsService } from '../services/adminInterventionsService';
 import type {
-    ActiveInterventionTab,
-    GetAdminInterventionsParams,
+    CompteursInterventions,
+    FiltresInterventions,
+    OngletInterventions,
     PaginatedAdminInterventions,
 } from '../types/adminIntervention.types';
 
-const TAB_TO_STATUT: Record<
-    ActiveInterventionTab,
-    GetAdminInterventionsParams['statut']
-> = {
-    planifiees: 'Planifiee',
-    enRetard: 'enRetard',
-    archivees: 'archivees',
-};
-
-const LIMIT = 6;
-
-// Page vide affichée avant la première réponse.
-const EMPTY_PAGE: PaginatedAdminInterventions = {
+// Page vide affichée avant la première réponse
+const PAGE_VIDE: PaginatedAdminInterventions = {
     data: [],
-    meta: { total: 0, page: 1, limit: LIMIT, totalPages: 1 },
+    meta: { total: 0, page: 1, limit: 20, totalPages: 0 },
 };
 
+const COMPTEURS_VIDES: CompteursInterventions = {
+    conflits: 0,
+    planifies: 0,
+    aCloturer: 0,
+};
+
+// Chargeur stable, défini hors du hook : les compteurs se lisent une fois
+const chargerCompteurs = () => adminInterventionsService.getCompteurs();
+
+/**
+ * Onglets de la supervision (US-01 « Consulter les interventions par onglet
+ * 2.0 ») : l'onglet courant, sa page, les filtres de « Toutes » et les
+ * compteurs. Le tri, les filtres et la pagination sont faits par l'API.
+ */
 export function useAdminInterventions() {
-    const [activeTab, setActiveTabState] =
-        useState<ActiveInterventionTab>('planifiees');
-    const [zoneId, setZoneIdState] = useState<string | undefined>(undefined);
-    const [technicienId, setTechnicienIdState] = useState<string | undefined>(
-        undefined,
-    );
+    // Conflits est sélectionné à l'ouverture (RG2)
+    const [onglet, setOngletState] = useState<OngletInterventions>('conflits');
+    const [filtres, setFiltresState] = useState<FiltresInterventions>({});
     const [page, setPage] = useState(1);
 
-    // Le loader dépend de l'onglet, des filtres et de la page : useCallback ne
-    // le recrée que lorsqu'ils changent, ce qui déclenche un rechargement.
-    const loadInterventions = useCallback(
+    // Le chargeur dépend de l'onglet, des filtres et de la page : useCallback
+    // ne le recrée que lorsqu'ils changent, ce qui relance le chargement.
+    // Les filtres ne sont envoyés que pour « Toutes » (RG9).
+    const chargerListe = useCallback(
         () =>
             adminInterventionsService.getInterventions({
-                statut: TAB_TO_STATUT[activeTab],
-                zoneId,
-                technicienId,
+                onglet,
                 page,
-                limit: LIMIT,
+                ...(onglet === 'toutes' ? filtres : {}),
             }),
-        [activeTab, zoneId, technicienId, page],
+        [onglet, filtres, page],
     );
     const { data, isLoading, error } = useAsyncData(
-        loadInterventions,
-        EMPTY_PAGE,
+        chargerListe,
+        PAGE_VIDE,
         'Impossible de charger les interventions.',
     );
-    const { data: interventions, meta } = data;
+    const { data: compteurs } = useAsyncData(
+        chargerCompteurs,
+        COMPTEURS_VIDES,
+        'Impossible de charger les compteurs.',
+    );
 
-    const setActiveTab = (tab: ActiveInterventionTab) => {
-        setActiveTabState(tab);
+    // Changer d'onglet ou de filtre ramène à la première page
+    const setOnglet = (o: OngletInterventions) => {
+        setOngletState(o);
         setPage(1);
     };
-    const setZoneId = (id: string | undefined) => {
-        setZoneIdState(id);
-        setPage(1);
-    };
-    const setTechnicienId = (id: string | undefined) => {
-        setTechnicienIdState(id);
+    const setFiltres = (f: FiltresInterventions) => {
+        setFiltresState(f);
         setPage(1);
     };
 
     return {
-        interventions,
-        meta,
+        interventions: data.data,
+        meta: data.meta,
         isLoading,
         error,
-        activeTab,
-        setActiveTab,
-        zoneId,
-        setZoneId,
-        technicienId,
-        setTechnicienId,
-        page,
+        compteurs,
+        onglet,
+        setOnglet,
+        filtres,
+        setFiltres,
         setPage,
     };
 }

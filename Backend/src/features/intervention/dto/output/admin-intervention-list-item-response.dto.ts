@@ -1,6 +1,31 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-class ZoneSnapshotDto {
+class ClientListeDto {
+    @ApiProperty()
+    prenom!: string;
+
+    @ApiProperty()
+    nom!: string;
+
+    @ApiProperty()
+    telephone!: string;
+}
+
+class AdresseListeDto {
+    @ApiProperty({ nullable: true, type: String })
+    numero!: string | null;
+
+    @ApiProperty()
+    rue!: string;
+
+    @ApiProperty()
+    codePostal!: string;
+
+    @ApiProperty()
+    ville!: string;
+}
+
+class ZoneListeDto {
     @ApiProperty()
     id!: string;
 
@@ -8,7 +33,7 @@ class ZoneSnapshotDto {
     nom!: string;
 }
 
-class TechnicienSnapshotDto {
+class TechnicienListeDto {
     @ApiProperty()
     id!: string;
 
@@ -19,6 +44,18 @@ class TechnicienSnapshotDto {
     nom!: string;
 }
 
+class PaiementListeDto {
+    @ApiProperty({ description: 'Montant encaissé' })
+    montantEncaisse!: number;
+
+    @ApiProperty({ description: "Date d'encaissement" })
+    dateEncaissement!: string;
+}
+
+/**
+ * Une ligne d'un onglet de la supervision. Elle porte toutes les colonnes des
+ * quatre onglets ; l'écran choisit celles de l'onglet affiché (RG4).
+ */
 export class AdminInterventionListItemResponseDto {
     @ApiProperty()
     id!: string;
@@ -26,23 +63,32 @@ export class AdminInterventionListItemResponseDto {
     @ApiProperty({ enum: ['Planifiee', 'Realisee', 'Annulee', 'EnConflit'] })
     statut!: 'Planifiee' | 'Realisee' | 'Annulee' | 'EnConflit';
 
-    @ApiProperty({
-        description:
-            "Vrai si l'intervention est Planifiee et que sa date de début est passée (calculé côté serveur)",
-    })
-    enRetard!: boolean;
+    // Il n'existe pas de statut « Clôturé » (RG6) : la clôture est portée par
+    // la date de clôture. L'écran affiche « Réalisée · clôturée ».
+    @ApiProperty({ description: 'Vrai si la date de clôture est renseignée' })
+    cloturee!: boolean;
 
     @ApiProperty()
     dateDebut!: string;
 
+    @ApiProperty({ type: () => ClientListeDto })
+    client!: ClientListeDto;
+
+    @ApiProperty({ type: () => AdresseListeDto })
+    adresse!: AdresseListeDto;
+
     @ApiProperty()
     forfaitNom!: string;
 
-    // Lue sur les créneaux de l'intervention : null si ses créneaux ont été
-    // supprimés (intervention en conflit).
-    @ApiProperty({ nullable: true, type: () => ZoneSnapshotDto })
-    zone!: ZoneSnapshotDto | null;
+    @ApiProperty({ type: () => TechnicienListeDto })
+    technicien!: TechnicienListeDto;
 
-    @ApiProperty({ nullable: true, type: () => TechnicienSnapshotDto })
-    technicien!: TechnicienSnapshotDto | null;
+    // Lue sur les créneaux de l'intervention : null quand elle n'en a plus
+    // (En conflit sans créneau, Annulée), écart du 07/12/2026, option A.
+    @ApiProperty({ nullable: true, type: () => ZoneListeDto })
+    zone!: ZoneListeDto | null;
+
+    // Null tant que le technicien n'a rien déclaré
+    @ApiProperty({ nullable: true, type: () => PaiementListeDto })
+    paiement!: PaiementListeDto | null;
 }

@@ -1,96 +1,37 @@
 import { GetAdminInterventionsUseCase } from './get-admin-interventions.use-case';
 import type { IInterventionsRepository } from '../repositories/interventions.repository.interface';
-import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 
-const makeListItem = (
-    overrides: Partial<AdminInterventionListItemResponseDto> = {},
-): AdminInterventionListItemResponseDto => ({
-    id: 'int-1',
-    statut: 'Planifiee',
-    enRetard: false,
-    dateDebut: '2026-06-20T09:00:00.000Z',
-    forfaitNom: 'Révision complète',
-    zone: { id: 'zone-1', nom: 'Lyon Centre' },
-    technicien: { id: 'tech-1', prenom: 'Jean', nom: 'Dupont' },
-    ...overrides,
-});
+// Logique du use case des onglets : le calcul des métadonnées de pagination.
+// Le contenu, le tri, les filtres et la pagination réelle sont faits par la
+// requête SQL : ils sont testés en intégration (test/superviser-onglets.e2e-spec.ts).
 
-describe('GetAdminInterventionsUseCase', () => {
+describe('US-01 Consulter les interventions par onglet 2.0', () => {
     let useCase: GetAdminInterventionsUseCase;
-    let mockRepo: Pick<
-        jest.Mocked<IInterventionsRepository>,
-        'findAllInterventions'
-    >;
+    // Faux repository : seule la méthode des onglets est appelée
+    let repo: { findInterventionsOnglet: jest.Mock };
 
     beforeEach(() => {
-        mockRepo = { findAllInterventions: jest.fn() };
+        repo = { findInterventionsOnglet: jest.fn() };
         useCase = new GetAdminInterventionsUseCase(
-            mockRepo as unknown as IInterventionsRepository,
+            repo as unknown as IInterventionsRepository,
         );
     });
 
-    it('devrait retourner data + meta paginés', async () => {
-        const interventions = [makeListItem(), makeListItem({ id: 'int-2' })];
-        mockRepo.findAllInterventions.mockResolvedValue({
-            interventions,
-            total: 25,
-        });
-
-        const result = await useCase.execute({
-            statut: 'Planifiee',
-            page: 2,
-            limit: 10,
-        });
-
-        expect(result.data).toHaveLength(2);
-        expect(result.meta).toEqual({
-            total: 25,
-            page: 2,
-            limit: 10,
-            totalPages: 3,
-        });
-        expect(mockRepo.findAllInterventions).toHaveBeenCalledWith({
-            statut: 'Planifiee',
-            page: 2,
-            limit: 10,
-        });
-    });
-
-    it('devrait calculer totalPages à 1 quand total est inférieur à limit', async () => {
-        mockRepo.findAllInterventions.mockResolvedValue({
-            interventions: [makeListItem()],
-            total: 3,
-        });
-
-        const result = await useCase.execute({ page: 1, limit: 10 });
-
-        expect(result.meta.totalPages).toBe(1);
-    });
-
-    it('devrait retourner data vide et totalPages à 0 si aucune intervention', async () => {
-        mockRepo.findAllInterventions.mockResolvedValue({
+    it('CA17 — sans aucune intervention, le total et le nombre de pages valent 0 [RG8]', async () => {
+        repo.findInterventionsOnglet.mockResolvedValue({
             interventions: [],
             total: 0,
         });
 
-        const result = await useCase.execute({ page: 1, limit: 10 });
+        const resultat = await useCase.execute({ onglet: 'toutes', page: 1 });
 
-        expect(result.data).toEqual([]);
-        expect(result.meta.totalPages).toBe(0);
-    });
-
-    it('devrait transmettre le filtre statut enRetard tel quel au repository', async () => {
-        mockRepo.findAllInterventions.mockResolvedValue({
-            interventions: [makeListItem({ enRetard: true })],
-            total: 1,
-        });
-
-        await useCase.execute({ statut: 'enRetard', page: 1, limit: 10 });
-
-        expect(mockRepo.findAllInterventions).toHaveBeenCalledWith({
-            statut: 'enRetard',
+        expect(resultat.data).toEqual([]);
+        // 20 par page (RG8), quelle que soit la demande
+        expect(resultat.meta).toEqual({
+            total: 0,
             page: 1,
-            limit: 10,
+            limit: 20,
+            totalPages: 0,
         });
     });
 });

@@ -116,6 +116,7 @@ export type OptionsIntervention = {
     dureeMinutes?: number; // 60 par défaut (forfait et durée figée)
     commentaireClient?: string; // aucun par défaut
     commentaireTechnicien?: string; // commentaire partagé ; aucun par défaut
+    dateCloture?: Date; // renseignée = clôturée ; aucune par défaut
 };
 
 /**
@@ -164,6 +165,7 @@ export async function creerIntervention(
             statut: options.statut ?? 'Planifiee',
             commentaire_client: options.commentaireClient,
             commentaire_technicien: options.commentaireTechnicien,
+            date_cloture: options.dateCloture,
         },
     });
     return {
@@ -195,6 +197,33 @@ export async function creerPhoto(
         select: { id: true, url_s3: true },
     });
     return { id: photo.id, url: photo.url_s3 };
+}
+
+/** Options de creerPaiement : tout est facultatif. */
+export type OptionsPaiement = {
+    montant?: number; // 59 par défaut (le prix figé de creerIntervention)
+    date?: Date; // date d'encaissement ; maintenant par défaut
+    mode?: string; // 'Carte bancaire' par défaut
+};
+
+/**
+ * Déclare le paiement d'une intervention (un seul par intervention : contrainte
+ * d'unicité sur Paiements). Renvoie son id.
+ */
+export async function creerPaiement(
+    prisma: PrismaService,
+    interventionId: string,
+    options: OptionsPaiement = {},
+): Promise<{ id: string }> {
+    return prisma.paiement.create({
+        data: {
+            intervention_id: interventionId,
+            montant_total: options.montant ?? 59,
+            date_paiement: options.date ?? new Date(),
+            mode_paiement: options.mode ?? 'Carte bancaire',
+        },
+        select: { id: true },
+    });
 }
 
 /** Options de creerForfait : tout est facultatif. */

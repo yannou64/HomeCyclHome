@@ -6,8 +6,8 @@ import {
 } from '../../../../../shared/components/ui/dialog';
 import { useAdminInterventionDetail } from '../../../hooks/useAdminInterventionDetail';
 import {
-    getDisplayStatut,
-    getStatutLabel,
+    libelleStatut,
+    statutAffiche,
 } from '../../../utils/interventionStatut';
 import styles from './AdminInterventionDetailDialog.module.scss';
 
@@ -50,9 +50,9 @@ export function AdminInterventionDetailDialog({
                         {/* Statut + dates */}
                         <div className={styles.header}>
                             <span
-                                className={`${styles.badge} ${styles[`badge${getDisplayStatut(detail)}`]}`}
+                                className={`${styles.badge} ${styles[`badge${statutAffiche(detail)}`]}`}
                             >
-                                {getStatutLabel(getDisplayStatut(detail))}
+                                {libelleStatut(statutAffiche(detail))}
                             </span>
                             <span className={styles.dateDebut}>
                                 {formatDateTime(detail.dateDebut)}
@@ -97,7 +97,8 @@ export function AdminInterventionDetailDialog({
                                         {detail.dureeMinutesSnapshot} min)
                                     </dd>
                                     <dt>Zone</dt>
-                                    <dd>{detail.zone.nom}</dd>
+                                    {/* « — » : plus de créneau, donc plus de zone (écart du 07/12/2026) */}
+                                    <dd>{detail.zone?.nom ?? '—'}</dd>
                                     <dt>Technicien</dt>
                                     <dd>
                                         {detail.technicien ? (

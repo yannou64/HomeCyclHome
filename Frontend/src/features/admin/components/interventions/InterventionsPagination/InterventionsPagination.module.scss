@@ -1,0 +1,5 @@
+// Bouton précédent / suivant sans effet sur la première / dernière page
+.inactif {
+    pointer-events: none;
+    opacity: 0.4;
+}

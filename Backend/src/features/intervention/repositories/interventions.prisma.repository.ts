@@ -3,7 +3,7 @@ import { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import type {
     IInterventionsRepository,
-    GetAdminInterventionsParams,
+    RechercheOnglet,
     ForfaitReservation,
     ZoneReservation,
     InterventionPlanifiee,
@@ -23,6 +23,12 @@ import { creneauxALiberer } from '../../../shared/domain/liberation-bloc';
 import type { StatutIntervention } from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
+import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
+import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
+import {
+    ajouterJours,
+    instantDuJour,
+} from '../../../shared/domain/jour-travail';
 
 // Durée d'un créneau : la fenêtre verrouillée à l'annulation s'en déduit
 const DEMI_HEURE_MS = 30 * 60 * 1000;
@@ -45,6 +51,94 @@ const ZONE_DU_PREMIER_CRENEAU = {
 function zoneDe(creneaux: { zone: { id: string; nom_zone: string } }[]) {
     const zone = creneaux[0]?.zone;
     return zone ? { id: zone.id, nom: zone.nom_zone } : null;
+}
+
+// --- Supervision par l'admin (US-01 « Consulter les interventions par onglet 2.0 ») ---
+
+// Contenu de chaque onglet (RG3). Seule définition : les listes ET les
+// compteurs la lisent, et l'alerte du tableau de bord la reprendra.
+const CONDITION_ONGLET = {
+    conflits: { statut: 'EnConflit' },
+    planifies: { statut: 'Planifiee' },
+    // Réalisée sans date de clôture : il n'existe pas de statut « Clôturé »
+    'a-cloturer': { statut: 'Realisee', date_cloture: null },
+    toutes: {},
+} satisfies Record<OngletInterventions, Prisma.InterventionWhereInput>;
+
+// Condition complète d'une recherche : l'onglet, plus les filtres de RG9,
+// qui ne valent que pour « toutes ». Chaque filtre absent n'ajoute rien :
+// ceux qui sont présents se combinent (ET).
+function whereRecherche(
+    recherche: RechercheOnglet,
+): Prisma.InterventionWhereInput {
+    const { onglet, statut, technicienId, zoneId, du, au } = recherche;
+    if (onglet !== 'toutes') return CONDITION_ONGLET[onglet];
+    return {
+        ...(statut ? { statut } : {}),
+        ...(technicienId ? { technicien_id: technicienId } : {}),
+        // La zone se lit sur les créneaux : une intervention qui n'en a plus
+        // ne sort pas avec ce filtre (écart du 07/12/2026, option A)
+        ...(zoneId ? { creneaux: { some: { zone_id: zoneId } } } : {}),
+        // Période en jours de Paris, bornes incluses (écart du 07/12/2026) :
+        // du minuit du premier jour à Paris, jusqu'au minuit du lendemain
+        // du dernier jour, exclu. Jamais un calcul de jour en UTC.
+        ...(du || au
+            ? {
+                  date_prevue: {
+                      ...(du ? { gte: instantDuJour(du, 0) } : {}),
+                      ...(au
+                          ? { lt: instantDuJour(ajouterJours(au, 1), 0) }
+                          : {}),
+                  },
+              }
+            : {}),
+    };
+}
+
+// Les colonnes des quatre onglets (RG4), lues en une requête
+const SELECT_LIGNE_ONGLET = {
+    id: true,
+    statut: true,
+    date_prevue: true,
+    date_cloture: true,
+    client: { select: { prenom: true, nom: true, telephone: true } },
+    adresse: {
+        select: { numero: true, rue: true, code_postal: true, ville: true },
+    },
+    historique_prix: { select: { forfait: { select: { nom: true } } } },
+    technicien: { select: { id: true, prenom: true, nom: true } },
+    creneaux: ZONE_DU_PREMIER_CRENEAU,
+    paiement: { select: { montant_total: true, date_paiement: true } },
+} satisfies Prisma.InterventionSelect;
+
+type LigneOnglet = Prisma.InterventionGetPayload<{
+    select: typeof SELECT_LIGNE_ONGLET;
+}>;
+
+function versLigneOnglet(i: LigneOnglet): AdminInterventionListItemResponseDto {
+    return {
+        id: i.id,
+        statut: i.statut,
+        cloturee: i.date_cloture !== null,
+        dateDebut: i.date_prevue.toISOString(),
+        client: i.client,
+        adresse: {
+            numero: i.adresse.numero,
+            rue: i.adresse.rue,
+            codePostal: i.adresse.code_postal,
+            ville: i.adresse.ville,
+        },
+        forfaitNom: i.historique_prix.forfait.nom,
+        technicien: i.technicien,
+        zone: zoneDe(i.creneaux),
+        paiement: i.paiement
+            ? {
+                  // Decimal de Prisma → nombre pour le JSON
+                  montantEncaisse: Number(i.paiement.montant_total),
+                  dateEncaissement: i.paiement.date_paiement.toISOString(),
+              }
+            : null,
+    };
 }
 
 // Ce que le client voit d'une intervention (US-01 de « Suivre et annuler ») :
@@ -560,62 +654,102 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
         };
     }
 
-    async findAllInterventions(params: GetAdminInterventionsParams): Promise<{
+    async findInterventionsOnglet(recherche: RechercheOnglet): Promise<{
         interventions: AdminInterventionListItemResponseDto[];
         total: number;
     }> {
-        const { statut, zoneId, technicienId, page, limit } = params;
-        const now = new Date();
+        const { onglet, page, taille, maintenant } = recherche;
+        const where = whereRecherche(recherche);
+        // Position de la première ligne de la page demandée
+        const debut = (page - 1) * taille;
 
-        const where: Prisma.InterventionWhereInput = {
-            ...(statut === 'archivees'
-                ? { statut: { in: ['Realisee', 'Annulee'] } }
-                : statut
-                  ? { statut: 'Planifiee' }
-                  : {}),
-            ...(statut === 'enRetard'
-                ? { date_prevue: { lt: now } }
-                : statut === 'Planifiee'
-                  ? { date_prevue: { gte: now } }
-                  : {}),
-            ...(zoneId ? { creneaux: { some: { zone_id: zoneId } } } : {}),
-            ...(technicienId ? { technicien_id: technicienId } : {}),
+        // Conflits, Planifiés, À clôturer : un seul tri, par date croissante
+        // (RG7 : la plus proche, ou la plus ancienne, en premier). L'id
+        // départage deux dates égales : l'ordre reste stable d'une page à l'autre.
+        if (onglet !== 'toutes') {
+            const [lignes, total] = await this.prisma.$transaction([
+                this.prisma.intervention.findMany({
+                    where,
+                    select: SELECT_LIGNE_ONGLET,
+                    orderBy: [{ date_prevue: 'asc' }, { id: 'asc' }],
+                    skip: debut,
+                    take: taille,
+                }),
+                this.prisma.intervention.count({ where }),
+            ]);
+            return { interventions: lignes.map(versLigneOnglet), total };
+        }
+
+        // Toutes (RG7) : les à venir par date croissante, PUIS les passées par
+        // date décroissante. Un seul ORDER BY ne sait pas trier deux groupes
+        // dans deux sens différents. On voit donc la liste comme deux listes
+        // bout à bout, chacune triée par la base, et on découpe la page dedans :
+        //   [ à venir (nbAVenir lignes) | passées ]
+        //            ^ debut tombe ici ou là
+        // La pagination reste faite par la base (skip / take), jamais en
+        // mémoire sur toute la liste.
+        const aVenir: Prisma.InterventionWhereInput = {
+            AND: [where, { date_prevue: { gte: maintenant } }],
         };
-
-        const [interventions, total] = await this.prisma.$transaction([
-            this.prisma.intervention.findMany({
-                where,
-                select: {
-                    id: true,
-                    statut: true,
-                    date_prevue: true,
-                    technicien: {
-                        select: { id: true, prenom: true, nom: true },
-                    },
-                    historique_prix: {
-                        select: { forfait: { select: { nom: true } } },
-                    },
-                    creneaux: ZONE_DU_PREMIER_CRENEAU,
-                },
-                orderBy: { date_prevue: 'asc' },
-                skip: (page - 1) * limit,
-                take: limit,
-            }),
-            this.prisma.intervention.count({ where }),
+        const passees: Prisma.InterventionWhereInput = {
+            AND: [where, { date_prevue: { lt: maintenant } }],
+        };
+        const [nbAVenir, nbPassees] = await this.prisma.$transaction([
+            this.prisma.intervention.count({ where: aVenir }),
+            this.prisma.intervention.count({ where: passees }),
         ]);
 
+        const lignes: LigneOnglet[] = [];
+        // 1. La page commence dans les à venir : on en prend ce qui reste
+        if (debut < nbAVenir) {
+            lignes.push(
+                ...(await this.prisma.intervention.findMany({
+                    where: aVenir,
+                    select: SELECT_LIGNE_ONGLET,
+                    orderBy: [{ date_prevue: 'asc' }, { id: 'asc' }],
+                    skip: debut,
+                    take: taille,
+                })),
+            );
+        }
+        // 2. La page n'est pas pleine : on la complète avec les passées, en
+        // sautant celles déjà montrées sur les pages précédentes
+        const reste = taille - lignes.length;
+        if (reste > 0) {
+            lignes.push(
+                ...(await this.prisma.intervention.findMany({
+                    where: passees,
+                    select: SELECT_LIGNE_ONGLET,
+                    orderBy: [{ date_prevue: 'desc' }, { id: 'asc' }],
+                    skip: Math.max(0, debut - nbAVenir),
+                    take: reste,
+                })),
+            );
+        }
+
         return {
-            interventions: interventions.map((i) => ({
-                id: i.id,
-                statut: i.statut,
-                enRetard: i.statut === 'Planifiee' && i.date_prevue < now,
-                dateDebut: i.date_prevue.toISOString(),
-                forfaitNom: i.historique_prix.forfait.nom,
-                zone: zoneDe(i.creneaux),
-                technicien: i.technicien,
-            })),
-            total,
+            interventions: lignes.map(versLigneOnglet),
+            total: nbAVenir + nbPassees,
         };
+    }
+
+    async compterParOnglet(): Promise<CompteursInterventionsResponseDto> {
+        // Les mêmes conditions que les listes (CONDITION_ONGLET) : un compteur
+        // ne peut pas dire autre chose que son onglet.
+        const [conflits, planifies, aCloturer] = await this.prisma.$transaction(
+            [
+                this.prisma.intervention.count({
+                    where: CONDITION_ONGLET.conflits,
+                }),
+                this.prisma.intervention.count({
+                    where: CONDITION_ONGLET.planifies,
+                }),
+                this.prisma.intervention.count({
+                    where: CONDITION_ONGLET['a-cloturer'],
+                }),
+            ],
+        );
+        return { conflits, planifies, aCloturer };
     }
 
     async trouverEtatPhotos(interventionId: string): Promise<{

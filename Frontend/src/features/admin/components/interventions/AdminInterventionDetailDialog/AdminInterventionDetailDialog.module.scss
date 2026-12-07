@@ -62,24 +62,27 @@
     font-family: $font-primary;
 }
 
-.badgePlanifiee {
-    background: #fff4e5;
-    color: #c76b00;
+// Mêmes couleurs que les badges de la liste (RG6). Dialogue V1 provisoire,
+// remplacé par la fiche de l'US-02.
+.badgeEnConflit {
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
 }
 
-.badgeTerminee {
-    background: #e8f5e9;
-    color: #2e7d32;
+.badgePlanifiee {
+    background: $color-myLightGreen;
+    color: $color-text-primary;
+    border: 1px solid $color-border;
+}
+
+.badgeRealisee {
+    background: $color-warning-bg;
+    color: $color-warning;
 }
 
 .badgeAnnulee {
-    background: #f5f5f5;
-    color: #757575;
-}
-
-.badgeEnRetard {
-    background: $color-warning-bg;
-    color: $color-warning;
+    background: rgba($color-text-label, 0.12);
+    color: $color-text-label;
 }
 
 // Grille 2 colonnes (client / intervention)
