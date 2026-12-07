@@ -68,4 +68,28 @@ describe('US-02 Calculer et proposer les horaires disponibles 2.0', () => {
             ],
         });
     });
+
+    it('CA22 — la liste des forfaits du tunnel ne contient que les forfaits actifs avec un prix actif [RG3]', async () => {
+        // Le seul forfait attendu : actif, prix commencé hier, sans fin
+        const tarife = await creerForfait(t.prisma);
+        // Actif mais jamais tarifé
+        await creerForfait(t.prisma, { prix: null });
+        // Tarifé mais inactif
+        await creerForfait(t.prisma, { isActif: false });
+        // Actif, mais son seul prix ne commence que demain : pas encore actif
+        const programme = await creerForfait(t.prisma, { prix: null });
+        await t.prisma.historiquePrixForfait.create({
+            data: {
+                forfait_id: programme.id,
+                montant: 49,
+                date_debut: new Date(Date.now() + 24 * 60 * 60 * 1000),
+            },
+        });
+
+        // Route publique du tunnel, sans session
+        const reponse = await request(serveur).get('/api/forfaits').expect(200);
+
+        const ids = (reponse.body as Array<{ id: string }>).map((f) => f.id);
+        expect(ids).toEqual([tarife.id]);
+    });
 });
