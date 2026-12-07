@@ -1,4 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { CouleurZone as COULEURS_ZONE } from '../../../../generated/prisma/enums';
+import type { CouleurZone } from '../../../../generated/prisma/enums';
 
 // Fiche d'une intervention pour l'admin (US-02 « Consulter la fiche d'une
 // intervention 2.0 ») : le client, le planning, le paiement et le commentaire
@@ -75,6 +77,14 @@ class ZoneFicheDto {
 
     @ApiProperty()
     nom!: string;
+
+    // Le nom de la zone s'affiche dans sa couleur (écart W4 du 07/12/2026),
+    // gris clair si elle est inactive : l'écran applique couleurAffichee
+    @ApiProperty({ enum: COULEURS_ZONE })
+    couleur!: CouleurZone;
+
+    @ApiProperty()
+    isActive!: boolean;
 }
 
 class TechnicienFicheDto {

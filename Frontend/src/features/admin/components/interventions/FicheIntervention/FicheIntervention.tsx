@@ -27,8 +27,9 @@ function heureAParis(instant: string): string {
 
 /**
  * Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention
- * 2.0 »), ouverte depuis un onglet de la supervision : les actions permises,
- * puis les blocs client, paiement, planning et commentaire partagé.
+ * 2.0 »), d'après le wireframe « intervention 2.0 » : en-tête (client,
+ * statut et actions), bloc client, bloc planning, puis un bloc qui réunit le
+ * commentaire partagé et le paiement.
  */
 export function FicheIntervention({
     interventionId,
@@ -37,19 +38,22 @@ export function FicheIntervention({
     const f = useFicheIntervention(interventionId);
     const fiche = f.fiche;
 
+    // Les actions de clôture vont avec le paiement, en bas (wireframe) ; les
+    // autres dans l'en-tête, à côté du statut
+    const actionsCloture = fiche?.actions.filter(
+        (a) => a === 'cloturer' || a === 'decocher-cloture',
+    );
+    const actionsEntete = fiche?.actions.filter(
+        (a) => a !== 'cloturer' && a !== 'decocher-cloture',
+    );
+
     return (
         <div className={styles.wrapper}>
-            {/* « ← Retour » en haut à gauche ; les actions à droite */}
-            <div className={styles.barreHaut}>
-                <button
-                    type="button"
-                    className={styles.retour}
-                    onClick={onRetour}
-                >
-                    ← Retour
-                </button>
-                {fiche && <FicheActions actions={fiche.actions} />}
-            </div>
+            {/* « ← Retour » en haut à gauche, jamais en bas (règles
+                d'interface) */}
+            <button type="button" className={styles.retour} onClick={onRetour}>
+                ← Retour
+            </button>
 
             {f.error && (
                 <p className={styles.error} role="alert">
@@ -62,38 +66,57 @@ export function FicheIntervention({
 
             {fiche && (
                 <>
-                    <div className={styles.entete}>
-                        <h2 className={styles.titre}>
-                            Intervention du {formaterJour(f.jour)} à{' '}
-                            {heureAParis(fiche.dateDebut)}
-                            <span className={styles.duree}>
-                                {' '}
-                                · {fiche.dureeMinutes} min
+                    <header className={styles.entete}>
+                        <div>
+                            <h2 className={styles.titre}>
+                                Intervention pour{' '}
+                                <span className={styles.client}>
+                                    {fiche.client.prenom} {fiche.client.nom}
+                                </span>
+                            </h2>
+                            <p className={styles.quand}>
+                                {formaterJour(f.jour)} à{' '}
+                                {heureAParis(fiche.dateDebut)} ·{' '}
+                                {fiche.dureeMinutes} min
+                            </p>
+                        </div>
+                        <div className={styles.statut}>
+                            <span
+                                className={`${styles.badge} ${styles[`badge${statutAffiche(fiche)}`]}`}
+                            >
+                                {libelleStatut(statutAffiche(fiche))}
                             </span>
-                        </h2>
-                        <span
-                            className={`${styles.badge} ${styles[`badge${statutAffiche(fiche)}`]}`}
-                        >
-                            {libelleStatut(statutAffiche(fiche))}
-                        </span>
-                    </div>
+                            <FicheActions actions={actionsEntete ?? []} />
+                        </div>
+                    </header>
 
-                    <div className={styles.grille}>
-                        <FicheBlocClient fiche={fiche} />
-                        <FicheBlocPaiement fiche={fiche} />
-                    </div>
+                    <FicheBlocClient fiche={fiche} />
+
                     <FicheBlocPlanning
                         fiche={fiche}
                         jour={f.jour}
                         calendrier={f.calendrier}
                         onMoisChange={f.changerMois}
                     />
-                    <FicheCommentaire
-                        commentaire={fiche.commentairePartage}
-                        onAjouter={f.ajouterCommentaire}
-                        isEnvoi={f.isEnvoi}
-                        erreur={f.erreurEnvoi}
-                    />
+
+                    {/* Commentaire à gauche, paiement à droite : une grille
+                        à zones nommées, dans laquelle les deux composants
+                        placent leurs éléments (display: contents) */}
+                    <section className={styles.blocBas}>
+                        <FicheCommentaire
+                            commentaire={fiche.commentairePartage}
+                            onAjouter={f.ajouterCommentaire}
+                            isEnvoi={f.isEnvoi}
+                            erreur={f.erreurEnvoi}
+                        />
+                        <FicheBlocPaiement fiche={fiche} />
+                        <div className={styles.cloture}>
+                            <FicheActions
+                                actions={actionsCloture ?? []}
+                                secondaire
+                            />
+                        </div>
+                    </section>
                 </>
             )}
         </div>

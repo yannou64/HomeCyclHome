@@ -3,6 +3,8 @@ import styles from './FicheActions.module.scss';
 
 interface FicheActionsProps {
     actions: ActionFiche[]; // décidées par l'API selon le statut (RG12)
+    // Bouton secondaire (contour) : la clôture, en bas de la fiche
+    secondaire?: boolean;
 }
 
 const LIBELLES: Record<ActionFiche, string> = {
@@ -18,7 +20,7 @@ const LIBELLES: Record<ActionFiche, string> = {
  * de l'épique : désactivées (« Disponible prochainement ») tant qu'il n'est
  * pas livré (écart du 07/12/2026).
  */
-export function FicheActions({ actions }: FicheActionsProps) {
+export function FicheActions({ actions, secondaire }: FicheActionsProps) {
     if (actions.length === 0) return null;
 
     return (
@@ -27,7 +29,9 @@ export function FicheActions({ actions }: FicheActionsProps) {
                 <button
                     key={a}
                     type="button"
-                    className={styles.bouton}
+                    className={
+                        secondaire ? styles.boutonSecondaire : styles.bouton
+                    }
                     disabled
                     title="Disponible prochainement"
                 >

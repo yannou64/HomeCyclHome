@@ -26,8 +26,10 @@
     gap: 4px $spacing-sm;
     margin: 0;
 
+    // Même taille que la valeur (choix de Yannick du 07/12/2026) : le
+    // libellé se distingue par sa couleur
     dt {
-        font-size: $font-size-label;
+        font-size: $font-size-body;
         color: $color-text-label;
         align-self: center;
     }
@@ -56,4 +58,37 @@
     object-fit: cover;
     border-radius: $radius-md;
     border: 1px solid $color-border;
+}
+
+// Deux colonnes sur desktop (wireframe), l'une sous l'autre sur mobile
+.colonnes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacing-md;
+}
+
+@include desktop {
+    .colonnes {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.droite {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.label {
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+// Commentaire du client, dans un cadre (wireframe)
+.cadre {
+    min-height: 4rem;
+    padding: $spacing-xs;
+    border: 1px dashed $color-border;
+    border-radius: $radius-md;
+    white-space: pre-wrap;
 }

@@ -26,8 +26,10 @@
     gap: 4px $spacing-sm;
     margin: 0;
 
+    // Même taille que la valeur (choix de Yannick du 07/12/2026) : le
+    // libellé se distingue par sa couleur
     dt {
-        font-size: $font-size-label;
+        font-size: $font-size-body;
         color: $color-text-label;
         align-self: center;
     }
@@ -37,30 +39,77 @@
     }
 }
 
-// Calendrier puis journée ; côte à côte sur desktop, comme la page d'un
-// technicien
-.grille {
+// Deux colonnes de même hauteur sur grand écran (stretch) : le bas de la
+// carte et le bas de la journée s'alignent ; empilées sur mobile
+.colonnes {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: $spacing-sm;
-    align-items: start;
+    gap: $spacing-md;
+    align-items: stretch;
 }
 
 @include desktop {
-    .grille {
+    .colonnes {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 }
 
-.calendrier {
-    max-width: 26rem;
+// Calendrier en haut, carte en bas, adresse au milieu
+.lieu,
+.journee {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    min-width: 0;
+}
+
+// Zone et adresse : prennent l'espace libre entre le calendrier et la carte,
+// et s'y centrent dans les deux sens
+.adresse {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+
+    address {
+        font-style: normal;
+    }
+}
+
+// Nom de la zone : sa couleur arrive en style inline (couleurAffichee)
+.zone {
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+}
+
+.zoneInconnue {
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+    color: $color-text-label;
+}
+
+// Nom du technicien, dans le titre du bloc, en couleur d'accent
+.technicien {
+    color: $color-myOrange;
+}
+
+// La journée (ou « plus de créneau ») s'étire jusqu'en bas de la colonne :
+// son bas s'aligne sur celui de la carte. JourneeTechnicien ne prend pas de
+// className : on vise le dernier enfant de la colonne.
+.journee > :last-child {
+    flex: 1;
 }
 
 // RG11 : à la place de la journée
 .plusDeCreneau {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: $spacing-sm;
     border: 1px dashed $color-border;
     border-radius: $radius-md;
     color: $color-text-label;
-    text-align: center;
 }

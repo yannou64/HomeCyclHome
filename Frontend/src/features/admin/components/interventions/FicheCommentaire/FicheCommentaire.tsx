@@ -31,10 +31,11 @@ export function FicheCommentaire({
     };
 
     return (
-        <section className={styles.bloc} aria-labelledby="fiche-commentaire">
-            <h3 id="fiche-commentaire" className={styles.titre}>
-                Commentaire partagé
-            </h3>
+        // display: contents : ses éléments se placent dans la grille du bloc
+        // du bas de la fiche (FicheIntervention), pour que la saisie soit sur
+        // la même ligne que l'encadré des montants
+        <div className={styles.bloc}>
+            <h3 className={styles.titre}>Commentaire partagé</h3>
 
             {entrees.length > 0 ? (
                 <ul className={styles.entrees}>
@@ -47,6 +48,8 @@ export function FicheCommentaire({
                 <p className={styles.vide}>Aucun commentaire.</p>
             )}
 
+            {/* Le formulaire est lui aussi transparent pour la grille ; il
+                reste un vrai formulaire (envoi par Entrée, bouton submit) */}
             <form className={styles.formulaire} onSubmit={envoyer}>
                 <label htmlFor="commentaire-admin" className={styles.label}>
                     Ajouter un commentaire
@@ -58,20 +61,22 @@ export function FicheCommentaire({
                     onChange={(e) => setTexte(e.target.value)}
                     rows={3}
                 />
-                {erreur && (
-                    <p className={styles.erreur} role="alert">
-                        {erreur}
-                    </p>
-                )}
-                <button
-                    type="submit"
-                    className={styles.bouton}
-                    // Vide ou fait d'espaces : l'API le refuserait (CA12)
-                    disabled={isEnvoi || texte.trim() === ''}
-                >
-                    {isEnvoi ? 'Ajout…' : 'Ajouter'}
-                </button>
+                <div className={styles.envoi}>
+                    {erreur && (
+                        <p className={styles.erreur} role="alert">
+                            {erreur}
+                        </p>
+                    )}
+                    <button
+                        type="submit"
+                        className={styles.bouton}
+                        // Vide ou fait d'espaces : l'API le refuserait (CA12)
+                        disabled={isEnvoi || texte.trim() === ''}
+                    >
+                        {isEnvoi ? 'Ajout…' : 'Ajouter'}
+                    </button>
+                </div>
             </form>
-        </section>
+        </div>
     );
 }

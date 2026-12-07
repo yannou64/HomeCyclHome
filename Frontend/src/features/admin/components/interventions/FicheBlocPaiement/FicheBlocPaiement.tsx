@@ -11,30 +11,22 @@ const euros = new Intl.NumberFormat('fr-FR', {
 });
 
 /**
- * Bloc paiement de la fiche (RG10, CA07) : prix figé, montant encaissé, date
- * d'encaissement, mode de paiement ; vide tant que rien n'est déclaré. Le
- * marqueur d'écart (RG5) est décidé par l'API (ecartMontant).
+ * Bloc paiement de la fiche (RG10, CA07) : la date d'encaissement et le mode
+ * de paiement, puis le prix de la prestation et le montant encaissé dans un
+ * encadré, qui passe en avertissement avec ⚠ quand ils diffèrent (RG5,
+ * décidé par l'API : ecartMontant). Tout est vide tant que rien n'est
+ * déclaré. Lecture seule.
  */
 export function FicheBlocPaiement({ fiche }: FicheBlocPaiementProps) {
-    const { paiement } = fiche;
+    const { paiement, ecartMontant } = fiche;
 
     return (
-        <section className={styles.bloc} aria-labelledby="fiche-paiement">
-            <h3 id="fiche-paiement" className={styles.titre}>
-                Paiement
-            </h3>
-            <dl className={styles.champs}>
-                <dt>Prix de la prestation</dt>
-                <dd>{euros.format(fiche.prixFige)}</dd>
-                <dt>Montant encaissé</dt>
-                <dd>
-                    {paiement ? euros.format(paiement.montantEncaisse) : '—'}
-                    {fiche.ecartMontant && (
-                        <span className={styles.ecart} role="status">
-                            Écart de montant
-                        </span>
-                    )}
-                </dd>
+        // display: contents : ses éléments se placent dans la grille du bloc
+        // du bas de la fiche (FicheIntervention)
+        <div className={styles.bloc}>
+            <h3 className={styles.titre}>Paiement</h3>
+
+            <dl className={`${styles.champs} ${styles.dates}`}>
                 <dt>Date d&apos;encaissement</dt>
                 <dd>
                     {paiement
@@ -48,6 +40,30 @@ export function FicheBlocPaiement({ fiche }: FicheBlocPaiementProps) {
                 <dt>Mode de paiement</dt>
                 <dd>{paiement?.modePaiement ?? '—'}</dd>
             </dl>
-        </section>
+
+            {/* Sur la ligne de la saisie du commentaire, même hauteur et même
+                arrondi (choix de Yannick du 07/12/2026) */}
+            <div
+                className={`${styles.montants} ${ecartMontant ? styles.ecart : ''}`}
+            >
+                {ecartMontant && (
+                    <p className={styles.alerte} role="status">
+                        <span aria-hidden="true">⚠</span> Écart de montant
+                    </p>
+                )}
+                <dl className={styles.champs}>
+                    <dt>Montant de la prestation</dt>
+                    <dd className={styles.montant}>
+                        {euros.format(fiche.prixFige)}
+                    </dd>
+                    <dt>Montant encaissé</dt>
+                    <dd className={styles.montant}>
+                        {paiement
+                            ? euros.format(paiement.montantEncaisse)
+                            : '—'}
+                    </dd>
+                </dl>
+            </div>
+        </div>
     );
 }

@@ -14,16 +14,8 @@
     color: $color-text-primary;
 }
 
-// « ← Retour » à gauche, les actions à droite (à la ligne si la place manque)
-.barreHaut {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: $spacing-xs $spacing-sm;
-}
-
 .retour {
+    align-self: flex-start;
     padding: 0;
     border: none;
     background: none;
@@ -38,10 +30,12 @@
     }
 }
 
+// Titre à gauche, statut et actions à droite (à la ligne si la place manque)
 .entete {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
+    justify-content: space-between;
     gap: $spacing-sm;
 }
 
@@ -50,23 +44,64 @@
     font-weight: $font-bold;
 }
 
-.duree {
-    font-weight: $font-regular;
+// Le nom du client, en couleur d'accent (wireframe)
+.client {
+    color: $color-myOrange;
+}
+
+.quand {
+    margin-top: 4px;
     color: $color-text-label;
 }
 
-// Client et paiement : l'un sous l'autre, côte à côte sur desktop
-.grille {
+.statut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-xs;
+}
+
+// Dernier bloc : commentaire et paiement. Grille à zones nommées : les
+// éléments de FicheCommentaire et FicheBlocPaiement (display: contents) y
+// prennent leur zone. La saisie du commentaire et l'encadré des montants
+// partagent ainsi une ligne, donc la même hauteur, quelle que soit la
+// longueur de l'historique au-dessus. Mobile : tout en une colonne.
+.blocBas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: $spacing-md;
-    align-items: start;
+    grid-template-areas:
+        'titreC'
+        'entrees'
+        'label'
+        'saisie'
+        'envoi'
+        'cloture'
+        'titreP'
+        'dates'
+        'montants';
+    gap: $spacing-xs $spacing-md;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    font-family: $font-primary;
+    color: $color-text-primary;
 }
 
 @include desktop {
-    .grille {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    .blocBas {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-areas:
+            'titreC   titreP'
+            'entrees  dates'
+            'label    .'
+            'saisie   montants'
+            'envoi    .'
+            'cloture  .';
     }
+}
+
+.cloture {
+    grid-area: cloture;
 }
 
 .info {
@@ -78,12 +113,12 @@
     font-size: $font-size-label;
 }
 
-// Badge de statut : mêmes couleurs que la liste (RG6), recopiées
+// Badge de statut : mêmes couleurs que la liste (RG6, Frontend/CLAUDE.md)
 .badge {
     display: inline-block;
-    padding: 2px $spacing-xs;
+    padding: 4px $spacing-sm;
     border-radius: $radius-full;
-    font-size: $font-size-label;
+    font-size: $font-size-body;
     font-weight: $font-semibold;
     white-space: nowrap;
 }

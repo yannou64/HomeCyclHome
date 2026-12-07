@@ -1,5 +1,6 @@
 import type { PaginationMeta } from '../../../shared/types/pagination.types';
 import type { CreneauJournee } from './planning.types';
+import type { CouleurZone } from '../../../shared/utils/couleursZones';
 
 // Les quatre statuts d'une intervention V2. Il n'existe pas de statut
 // « Clôturé » : la clôture est portée par `cloturee`.
@@ -75,7 +76,13 @@ export type AdminInterventionDetail = {
     photosClient: { id: string; url: string }[];
     // Bloc planning
     planning: {
-        zone: { id: string; nom: string } | null;
+        // Couleur et état : le nom s'affiche par couleurAffichee (écart W4)
+        zone: {
+            id: string;
+            nom: string;
+            couleur: CouleurZone;
+            isActive: boolean;
+        } | null;
         adresse: {
             numero: string | null;
             rue: string;

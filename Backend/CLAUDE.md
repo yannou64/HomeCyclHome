@@ -207,7 +207,11 @@ l'adresse au lieu de la recevoir du client. **Libération d'un bloc** :
 `shared/domain/liberation-bloc.ts` — `creneauxALiberer(creneaux, interventionId)` :
 les créneaux d'intervention et les deux déplacements, sauf un déplacement partagé
 (le créneau au-delà est réservé par une autre intervention). Lue sous verrou dans
-`annulerIntervention` ; servira à l'annulation par l'admin.
+`annulerIntervention` ; servira à l'annulation par l'admin. **Onglets de la
+supervision** : `CONDITION_ONGLET` (`intervention/repositories/interventions.prisma.repository.ts`)
+définit une seule fois le contenu de *Conflits*, *Planifiés* et *À clôturer* ; les
+listes et les compteurs le lisent. L'alerte du tableau de bord le réutilise, sans
+redéfinir « en conflit » ni « à clôturer ».
 
 **Verrou de période.** Une transaction qui supprime ou remplace un ensemble de
 lignes que d'autres requêtes peuvent modifier en même temps (les créneaux d'une

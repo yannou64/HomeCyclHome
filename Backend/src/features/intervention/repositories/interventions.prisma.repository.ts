@@ -20,7 +20,10 @@ import {
 } from '../../../shared/database/ecriture-conditionnelle';
 import { ajouterAuCommentaire } from '../../../shared/database/commentaire-partage';
 import { creneauxALiberer } from '../../../shared/domain/liberation-bloc';
-import type { StatutIntervention } from '../../../generated/prisma/enums';
+import type {
+    CouleurZone,
+    StatutIntervention,
+} from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
 import type { FicheIntervention } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
@@ -138,6 +141,29 @@ function versLigneOnglet(i: LigneOnglet): AdminInterventionListItemResponseDto {
 
 // --- Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention 2.0 ») ---
 
+// Zone de la fiche, lue sur le premier créneau, avec sa couleur et son état ;
+// null quand l'intervention n'a plus de créneau
+function zoneColoree(
+    creneaux: {
+        zone: {
+            id: string;
+            nom_zone: string;
+            couleur: CouleurZone;
+            is_active: boolean;
+        };
+    }[],
+): FicheIntervention['planning']['zone'] {
+    const zone = creneaux[0]?.zone;
+    return zone
+        ? {
+              id: zone.id,
+              nom: zone.nom_zone,
+              couleur: zone.couleur,
+              isActive: zone.is_active,
+          }
+        : null;
+}
+
 // Ce que les quatre blocs de la fiche lisent (RG10), en une requête
 const SELECT_FICHE = {
     id: true,
@@ -176,7 +202,21 @@ const SELECT_FICHE = {
         },
     },
     technicien: { select: { id: true, prenom: true, nom: true } },
-    creneaux: ZONE_DU_PREMIER_CRENEAU,
+    // Zone du premier créneau, avec sa couleur et son état (écart W4)
+    creneaux: {
+        select: {
+            zone: {
+                select: {
+                    id: true,
+                    nom_zone: true,
+                    couleur: true,
+                    is_active: true,
+                },
+            },
+        },
+        orderBy: { date_debut: 'asc' },
+        take: 1,
+    },
     paiement: {
         select: {
             montant_total: true,
@@ -861,7 +901,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                 .filter((p) => p.contexte === 'client')
                 .map((p) => ({ id: p.id, url: p.url_s3 })),
             planning: {
-                zone: zoneDe(i.creneaux),
+                zone: zoneColoree(i.creneaux),
                 adresse: {
                     numero: i.adresse.numero,
                     rue: i.adresse.rue,

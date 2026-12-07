@@ -1,22 +1,20 @@
 @use '../../../../../app/styles/index' as *;
 
-// Carte d'un bloc de la fiche, recopiée d'un module à l'autre : `composes`
-// ne fonctionne pas entre deux fichiers SCSS avec Vite
+// Transparent pour la grille du bloc du bas (FicheIntervention, zones
+// nommées) : chaque élément ci-dessous y prend sa zone (grid-area)
 .bloc {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-    padding: $spacing-sm;
-    border: 1px solid $color-border;
-    border-radius: $radius-lg;
-    background: white;
-    font-family: $font-primary;
-    color: $color-text-primary;
+    display: contents;
 }
 
 .titre {
+    grid-area: titreP;
     font-size: $font-size-h2;
     font-weight: $font-bold;
+}
+
+.dates {
+    grid-area: dates;
+    align-self: start;
 }
 
 // Libellé / valeur, sur deux colonnes
@@ -26,8 +24,10 @@
     gap: 4px $spacing-sm;
     margin: 0;
 
+    // Même taille que la valeur (choix de Yannick du 07/12/2026) : le
+    // libellé se distingue par sa couleur
     dt {
-        font-size: $font-size-label;
+        font-size: $font-size-body;
         color: $color-text-label;
         align-self: center;
     }
@@ -37,14 +37,30 @@
     }
 }
 
-// Marqueur d'écart (RG5) : un avertissement, à côté du montant
+// Encadré du prix et du montant encaissé (wireframe) : neutre…
+.montants {
+    grid-area: montants;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+}
+
+// …et en avertissement quand les deux montants diffèrent (RG5)
 .ecart {
-    display: inline-block;
-    margin-left: $spacing-xs;
-    padding: 2px $spacing-xs;
-    border-radius: $radius-full;
+    border: 2px solid $color-warning;
     background: $color-warning-bg;
+}
+
+.alerte {
+    font-weight: $font-bold;
     color: $color-warning;
-    font-size: $font-size-label;
+}
+
+.montant {
     font-weight: $font-semibold;
+    text-align: right;
 }

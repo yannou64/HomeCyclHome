@@ -1,20 +1,13 @@
 @use '../../../../../app/styles/index' as *;
 
-// Carte d'un bloc de la fiche, recopiée d'un module à l'autre : `composes`
-// ne fonctionne pas entre deux fichiers SCSS avec Vite
+// Transparent pour la grille du bloc du bas (FicheIntervention, zones
+// nommées) : chaque élément ci-dessous y prend sa zone (grid-area)
 .bloc {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-    padding: $spacing-sm;
-    border: 1px solid $color-border;
-    border-radius: $radius-lg;
-    background: white;
-    font-family: $font-primary;
-    color: $color-text-primary;
+    display: contents;
 }
 
 .titre {
+    grid-area: titreC;
     font-size: $font-size-h2;
     font-weight: $font-bold;
 }
@@ -26,8 +19,10 @@
     gap: 4px $spacing-sm;
     margin: 0;
 
+    // Même taille que la valeur (choix de Yannick du 07/12/2026) : le
+    // libellé se distingue par sa couleur
     dt {
-        font-size: $font-size-label;
+        font-size: $font-size-body;
         color: $color-text-label;
         align-self: center;
     }
@@ -35,6 +30,11 @@
     dd {
         margin: 0;
     }
+}
+
+.entrees,
+.vide {
+    grid-area: entrees;
 }
 
 .entrees {
@@ -52,23 +52,25 @@
 }
 
 .formulaire {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
+    display: contents;
 }
 
 .label {
+    grid-area: label;
+    // Libellé de formulaire : 12px (CLAUDE.md racine, section 10)
     font-size: $font-size-label;
     color: $color-text-label;
 }
 
 .saisie {
+    grid-area: saisie;
     font-family: $font-primary;
     font-size: $font-size-body;
     color: $color-text-primary;
     padding: $spacing-xs;
     border: 1px solid $color-border;
-    border-radius: $radius-md;
+    // Même arrondi que l'encadré des montants, en face
+    border-radius: $radius-lg;
     resize: vertical;
 
     &:focus {
@@ -80,6 +82,14 @@
 .erreur {
     color: $color-error;
     font-size: $font-size-label;
+}
+
+// Message d'erreur et bouton, sous la saisie
+.envoi {
+    grid-area: envoi;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
 }
 
 // Bouton principal, aligné à droite sous la saisie
