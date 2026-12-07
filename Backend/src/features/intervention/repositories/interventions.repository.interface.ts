@@ -1,6 +1,6 @@
 import type { StatutIntervention } from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
-import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
+import type { FicheIntervention } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import type { JourCalendaire } from '../../../shared/domain/jour-travail';
 import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
@@ -212,9 +212,13 @@ export interface IInterventionsRepository {
     }>;
     /** Compteurs de Conflits, Planifiés et À clôturer (RG2). */
     compterParOnglet(): Promise<CompteursInterventionsResponseDto>;
-    findInterventionDetailById(
-        id: string,
-    ): Promise<AdminInterventionDetailResponseDto | null>;
+    /** Fiche d'une intervention, quel que soit son client, ou null. */
+    findFicheIntervention(id: string): Promise<FicheIntervention | null>;
+    /**
+     * Ajoute une entrée en tête du commentaire partagé et renvoie le
+     * commentaire à jour, ou null si l'intervention n'existe pas.
+     */
+    ajouterCommentaire(id: string, entree: string): Promise<string | null>;
     // --- Photos ---
     /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
     trouverEtatPhotos(interventionId: string): Promise<{

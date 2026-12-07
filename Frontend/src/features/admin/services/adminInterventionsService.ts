@@ -1,6 +1,7 @@
 import { apiClient } from '../../../shared/services/apiClient';
 import type {
     AdminInterventionDetail,
+    CommentairePartage,
     CompteursInterventions,
     GetAdminInterventionsParams,
     PaginatedAdminInterventions,
@@ -26,9 +27,22 @@ export const adminInterventionsService = {
         return r.data;
     },
 
+    // Fiche d'une intervention, avec ses actions permises
     async getInterventionDetail(id: string): Promise<AdminInterventionDetail> {
         const r = await apiClient.get<AdminInterventionDetail>(
             `/admin/interventions/${id}`,
+        );
+        return r.data;
+    },
+
+    // Ajout au commentaire partagé ; renvoie le commentaire à jour
+    async ajouterCommentaire(
+        id: string,
+        texte: string,
+    ): Promise<CommentairePartage> {
+        const r = await apiClient.post<CommentairePartage>(
+            `/admin/interventions/${id}/commentaires`,
+            { texte },
         );
         return r.data;
     },

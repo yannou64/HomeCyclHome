@@ -4,6 +4,7 @@ import { AdminInterventionsController } from './controllers/admin-interventions.
 import { InterventionsPrismaRepository } from './repositories/interventions.prisma.repository';
 import { GetClientInterventionsUseCase } from './use-cases/get-client-interventions.use-case';
 import { GetAdminInterventionsUseCase } from './use-cases/get-admin-interventions.use-case';
+import { AjouterCommentaireAdminUseCase } from './use-cases/ajouter-commentaire-admin.use-case';
 import { GetCompteursInterventionsUseCase } from './use-cases/get-compteurs-interventions.use-case';
 import { GetAdminInterventionDetailUseCase } from './use-cases/get-admin-intervention-detail.use-case';
 import { UploadInterventionPhotosUseCase } from './use-cases/upload-intervention-photos.use-case';
@@ -33,6 +34,7 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetAdminInterventionsUseCase,
         GetCompteursInterventionsUseCase,
         GetAdminInterventionDetailUseCase,
+        AjouterCommentaireAdminUseCase,
         UploadInterventionPhotosUseCase,
         GetHorairesDisponiblesUseCase,
         GetLimiteInterventionsUseCase,

@@ -1,4 +1,5 @@
 import type { PaginationMeta } from '../../../shared/types/pagination.types';
+import type { CreneauJournee } from './planning.types';
 
 // Les quatre statuts d'une intervention V2. Il n'existe pas de statut
 // « Clôturé » : la clôture est portée par `cloturee`.
@@ -53,37 +54,55 @@ export type PaginatedAdminInterventions = {
     meta: PaginationMeta;
 };
 
-// Fiche de la V1, provisoire : refondue par l'US-02 « Consulter la fiche
-// d'une intervention 2.0 ».
+// Actions que la fiche peut proposer (RG12), calculées par l'API selon le
+// statut ; chacune ouvre un autre cas d'utilisation
+export type ActionFiche =
+    'modifier-statut' | 'creer-intervention' | 'cloturer' | 'decocher-cloture';
+
+// Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention
+// 2.0 ») : les quatre blocs de RG10, et ce que l'API a décidé pour l'écran
 export type AdminInterventionDetail = {
     id: string;
     statut: InterventionStatut;
+    cloturee: boolean;
     dateDebut: string;
+    dureeMinutes: number;
+    // Bloc client
+    client: { prenom: string; nom: string; telephone: string; email: string };
     forfaitNom: string;
-    zone: { id: string; nom: string } | null;
-    technicien: { id: string; prenom: string; nom: string } | null;
-    dateCreation: string;
-    dateFin: string | null;
-    dureeMinutesSnapshot: number;
-    commentaire: string | null;
-    client: {
-        id: string;
-        prenom: string;
-        nom: string;
-        email: string;
-        telephone: string;
+    cycle: { libelle: string; marque: string; type: string };
+    commentaireClient: string | null;
+    photosClient: { id: string; url: string }[];
+    // Bloc planning
+    planning: {
+        zone: { id: string; nom: string } | null;
+        adresse: {
+            numero: string | null;
+            rue: string;
+            codePostal: string;
+            ville: string;
+            latitude: number;
+            longitude: number;
+        };
+        technicien: { id: string; prenom: string; nom: string };
+        plusDeCreneau: boolean; // RG11
+        // Le seul bloc de l'intervention ; null sans créneau
+        journee: {
+            date: string; // 'AAAA-MM-JJ'
+            creneaux: CreneauJournee[];
+        } | null;
     };
-    adresse: {
-        numero: string | null;
-        rue: string;
-        codePostal: string;
-        ville: string;
-    };
-    cycle: {
-        libelle: string;
-        marque: string;
-        type: string;
-    };
-    photosClient: { id: string; urlS3: string }[];
-    photosTechnicien: { id: string; urlS3: string }[];
+    // Bloc paiement
+    prixFige: number;
+    paiement: {
+        montantEncaisse: number;
+        dateEncaissement: string;
+        modePaiement: string;
+    } | null; // null : rien déclaré
+    ecartMontant: boolean; // RG5
+    // Commentaire partagé, en entier, le plus récent en tête
+    commentairePartage: string | null;
+    actions: ActionFiche[];
 };
+
+export type CommentairePartage = { commentairePartage: string };

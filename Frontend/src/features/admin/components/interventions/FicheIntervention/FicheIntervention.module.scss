@@ -1,0 +1,115 @@
+@use '../../../../../app/styles/index' as *;
+
+// Même carte que la section Interventions, recopiée : `composes` ne
+// fonctionne pas d'un fichier SCSS à l'autre avec Vite
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    background: white;
+    border-radius: $radius-lg;
+    border: 1px solid $color-border;
+    padding: $spacing-lg;
+    font-family: $font-primary;
+    color: $color-text-primary;
+}
+
+// « ← Retour » à gauche, les actions à droite (à la ligne si la place manque)
+.barreHaut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-xs $spacing-sm;
+}
+
+.retour {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-label;
+    cursor: pointer;
+
+    &:hover {
+        color: $color-text-primary;
+        text-decoration: underline;
+    }
+}
+
+.entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacing-sm;
+}
+
+.titre {
+    font-size: $font-size-h1;
+    font-weight: $font-bold;
+}
+
+.duree {
+    font-weight: $font-regular;
+    color: $color-text-label;
+}
+
+// Client et paiement : l'un sous l'autre, côte à côte sur desktop
+.grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacing-md;
+    align-items: start;
+}
+
+@include desktop {
+    .grille {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.info {
+    color: $color-text-label;
+}
+
+.error {
+    color: $color-error;
+    font-size: $font-size-label;
+}
+
+// Badge de statut : mêmes couleurs que la liste (RG6), recopiées
+.badge {
+    display: inline-block;
+    padding: 2px $spacing-xs;
+    border-radius: $radius-full;
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+    white-space: nowrap;
+}
+
+.badgeEnConflit {
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+}
+
+.badgePlanifiee {
+    background: $color-myLightGreen;
+    color: $color-text-primary;
+    border: 1px solid $color-border;
+}
+
+.badgeRealisee {
+    background: $color-warning-bg;
+    color: $color-warning;
+}
+
+.badgeRealiseeCloturee {
+    background: $color-myGreen;
+    color: $color-text-primary;
+}
+
+.badgeAnnulee {
+    background: rgba($color-text-label, 0.12);
+    color: $color-text-label;
+}

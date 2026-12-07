@@ -1,0 +1,50 @@
+@use '../../../../../app/styles/index' as *;
+
+// Carte d'un bloc de la fiche, recopiée d'un module à l'autre : `composes`
+// ne fonctionne pas entre deux fichiers SCSS avec Vite
+.bloc {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    background: white;
+    font-family: $font-primary;
+    color: $color-text-primary;
+}
+
+.titre {
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+}
+
+// Libellé / valeur, sur deux colonnes
+.champs {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px $spacing-sm;
+    margin: 0;
+
+    dt {
+        font-size: $font-size-label;
+        color: $color-text-label;
+        align-self: center;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+// Marqueur d'écart (RG5) : un avertissement, à côté du montant
+.ecart {
+    display: inline-block;
+    margin-left: $spacing-xs;
+    padding: 2px $spacing-xs;
+    border-radius: $radius-full;
+    background: $color-warning-bg;
+    color: $color-warning;
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+}

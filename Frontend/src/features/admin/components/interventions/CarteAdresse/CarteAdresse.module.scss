@@ -1,0 +1,9 @@
+@use '../../../../../app/styles/index' as *;
+
+.carte {
+    width: 100%;
+    height: 12rem;
+    border-radius: $radius-md;
+    border: 1px solid $color-border;
+    overflow: hidden;
+}

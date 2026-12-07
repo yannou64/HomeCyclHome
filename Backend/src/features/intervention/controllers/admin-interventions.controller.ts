@@ -1,11 +1,28 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import {
+    Body,
+    Controller,
+    Get,
+    Param,
+    Post,
+    Query,
+    UseGuards,
+} from '@nestjs/common';
+import {
+    ApiCookieAuth,
+    ApiCreatedResponse,
+    ApiOkResponse,
+    ApiTags,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../shared/guards/roles.guard';
 import { Roles } from '../../../shared/decorators/roles.decorator';
 import { GetAdminInterventionsUseCase } from '../use-cases/get-admin-interventions.use-case';
 import { GetCompteursInterventionsUseCase } from '../use-cases/get-compteurs-interventions.use-case';
 import { GetAdminInterventionDetailUseCase } from '../use-cases/get-admin-intervention-detail.use-case';
+import { AjouterCommentaireAdminUseCase } from '../use-cases/ajouter-commentaire-admin.use-case';
+import { AjouterCommentaireAdminDto } from '../dto/input/ajouter-commentaire-admin.dto';
+import { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
+import { CommentairePartageResponseDto } from '../dto/output/commentaire-partage-response.dto';
 import { GetAdminInterventionsQueryDto } from '../dto/input/get-admin-interventions-query.dto';
 import { PaginatedAdminInterventionsResponseDto } from '../dto/output/paginated-admin-interventions-response.dto';
 import { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
@@ -23,6 +40,7 @@ export class AdminInterventionsController {
         private readonly getAllUseCase: GetAdminInterventionsUseCase,
         private readonly getCompteursUseCase: GetCompteursInterventionsUseCase,
         private readonly getDetailUseCase: GetAdminInterventionDetailUseCase,
+        private readonly ajouterCommentaireUseCase: AjouterCommentaireAdminUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -44,9 +62,25 @@ export class AdminInterventionsController {
         return this.getCompteursUseCase.execute();
     }
 
-    @ApiOkResponse({ description: "Détail d'une intervention" })
+    @ApiOkResponse({
+        description: "Fiche d'une intervention et ses actions permises",
+        type: AdminInterventionDetailResponseDto,
+    })
     @Get(':id')
     getDetail(@Param('id') id: string) {
         return this.getDetailUseCase.execute(id);
+    }
+
+    // Ajout au commentaire partagé (RG14) : 201, le commentaire à jour
+    @ApiCreatedResponse({
+        description: 'Commentaire partagé à jour',
+        type: CommentairePartageResponseDto,
+    })
+    @Post(':id/commentaires')
+    ajouterCommentaire(
+        @Param('id') id: string,
+        @Body() dto: AjouterCommentaireAdminDto,
+    ) {
+        return this.ajouterCommentaireUseCase.execute(id, dto.texte);
     }
 }

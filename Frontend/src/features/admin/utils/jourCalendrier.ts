@@ -32,3 +32,14 @@ export function formaterJour(jour: string): string {
     const [annee, mois, j] = jour.split('-');
     return `${j}/${mois}/${annee}`;
 }
+
+/**
+ * Jour de Paris d'un instant renvoyé par l'API (ISO, en UTC), au format
+ * 'AAAA-MM-JJ'. Affichage seulement : une intervention à 0h30 à Paris le 1er
+ * du mois est encore le dernier jour du mois précédent en UTC.
+ */
+export function jourAParis(instant: string): string {
+    return new Date(instant).toLocaleDateString('en-CA', {
+        timeZone: 'Europe/Paris',
+    });
+}

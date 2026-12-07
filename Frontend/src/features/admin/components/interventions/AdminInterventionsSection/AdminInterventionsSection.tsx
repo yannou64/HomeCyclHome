@@ -8,7 +8,7 @@ import { useAdminInterventions } from '../../../hooks/useAdminInterventions';
 import { useAdminInterventionFilters } from '../../../hooks/useAdminInterventionFilters';
 import { AdminInterventionsList } from '../AdminInterventionsList/AdminInterventionsList';
 import { AdminInterventionsFilterBar } from '../AdminInterventionsFilterBar/AdminInterventionsFilterBar';
-import { AdminInterventionDetailDialog } from '../AdminInterventionDetailDialog/AdminInterventionDetailDialog';
+import { FicheIntervention } from '../FicheIntervention/FicheIntervention';
 import type {
     CompteursInterventions,
     OngletInterventions,
@@ -47,7 +47,9 @@ export function AdminInterventionsSection() {
         setPage,
     } = useAdminInterventions();
 
-    const [selectedId, setSelectedId] = useState<string | null>(null);
+    // Fiche ouverte (US-02) : null = la liste. Même navigation que la page
+    // d'un technicien dans la section Planning : un état, pas une route
+    const [ficheId, setFicheId] = useState<string | null>(null);
     const { zones, techniciens, loadError } = useAdminInterventionFilters();
 
     // Radix renvoie la valeur en texte : on retrouve l'onglet correspondant
@@ -56,6 +58,19 @@ export function AdminInterventionsSection() {
         const choisi = ONGLETS.find((o) => o.valeur === valeur);
         if (choisi) setOnglet(choisi.valeur);
     };
+
+    if (ficheId) {
+        return (
+            <FicheIntervention
+                // key : une autre intervention remonte la fiche
+                key={ficheId}
+                interventionId={ficheId}
+                // L'onglet, ses filtres et sa page sont gardés : le hook de
+                // la liste reste monté dans cette section
+                onRetour={() => setFicheId(null)}
+            />
+        );
+    }
 
     return (
         <div className={styles.wrapper}>
@@ -106,12 +121,7 @@ export function AdminInterventionsSection() {
                 error={error}
                 meta={meta}
                 onPageChange={setPage}
-                onRowClick={setSelectedId}
-            />
-
-            <AdminInterventionDetailDialog
-                id={selectedId}
-                onClose={() => setSelectedId(null)}
+                onRowClick={setFicheId}
             />
         </div>
     );

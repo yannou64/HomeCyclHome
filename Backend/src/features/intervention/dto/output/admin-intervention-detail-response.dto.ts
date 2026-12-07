@@ -1,9 +1,21 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-class ClientSnapshotDto {
-    @ApiProperty()
-    id!: string;
+// Fiche d'une intervention pour l'admin (US-02 « Consulter la fiche d'une
+// intervention 2.0 ») : le client, le planning, le paiement et le commentaire
+// partagé (RG10), puis les actions permises par le statut (RG12).
 
+// Les actions que la fiche peut proposer ; chacune ouvre un autre cas
+// d'utilisation de l'épique (désactivée à l'écran tant qu'il n'est pas livré,
+// écart du 07/12/2026)
+export const ACTIONS_FICHE = [
+    'modifier-statut',
+    'creer-intervention',
+    'cloturer',
+    'decocher-cloture',
+] as const;
+export type ActionFiche = (typeof ACTIONS_FICHE)[number];
+
+class ClientFicheDto {
     @ApiProperty()
     prenom!: string;
 
@@ -11,13 +23,32 @@ class ClientSnapshotDto {
     nom!: string;
 
     @ApiProperty()
-    email!: string;
+    telephone!: string;
 
     @ApiProperty()
-    telephone!: string;
+    email!: string;
 }
 
-class AdresseSnapshotDto {
+class CycleFicheDto {
+    @ApiProperty({ description: 'Nom donné par le client' })
+    libelle!: string;
+
+    @ApiProperty()
+    marque!: string;
+
+    @ApiProperty()
+    type!: string;
+}
+
+class PhotoFicheDto {
+    @ApiProperty()
+    id!: string;
+
+    @ApiProperty()
+    url!: string;
+}
+
+class AdresseFicheDto {
     @ApiProperty({ nullable: true, type: String })
     numero!: string | null;
 
@@ -29,28 +60,16 @@ class AdresseSnapshotDto {
 
     @ApiProperty()
     ville!: string;
+
+    // Pour placer l'adresse sur la carte
+    @ApiProperty()
+    latitude!: number;
+
+    @ApiProperty()
+    longitude!: number;
 }
 
-class CycleSnapshotDto {
-    @ApiProperty()
-    libelle!: string;
-
-    @ApiProperty()
-    marque!: string;
-
-    @ApiProperty()
-    type!: string;
-}
-
-class PhotoDto {
-    @ApiProperty()
-    id!: string;
-
-    @ApiProperty()
-    urlS3!: string;
-}
-
-class ZoneDetailDto {
+class ZoneFicheDto {
     @ApiProperty()
     id!: string;
 
@@ -58,7 +77,7 @@ class ZoneDetailDto {
     nom!: string;
 }
 
-class TechnicienDetailDto {
+class TechnicienFicheDto {
     @ApiProperty()
     id!: string;
 
@@ -69,8 +88,59 @@ class TechnicienDetailDto {
     nom!: string;
 }
 
-// Fiche de la V1, provisoire : refondue par l'US-02 « Consulter la fiche
-// d'une intervention 2.0 ».
+class CreneauFicheDto {
+    @ApiProperty()
+    id!: string;
+
+    // Minutes d'horloge à Paris (510 = 8h30) : même format que les journées
+    // du planning, pour la même frise
+    @ApiProperty({ description: "Minutes d'horloge à Paris (510 = 8h30)" })
+    debut!: number;
+
+    @ApiProperty({ enum: ['Libre', 'InterventionReservee', 'Deplacement'] })
+    statut!: 'Libre' | 'InterventionReservee' | 'Deplacement';
+}
+
+class JourneeFicheDto {
+    @ApiProperty({ description: 'Jour de Paris, AAAA-MM-JJ' })
+    date!: string;
+
+    // Le seul bloc de l'intervention consultée : ses créneaux réservés et les
+    // deux déplacements qui l'encadrent (RG10, écart du 07/12/2026)
+    @ApiProperty({ type: () => [CreneauFicheDto] })
+    creneaux!: CreneauFicheDto[];
+}
+
+class PlanningFicheDto {
+    // Null quand l'intervention n'a plus de créneau (écart du 07/12/2026)
+    @ApiProperty({ nullable: true, type: () => ZoneFicheDto })
+    zone!: ZoneFicheDto | null;
+
+    @ApiProperty({ type: () => AdresseFicheDto })
+    adresse!: AdresseFicheDto;
+
+    @ApiProperty({ type: () => TechnicienFicheDto })
+    technicien!: TechnicienFicheDto;
+
+    // RG11 : En conflit sans créneau, ou Annulée
+    @ApiProperty()
+    plusDeCreneau!: boolean;
+
+    @ApiProperty({ nullable: true, type: () => JourneeFicheDto })
+    journee!: JourneeFicheDto | null;
+}
+
+class PaiementFicheDto {
+    @ApiProperty()
+    montantEncaisse!: number;
+
+    @ApiProperty()
+    dateEncaissement!: string;
+
+    @ApiProperty()
+    modePaiement!: string;
+}
+
 export class AdminInterventionDetailResponseDto {
     @ApiProperty()
     id!: string;
@@ -78,45 +148,62 @@ export class AdminInterventionDetailResponseDto {
     @ApiProperty({ enum: ['Planifiee', 'Realisee', 'Annulee', 'EnConflit'] })
     statut!: 'Planifiee' | 'Realisee' | 'Annulee' | 'EnConflit';
 
-    @ApiProperty()
-    enRetard!: boolean;
+    @ApiProperty({ description: 'Vrai si la date de clôture est renseignée' })
+    cloturee!: boolean;
 
     @ApiProperty()
     dateDebut!: string;
 
+    @ApiProperty({ description: 'Durée figée à la réservation' })
+    dureeMinutes!: number;
+
+    // --- Client ---
+    @ApiProperty({ type: () => ClientFicheDto })
+    client!: ClientFicheDto;
+
     @ApiProperty()
     forfaitNom!: string;
 
-    @ApiProperty({ nullable: true, type: () => ZoneDetailDto })
-    zone!: ZoneDetailDto | null;
-
-    @ApiProperty({ nullable: true, type: () => TechnicienDetailDto })
-    technicien!: TechnicienDetailDto | null;
-
-    @ApiProperty()
-    dateCreation!: string;
+    @ApiProperty({ type: () => CycleFicheDto })
+    cycle!: CycleFicheDto;
 
     @ApiProperty({ nullable: true, type: String })
-    dateFin!: string | null;
+    commentaireClient!: string | null;
 
+    @ApiProperty({ type: () => [PhotoFicheDto] })
+    photosClient!: PhotoFicheDto[];
+
+    // --- Planning ---
+    @ApiProperty({ type: () => PlanningFicheDto })
+    planning!: PlanningFicheDto;
+
+    // --- Paiement ---
+    @ApiProperty({ description: 'Prix figé à la réservation' })
+    prixFige!: number;
+
+    // Null tant que le technicien n'a rien déclaré
+    @ApiProperty({ nullable: true, type: () => PaiementFicheDto })
+    paiement!: PaiementFicheDto | null;
+
+    // RG5 : montant encaissé différent du prix figé ; jamais sans paiement
     @ApiProperty()
-    dureeMinutesSnapshot!: number;
+    ecartMontant!: boolean;
 
+    // --- Commentaire partagé (commentaire_technicien), en entier ---
     @ApiProperty({ nullable: true, type: String })
-    commentaire!: string | null;
+    commentairePartage!: string | null;
 
-    @ApiProperty({ type: () => ClientSnapshotDto })
-    client!: ClientSnapshotDto;
-
-    @ApiProperty({ type: () => AdresseSnapshotDto })
-    adresse!: AdresseSnapshotDto;
-
-    @ApiProperty({ type: () => CycleSnapshotDto })
-    cycle!: CycleSnapshotDto;
-
-    @ApiProperty({ type: () => [PhotoDto] })
-    photosClient!: PhotoDto[];
-
-    @ApiProperty({ type: () => [PhotoDto] })
-    photosTechnicien!: PhotoDto[];
+    @ApiProperty({ enum: ACTIONS_FICHE, isArray: true })
+    actions!: ActionFiche[];
 }
+
+/**
+ * Fiche telle que le repository la lit : tout, sauf ce que le use case
+ * calcule (marqueur d'écart, « plus de créneau », actions).
+ */
+export type FicheIntervention = Omit<
+    AdminInterventionDetailResponseDto,
+    'ecartMontant' | 'actions' | 'planning'
+> & {
+    planning: Omit<PlanningFicheDto, 'plusDeCreneau'>;
+};

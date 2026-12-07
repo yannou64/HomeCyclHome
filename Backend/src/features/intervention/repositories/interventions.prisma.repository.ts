@@ -22,23 +22,18 @@ import { ajouterAuCommentaire } from '../../../shared/database/commentaire-parta
 import { creneauxALiberer } from '../../../shared/domain/liberation-bloc';
 import type { StatutIntervention } from '../../../generated/prisma/enums';
 import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-intervention-list-item-response.dto';
-import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
+import type { FicheIntervention } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
 import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
 import {
     ajouterJours,
     instantDuJour,
+    jourTravail,
+    minutesDuJour,
 } from '../../../shared/domain/jour-travail';
 
 // Durée d'un créneau : la fenêtre verrouillée à l'annulation s'en déduit
 const DEMI_HEURE_MS = 30 * 60 * 1000;
-
-// Fin prévue d'une intervention : sa date de début plus sa durée figée.
-function finPrevue(datePrevue: Date, dureeMinutes: number): string {
-    return new Date(
-        datePrevue.getTime() + dureeMinutes * 60 * 1000,
-    ).toISOString();
-}
 
 // Zone d'une intervention, lue sur son premier créneau (le schéma V2 ne la
 // fige pas sur l'intervention). Null quand ses créneaux ont été supprimés.
@@ -140,6 +135,56 @@ function versLigneOnglet(i: LigneOnglet): AdminInterventionListItemResponseDto {
             : null,
     };
 }
+
+// --- Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention 2.0 ») ---
+
+// Ce que les quatre blocs de la fiche lisent (RG10), en une requête
+const SELECT_FICHE = {
+    id: true,
+    statut: true,
+    date_prevue: true,
+    date_cloture: true,
+    duree_minutes_snapshot: true,
+    commentaire_client: true,
+    commentaire_technicien: true,
+    technicien_id: true,
+    client: {
+        select: { prenom: true, nom: true, telephone: true, email: true },
+    },
+    historique_prix: {
+        select: { montant: true, forfait: { select: { nom: true } } },
+    },
+    cycle: {
+        select: {
+            libelle: true,
+            marque: { select: { libelle: true } },
+            type_cycle: { select: { libelle: true } },
+        },
+    },
+    photos: {
+        select: { id: true, url_s3: true, contexte: true },
+        orderBy: { date_creation: 'asc' },
+    },
+    adresse: {
+        select: {
+            numero: true,
+            rue: true,
+            code_postal: true,
+            ville: true,
+            latitude: true,
+            longitude: true,
+        },
+    },
+    technicien: { select: { id: true, prenom: true, nom: true } },
+    creneaux: ZONE_DU_PREMIER_CRENEAU,
+    paiement: {
+        select: {
+            montant_total: true,
+            date_paiement: true,
+            mode_paiement: true,
+        },
+    },
+} satisfies Prisma.InterventionSelect;
 
 // Ce que le client voit d'une intervention (US-01 de « Suivre et annuler ») :
 // jamais commentaire_technicien (RG11), du technicien seulement son prénom (RG3)
@@ -790,97 +835,121 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
         });
     }
 
-    async findInterventionDetailById(
-        id: string,
-    ): Promise<AdminInterventionDetailResponseDto | null> {
-        const intervention = await this.prisma.intervention.findUnique({
+    async findFicheIntervention(id: string): Promise<FicheIntervention | null> {
+        const i = await this.prisma.intervention.findUnique({
             where: { id },
-            select: {
-                id: true,
-                statut: true,
-                date_creation: true,
-                date_prevue: true,
-                duree_minutes_snapshot: true,
-                commentaire_client: true,
-                technicien: { select: { id: true, prenom: true, nom: true } },
-                historique_prix: {
-                    select: { forfait: { select: { nom: true } } },
-                },
-                creneaux: ZONE_DU_PREMIER_CRENEAU,
-                client: {
-                    select: {
-                        id: true,
-                        prenom: true,
-                        nom: true,
-                        email: true,
-                        telephone: true,
-                    },
-                },
-                adresse: {
-                    select: {
-                        numero: true,
-                        rue: true,
-                        code_postal: true,
-                        ville: true,
-                    },
-                },
-                cycle: {
-                    select: {
-                        libelle: true,
-                        marque: { select: { libelle: true } },
-                        type_cycle: { select: { libelle: true } },
-                    },
-                },
-                photos: {
-                    select: { id: true, url_s3: true, contexte: true },
-                    orderBy: { date_creation: 'asc' },
-                },
-            },
+            select: SELECT_FICHE,
         });
-
-        if (!intervention) return null;
+        if (!i) return null;
 
         return {
-            id: intervention.id,
-            statut: intervention.statut,
-            enRetard:
-                intervention.statut === 'Planifiee' &&
-                intervention.date_prevue < new Date(),
-            dateDebut: intervention.date_prevue.toISOString(),
-            forfaitNom: intervention.historique_prix.forfait.nom,
-            zone: zoneDe(intervention.creneaux),
-            technicien: intervention.technicien,
-            dateCreation: intervention.date_creation.toISOString(),
-            dateFin: finPrevue(
-                intervention.date_prevue,
-                intervention.duree_minutes_snapshot,
-            ),
-            dureeMinutesSnapshot: intervention.duree_minutes_snapshot,
-            commentaire: intervention.commentaire_client,
-            client: {
-                id: intervention.client.id,
-                prenom: intervention.client.prenom,
-                nom: intervention.client.nom,
-                email: intervention.client.email,
-                telephone: intervention.client.telephone,
-            },
-            adresse: {
-                numero: intervention.adresse.numero,
-                rue: intervention.adresse.rue,
-                codePostal: intervention.adresse.code_postal,
-                ville: intervention.adresse.ville,
-            },
+            id: i.id,
+            statut: i.statut,
+            cloturee: i.date_cloture !== null,
+            dateDebut: i.date_prevue.toISOString(),
+            dureeMinutes: i.duree_minutes_snapshot,
+            client: i.client,
+            forfaitNom: i.historique_prix.forfait.nom,
             cycle: {
-                libelle: intervention.cycle.libelle,
-                marque: intervention.cycle.marque.libelle,
-                type: intervention.cycle.type_cycle.libelle,
+                libelle: i.cycle.libelle,
+                marque: i.cycle.marque.libelle,
+                type: i.cycle.type_cycle.libelle,
             },
-            photosClient: intervention.photos
+            commentaireClient: i.commentaire_client,
+            // Les photos du client seulement, pas celles du technicien
+            photosClient: i.photos
                 .filter((p) => p.contexte === 'client')
-                .map((p) => ({ id: p.id, urlS3: p.url_s3 })),
-            photosTechnicien: intervention.photos
-                .filter((p) => p.contexte === 'technicien')
-                .map((p) => ({ id: p.id, urlS3: p.url_s3 })),
+                .map((p) => ({ id: p.id, url: p.url_s3 })),
+            planning: {
+                zone: zoneDe(i.creneaux),
+                adresse: {
+                    numero: i.adresse.numero,
+                    rue: i.adresse.rue,
+                    codePostal: i.adresse.code_postal,
+                    ville: i.adresse.ville,
+                    latitude: Number(i.adresse.latitude),
+                    longitude: Number(i.adresse.longitude),
+                },
+                technicien: i.technicien,
+                journee: await this.journeeDuBloc(i.id, i.technicien_id),
+            },
+            prixFige: Number(i.historique_prix.montant),
+            paiement: i.paiement
+                ? {
+                      montantEncaisse: Number(i.paiement.montant_total),
+                      dateEncaissement: i.paiement.date_paiement.toISOString(),
+                      modePaiement: i.paiement.mode_paiement,
+                  }
+                : null,
+            commentairePartage: i.commentaire_technicien,
         };
+    }
+
+    // Journée de la fiche (RG10, écart du 07/12/2026) : le seul bloc de
+    // l'intervention, c'est-à-dire ses créneaux réservés et les deux
+    // déplacements qui les encadrent. Les autres créneaux du technicien ce
+    // jour-là ne sont pas lus. Null quand l'intervention n'a plus de créneau.
+    private async journeeDuBloc(
+        interventionId: string,
+        technicienId: string,
+    ): Promise<FicheIntervention['planning']['journee']> {
+        const reserves = await this.prisma.creneau.findMany({
+            where: { intervention_id: interventionId },
+            select: { date_debut: true },
+            orderBy: { date_debut: 'asc' },
+        });
+        if (reserves.length === 0) return null;
+
+        // Les déplacements sont la demi-heure juste avant le premier créneau
+        // réservé et celle juste après le dernier
+        const avant = new Date(
+            reserves[0].date_debut.getTime() - DEMI_HEURE_MS,
+        );
+        const apres = new Date(
+            reserves[reserves.length - 1].date_debut.getTime() + DEMI_HEURE_MS,
+        );
+        const creneaux = await this.prisma.creneau.findMany({
+            where: {
+                technicien_id: technicienId,
+                OR: [
+                    { intervention_id: interventionId },
+                    {
+                        statut: 'Deplacement',
+                        date_debut: { in: [avant, apres] },
+                    },
+                ],
+            },
+            select: { id: true, date_debut: true, statut: true },
+            orderBy: { date_debut: 'asc' },
+        });
+
+        return {
+            // Le jour de Paris du bloc, jamais le jour UTC
+            date: jourTravail(reserves[0].date_debut),
+            creneaux: creneaux.map((c) => ({
+                id: c.id,
+                debut: minutesDuJour(c.date_debut),
+                statut: c.statut,
+            })),
+        };
+    }
+
+    async ajouterCommentaire(
+        id: string,
+        entree: string,
+    ): Promise<string | null> {
+        // Ajout puis relecture dans une même transaction : la réponse montre
+        // le commentaire tel que cet ajout l'a laissé. L'ajout lui-même est
+        // une seule requête SQL qui concatène en tête (brique partagée) : le
+        // texte déjà présent n'est jamais relu pour être réécrit (RG14).
+        return this.prisma.$transaction(async (tx) => {
+            const modifiees = await ajouterAuCommentaire(tx, id, entree);
+            if (modifiees === 0) return null; // intervention inexistante
+            const i = await tx.intervention.findUniqueOrThrow({
+                where: { id },
+                select: { commentaire_technicien: true },
+            });
+            return i.commentaire_technicien;
+        });
     }
 }

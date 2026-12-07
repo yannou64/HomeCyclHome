@@ -60,8 +60,7 @@ export function AdminInterventionsList({
                 </TableHeader>
                 <TableBody>
                     {interventions.map((intervention) => (
-                        // Ligne cliquable : ouvre le détail (dialogue V1
-                        // jusqu'à la fiche de l'US-02), au clavier aussi
+                        // Ligne cliquable : ouvre la fiche, au clavier aussi
                         <TableRow
                             key={intervention.id}
                             className={styles.row}
