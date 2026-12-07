@@ -1,0 +1,25 @@
+@use '../../../../../app/styles/index' as *;
+
+// Même encadré que le calendrier de la page d'un technicien
+// (PageTechnicien, `.carteCalendrier`), recopié : `composes` ne fonctionne
+// pas d'un fichier SCSS à l'autre avec Vite. Toute la largeur de la colonne
+// du formulaire, comme les champs (choix de Yannick du 07/12/2026).
+.carte {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    background: white;
+}
+
+.error {
+    color: $color-error;
+    font-size: $font-size-label;
+}
+
+.info {
+    color: $color-text-label;
+    font-size: $font-size-label;
+}

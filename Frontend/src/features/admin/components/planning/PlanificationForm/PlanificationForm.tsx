@@ -11,6 +11,7 @@ import {
     erreurSaisiePlanification,
 } from '../../../utils/blocsHoraires';
 import { messageResultat } from '../../../utils/messagePlanification';
+import { CalendrierPlanification } from '../CalendrierPlanification/CalendrierPlanification';
 import { IntituleChamp } from '../IntituleChamp/IntituleChamp';
 import { PeriodeChoix } from '../PeriodeChoix/PeriodeChoix';
 import { PlanificationActions } from '../PlanificationActions/PlanificationActions';
@@ -140,6 +141,16 @@ export function PlanificationForm({
                 onChange={changerValeurs}
                 disabled={isSubmitting}
             >
+                {/* CA21 : le planning actuel du technicien, en tête de la
+                    colonne de gauche, aligné avec le haut de la journée type
+                    (choix de Yannick du 07/12/2026), sur le mois de la date
+                    de début. La `key` recrée le calendrier quand ce mois
+                    change ; une date effacée retombe sur demain. */}
+                <CalendrierPlanification
+                    key={(periode.dateDebut || ecran.demain).slice(0, 7)}
+                    technicienId={technicienId}
+                    dateDebut={periode.dateDebut || ecran.demain}
+                />
                 <PeriodeChoix
                     valeur={periode}
                     onChange={setPeriode}
