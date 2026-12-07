@@ -126,7 +126,7 @@ describe('US-04 Confirmer la réservation 2.0', () => {
         jest.useRealTimers();
     });
 
-    it('CA06 — un client avec 3 interventions planifiées voit sa réservation refusée, avec un lien vers ses interventions [RG19]', async () => {
+    it('CA06 — un client avec 3 interventions planifiées voit sa réservation refusée avec le code de la limite atteinte [RG19]', async () => {
         repo.listerPlanifieesDuClient.mockResolvedValueOnce([
             planifiee(14, 0),
             planifiee(15, 30),
@@ -270,5 +270,22 @@ describe('US-04 Confirmer la réservation 2.0', () => {
             debut: a(8, 30).toISOString(),
             fin: a(9, 30).toISOString(),
         });
+    });
+
+    it('CA21 — une adresse contenue dans aucune zone active fait refuser la réservation : la zone est déduite par le serveur [RG2]', async () => {
+        // Adresse hors du triangle de la seule zone active (Villeurbanne,
+        // au nord-est). Le DTO ne transporte aucune zone : le serveur ne
+        // peut que la déduire du point de l'adresse, par ray casting.
+        repo.trouverAdresseDuClient.mockResolvedValueOnce({
+            latitude: 45.78,
+            longitude: 4.89,
+        });
+
+        await expect(useCase.execute(CLIENT, dto())).rejects.toThrow(
+            BadRequestException,
+        );
+        // Refus avant tout calcul : aucun créneau lu, rien n'est réservé
+        expect(repo.trouverCreneauxDeLaZone).not.toHaveBeenCalled();
+        expect(repo.reserverBloc).not.toHaveBeenCalled();
     });
 });
