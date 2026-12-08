@@ -26,6 +26,8 @@ import { CommentairePartageResponseDto } from '../dto/output/commentaire-partage
 import { GetAdminInterventionsQueryDto } from '../dto/input/get-admin-interventions-query.dto';
 import { PaginatedAdminInterventionsResponseDto } from '../dto/output/paginated-admin-interventions-response.dto';
 import { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
+import { GetStatutsPermisUseCase } from '../use-cases/get-statuts-permis.use-case';
+import { StatutsPermisResponseDto } from '../dto/output/statuts-permis-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
 // interventions 2.0 ») : session ET rôle admin, toutes les interventions sans
@@ -41,6 +43,7 @@ export class AdminInterventionsController {
         private readonly getCompteursUseCase: GetCompteursInterventionsUseCase,
         private readonly getDetailUseCase: GetAdminInterventionDetailUseCase,
         private readonly ajouterCommentaireUseCase: AjouterCommentaireAdminUseCase,
+        private readonly getStatutsPermisUseCase: GetStatutsPermisUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -69,6 +72,17 @@ export class AdminInterventionsController {
     @Get(':id')
     getDetail(@Param('id') id: string) {
         return this.getDetailUseCase.execute(id);
+    }
+
+    // « (Admin) Modifier le statut d'une intervention 2.0 », US-01 : les
+    // statuts proposés depuis le statut actuel, et leurs exigences
+    @ApiOkResponse({
+        description: 'Statuts permis depuis le statut actuel',
+        type: StatutsPermisResponseDto,
+    })
+    @Get(':id/statuts-permis')
+    getStatutsPermis(@Param('id') id: string) {
+        return this.getStatutsPermisUseCase.execute(id);
     }
 
     // Ajout au commentaire partagé (RG14) : 201, le commentaire à jour

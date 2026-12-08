@@ -14,6 +14,7 @@ import { GetLimiteInterventionsUseCase } from './use-cases/get-limite-interventi
 import { ConfirmerReservationUseCase } from './use-cases/confirmer-reservation.use-case';
 import { GetClientInterventionDetailUseCase } from './use-cases/get-client-intervention-detail.use-case';
 import { AnnulerInterventionUseCase } from './use-cases/annuler-intervention.use-case';
+import { GetStatutsPermisUseCase } from './use-cases/get-statuts-permis.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
@@ -41,6 +42,7 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         ConfirmerReservationUseCase,
         GetClientInterventionDetailUseCase,
         AnnulerInterventionUseCase,
+        GetStatutsPermisUseCase,
     ],
 })
 export class InterventionModule {}

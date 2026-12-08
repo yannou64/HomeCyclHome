@@ -8,6 +8,7 @@ import type {
     AdminInterventionDetailResponseDto,
     FicheIntervention,
 } from '../dto/output/admin-intervention-detail-response.dto';
+import { statutsPermis } from '../../../shared/domain/transitions-intervention';
 
 /**
  * Fiche d'une intervention pour l'admin (US-02 « Consulter la fiche d'une
@@ -58,16 +59,33 @@ function ecartDeMontant(fiche: FicheIntervention): boolean {
 // RG12 : les seules actions permises par le statut. L'ajout d'un commentaire
 // n'en fait pas partie : il est toujours possible (RG14).
 function actionsPermises(fiche: FicheIntervention): ActionFiche[] {
+    // « Modifier le statut » : proposé dès qu'un statut est permis, selon le
+    // tableau des transitions de « (Admin) Modifier le statut d'une
+    // intervention 2.0 » (RG4, CA09 de l'US-01) — la même règle que l'écran
+    // de modification et le serveur, jamais redéfinie ici
+    const modifierStatut: ActionFiche[] =
+        statutsPermis(
+            {
+                statut: fiche.statut,
+                aDesCreneaux: fiche.planning.journee !== null,
+                cloturee: fiche.cloturee,
+                datePrevue: new Date(fiche.dateDebut),
+            },
+            new Date(),
+        ).length > 0
+            ? ['modifier-statut']
+            : [];
+
     switch (fiche.statut) {
         case 'Planifiee':
-            return ['modifier-statut'];
+            return modifierStatut;
         case 'EnConflit':
-            return ['modifier-statut', 'creer-intervention'];
+            return [...modifierStatut, 'creer-intervention'];
         case 'Realisee':
             // Clôturée : seulement décocher la clôture ; sinon clôturer
             return fiche.cloturee
                 ? ['decocher-cloture']
-                : ['cloturer', 'modifier-statut'];
+                : ['cloturer', ...modifierStatut];
         case 'Annulee':
             return []; // état final
     }

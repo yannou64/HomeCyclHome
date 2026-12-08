@@ -12,6 +12,7 @@ import type {
     ZoneAvecTrace,
     InterventionClient,
     DetailInterventionClient,
+    EtatTransition,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -991,5 +992,28 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             });
             return i.commentaire_technicien;
         });
+    }
+
+    // --- Modification du statut par l'admin ---
+
+    async trouverEtatTransition(id: string): Promise<EtatTransition | null> {
+        // Une seule requête : le nombre de créneaux qui référencent encore
+        // l'intervention suffit (« avec » ou « sans créneau », RG2, RG3)
+        const i = await this.prisma.intervention.findUnique({
+            where: { id },
+            select: {
+                statut: true,
+                date_cloture: true,
+                date_prevue: true,
+                _count: { select: { creneaux: true } },
+            },
+        });
+        if (!i) return null;
+        return {
+            statut: i.statut,
+            aDesCreneaux: i._count.creneaux > 0,
+            cloturee: i.date_cloture !== null,
+            datePrevue: i.date_prevue,
+        };
     }
 }

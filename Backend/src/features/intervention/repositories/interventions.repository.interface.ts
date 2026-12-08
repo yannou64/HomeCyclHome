@@ -3,6 +3,7 @@ import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-i
 import type { FicheIntervention } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import type { JourCalendaire } from '../../../shared/domain/jour-travail';
+import type { EtatIntervention } from '../../../shared/domain/transitions-intervention';
 import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
 import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
 
@@ -124,6 +125,12 @@ export type DetailInterventionClient = InterventionClient & {
     photos: { id: string; url: string }[]; // contexte « client » seulement
 };
 
+/**
+ * Ce que le tableau des transitions lit d'une intervention (« (Admin)
+ * Modifier le statut d'une intervention 2.0 », RG2, RG3, RG6).
+ */
+export type EtatTransition = EtatIntervention;
+
 export interface IInterventionsRepository {
     // --- Confirmation ---
     listerPlanifieesDuClient(
@@ -219,6 +226,9 @@ export interface IInterventionsRepository {
      * commentaire à jour, ou null si l'intervention n'existe pas.
      */
     ajouterCommentaire(id: string, entree: string): Promise<string | null>;
+    // --- Modification du statut par l'admin ---
+    /** Statut, clôture, créneaux et heure de début, ou null si inexistante. */
+    trouverEtatTransition(id: string): Promise<EtatTransition | null>;
     // --- Photos ---
     /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
     trouverEtatPhotos(interventionId: string): Promise<{
