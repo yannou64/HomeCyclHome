@@ -206,8 +206,14 @@ vérification de couverture du tunnel et à la confirmation, qui déduit la zone
 l'adresse au lieu de la recevoir du client. **Libération d'un bloc** :
 `shared/domain/liberation-bloc.ts` — `creneauxALiberer(creneaux, interventionId)` :
 les créneaux d'intervention et les deux déplacements, sauf un déplacement partagé
-(le créneau au-delà est réservé par une autre intervention). Lue sous verrou dans
-`annulerIntervention` ; servira à l'annulation par l'admin. **Onglets de la
+(le créneau au-delà est réservé par une autre intervention). Lue sous verrou par
+`libererBloc` (repository des interventions), partagée par l'annulation du client
+et celle de l'admin. **Transitions de statut** :
+`shared/domain/transitions-intervention.ts` — `refusTransition` (raison et code du
+refus), `statutsPermis` qui en découle, `exigencesTransition`. Lue par la route des
+statuts permis, `ModifierStatutInterventionUseCase` et les actions de la fiche ;
+jamais redéfinie ailleurs. **Modes de paiement** : `shared/domain/paiement.ts`,
+`MODES_PAIEMENT`, l'énumération de Refonte 2.0. **Onglets de la
 supervision** : `CONDITION_ONGLET` (`intervention/repositories/interventions.prisma.repository.ts`)
 définit une seule fois le contenu de *Conflits*, *Planifiés* et *À clôturer* ; les
 listes et les compteurs le lisent. L'alerte du tableau de bord le réutilise, sans

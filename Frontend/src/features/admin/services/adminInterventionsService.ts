@@ -5,6 +5,10 @@ import type {
     CompteursInterventions,
     GetAdminInterventionsParams,
     PaginatedAdminInterventions,
+    StatutsPermis,
+    ModifierStatutPayload,
+    SaisiePaiement,
+    InterventionStatut,
 } from '../types/adminIntervention.types';
 
 export const adminInterventionsService = {
@@ -43,6 +47,34 @@ export const adminInterventionsService = {
         const r = await apiClient.post<CommentairePartage>(
             `/admin/interventions/${id}/commentaires`,
             { texte },
+        );
+        return r.data;
+    },
+
+    // Statuts proposés depuis le statut actuel, et leurs exigences
+    async getStatutsPermis(id: string): Promise<StatutsPermis> {
+        const r = await apiClient.get<StatutsPermis>(
+            `/admin/interventions/${id}/statuts-permis`,
+        );
+        return r.data;
+    },
+
+    // Applique une transition ; 409 si le statut a changé entre-temps
+    async modifierStatut(
+        id: string,
+        payload: ModifierStatutPayload,
+    ): Promise<{ statut: InterventionStatut }> {
+        const r = await apiClient.patch<{ statut: InterventionStatut }>(
+            `/admin/interventions/${id}/statut`,
+            payload,
+        );
+        return r.data;
+    },
+
+    // Valeurs préremplies du paiement d'un passage en Réalisée
+    async getSaisiePaiement(id: string): Promise<SaisiePaiement> {
+        const r = await apiClient.get<SaisiePaiement>(
+            `/admin/interventions/${id}/saisie-paiement`,
         );
         return r.data;
     },

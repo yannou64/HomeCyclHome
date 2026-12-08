@@ -3,6 +3,7 @@ import {
     Controller,
     Get,
     Param,
+    Patch,
     Post,
     Query,
     UseGuards,
@@ -26,6 +27,13 @@ import { CommentairePartageResponseDto } from '../dto/output/commentaire-partage
 import { GetAdminInterventionsQueryDto } from '../dto/input/get-admin-interventions-query.dto';
 import { PaginatedAdminInterventionsResponseDto } from '../dto/output/paginated-admin-interventions-response.dto';
 import { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
+import { GetStatutsPermisUseCase } from '../use-cases/get-statuts-permis.use-case';
+import { StatutsPermisResponseDto } from '../dto/output/statuts-permis-response.dto';
+import { ModifierStatutInterventionUseCase } from '../use-cases/modifier-statut-intervention.use-case';
+import { ModifierStatutInterventionDto } from '../dto/input/modifier-statut-intervention.dto';
+import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
+import { GetSaisiePaiementUseCase } from '../use-cases/get-saisie-paiement.use-case';
+import { SaisiePaiementResponseDto } from '../dto/output/saisie-paiement-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
 // interventions 2.0 ») : session ET rôle admin, toutes les interventions sans
@@ -41,6 +49,9 @@ export class AdminInterventionsController {
         private readonly getCompteursUseCase: GetCompteursInterventionsUseCase,
         private readonly getDetailUseCase: GetAdminInterventionDetailUseCase,
         private readonly ajouterCommentaireUseCase: AjouterCommentaireAdminUseCase,
+        private readonly getStatutsPermisUseCase: GetStatutsPermisUseCase,
+        private readonly modifierStatutUseCase: ModifierStatutInterventionUseCase,
+        private readonly getSaisiePaiementUseCase: GetSaisiePaiementUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -69,6 +80,41 @@ export class AdminInterventionsController {
     @Get(':id')
     getDetail(@Param('id') id: string) {
         return this.getDetailUseCase.execute(id);
+    }
+
+    // « (Admin) Modifier le statut d'une intervention 2.0 », US-01 : les
+    // statuts proposés depuis le statut actuel, et leurs exigences
+    @ApiOkResponse({
+        description: 'Statuts permis depuis le statut actuel',
+        type: StatutsPermisResponseDto,
+    })
+    @Get(':id/statuts-permis')
+    getStatutsPermis(@Param('id') id: string) {
+        return this.getStatutsPermisUseCase.execute(id);
+    }
+
+    // US-02 : valeurs préremplies du paiement d'un passage en Réalisée
+    @ApiOkResponse({
+        description: 'Paiement prérempli et modes de paiement',
+        type: SaisiePaiementResponseDto,
+    })
+    @Get(':id/saisie-paiement')
+    getSaisiePaiement(@Param('id') id: string) {
+        return this.getSaisiePaiementUseCase.execute(id);
+    }
+
+    // US-04 : applique une transition permise (200, le nouveau statut) ;
+    // 409 si le statut a changé depuis l'ouverture de l'écran (RG11)
+    @ApiOkResponse({
+        description: 'Statut modifié',
+        type: StatutModifieResponseDto,
+    })
+    @Patch(':id/statut')
+    modifierStatut(
+        @Param('id') id: string,
+        @Body() dto: ModifierStatutInterventionDto,
+    ) {
+        return this.modifierStatutUseCase.execute(id, dto);
     }
 
     // Ajout au commentaire partagé (RG14) : 201, le commentaire à jour

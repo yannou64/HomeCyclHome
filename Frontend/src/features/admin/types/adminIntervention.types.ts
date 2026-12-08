@@ -60,6 +60,45 @@ export type PaginatedAdminInterventions = {
 export type ActionFiche =
     'modifier-statut' | 'creer-intervention' | 'cloturer' | 'decocher-cloture';
 
+// Statuts proposés par « Modifier le statut » (US-01 « Choisir une
+// transition permise 2.0 ») : calculés par l'API selon le statut actuel,
+// avec ce que chacun exige
+export type StatutPermis = {
+    statut: InterventionStatut;
+    motifObligatoire: boolean; // Annulée, Planifiée vers En conflit
+    paiementRequis: boolean; // Réalisée
+};
+
+export type StatutsPermis = {
+    // Renvoyé à l'enregistrement : le serveur refuse si le statut a changé
+    statutActuel: InterventionStatut;
+    statuts: StatutPermis[]; // jamais le statut actuel
+};
+
+// Paiement d'un passage en Réalisée (US-02 « Déclarer une intervention
+// réalisée 2.0 »)
+export type PaiementPayload = {
+    montant: number; // montant encaissé, zéro accepté
+    mode: string; // une valeur de modesPaiement
+    dateEncaissement: string; // jour AAAA-MM-JJ, jamais futur
+};
+
+// Valeurs préremplies de la saisie, calculées par l'API (RG5)
+export type SaisiePaiement = {
+    montant: number; // paiement existant, sinon prix figé
+    mode: string | null; // null sans paiement existant
+    dateEncaissement: string; // paiement existant, sinon aujourd'hui (Paris)
+    modesPaiement: string[];
+};
+
+// Corps d'une transition (US-04 « Appliquer et tracer la transition 2.0 »)
+export type ModifierStatutPayload = {
+    statutAttendu: InterventionStatut; // celui vu à l'ouverture (RG11)
+    nouveauStatut: InterventionStatut;
+    motif?: string;
+    paiement?: PaiementPayload; // Réalisée seulement
+};
+
 // Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention
 // 2.0 ») : les quatre blocs de RG10, et ce que l'API a décidé pour l'écran
 export type AdminInterventionDetail = {

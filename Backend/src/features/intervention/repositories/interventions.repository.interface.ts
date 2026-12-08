@@ -3,6 +3,7 @@ import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-i
 import type { FicheIntervention } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import type { JourCalendaire } from '../../../shared/domain/jour-travail';
+import type { EtatIntervention } from '../../../shared/domain/transitions-intervention';
 import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
 import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
 
@@ -124,6 +125,40 @@ export type DetailInterventionClient = InterventionClient & {
     photos: { id: string; url: string }[]; // contexte « client » seulement
 };
 
+/**
+ * Ce que le tableau des transitions lit d'une intervention (« (Admin)
+ * Modifier le statut d'une intervention 2.0 », RG2, RG3, RG6).
+ */
+export type EtatTransition = EtatIntervention;
+
+/** Tout ce que la transaction d'une transition écrit (RG10, RG11). */
+export type TransitionAAppliquer = {
+    interventionId: string;
+    statutAttendu: StatutIntervention; // vu par l'admin à l'ouverture
+    nouveauStatut: StatutIntervention;
+    // En conflit vers Planifiée ou Réalisée : des créneaux doivent rester,
+    // revérifiés sous verrou (écart E7 du 08/12/2026)
+    exigerCreneaux: boolean;
+    // Annulée : le bloc redevient Libre, sauf un déplacement partagé (RG8)
+    libererBloc: boolean;
+    // Réalisée : le paiement à écrire, ou à remplacer s'il existe (RG5)
+    paiement?: PaiementAEcrire;
+    entreeCommentaire: string; // trace déjà formatée
+};
+
+/** Paiement d'un passage en Réalisée, validé par le use case. */
+export type PaiementAEcrire = {
+    montant: number; // montant encaissé
+    mode: string; // une valeur de MODES_PAIEMENT
+    date: Date; // date d'encaissement : le jour saisi, minuit à Paris
+};
+
+/** Ce que la saisie du paiement lit : le prix figé et le paiement existant. */
+export type SaisiePaiementLue = {
+    prixFige: number;
+    paiement: PaiementAEcrire | null;
+};
+
 export interface IInterventionsRepository {
     // --- Confirmation ---
     listerPlanifieesDuClient(
@@ -219,6 +254,18 @@ export interface IInterventionsRepository {
      * commentaire à jour, ou null si l'intervention n'existe pas.
      */
     ajouterCommentaire(id: string, entree: string): Promise<string | null>;
+    // --- Modification du statut par l'admin ---
+    /** Statut, clôture, créneaux et heure de début, ou null si inexistante. */
+    trouverEtatTransition(id: string): Promise<EtatTransition | null>;
+    /**
+     * Une seule transaction (RG11) : statut changé seulement s'il vaut encore
+     * `statutAttendu` et que l'intervention n'est pas clôturée, créneaux
+     * revérifiés si exigé, trace ajoutée au commentaire partagé. `ok: false`
+     * si l'état a changé entre-temps : rien n'est fait.
+     */
+    appliquerTransition(d: TransitionAAppliquer): Promise<{ ok: boolean }>;
+    /** Prix figé et paiement existant, ou null si l'intervention n'existe pas. */
+    trouverSaisiePaiement(id: string): Promise<SaisiePaiementLue | null>;
     // --- Photos ---
     /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
     trouverEtatPhotos(interventionId: string): Promise<{

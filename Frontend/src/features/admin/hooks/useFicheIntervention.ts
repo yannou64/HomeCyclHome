@@ -68,6 +68,7 @@ export function useFicheIntervention(id: string) {
         fiche: fiche.data,
         isLoading: fiche.isLoading,
         error: fiche.error,
+        recharger: fiche.reload, // après un changement de statut
         calendrier: calendrier.data,
         jour, // jour de Paris de l'intervention : date mise en évidence
         mois,
