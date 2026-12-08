@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCouvertureMois } from '../../../hooks/useCouvertureMois';
 import type { TechnicienNomme } from '../../../types/planning.types';
 import { CalendrierCouverture } from '../CalendrierCouverture/CalendrierCouverture';
+import { EcranLiberation } from '../EcranLiberation/EcranLiberation';
 import { JourneePivot } from '../JourneePivot/JourneePivot';
 import { LegendeZones } from '../LegendeZones/LegendeZones';
 import { PageTechnicien } from '../PageTechnicien/PageTechnicien';
@@ -9,11 +10,13 @@ import { PlanificationTechnicien } from '../PlanificationTechnicien/Planificatio
 import styles from './AdminPlanningSection.module.scss';
 
 // Ce que montre la section : la couverture, la page d'un technicien (par
-// *Voir son planning*), ou sa planification (par *Planifier*)
+// *Voir son planning*), sa planification (par *Planifier*) ou sa libération
+// (par *Libérer le planning*)
 type Vue =
     | { ecran: 'couverture' }
     | { ecran: 'technicien'; technicienId: string }
-    | { ecran: 'planification'; technicien: TechnicienNomme };
+    | { ecran: 'planification'; technicien: TechnicienNomme }
+    | { ecran: 'liberation'; technicien: TechnicienNomme };
 
 /**
  * Section Planning de l'admin. La couverture des zones (« Visualiser la
@@ -52,6 +55,25 @@ export function AdminPlanningSection() {
                 }}
                 onPlanifier={(technicien) =>
                     setVue({ ecran: 'planification', technicien })
+                }
+                onLiberer={(technicien) =>
+                    setVue({ ecran: 'liberation', technicien })
+                }
+            />
+        );
+    }
+
+    if (vue.ecran === 'liberation') {
+        return (
+            <EcranLiberation
+                key={vue.technicien.id}
+                technicien={vue.technicien}
+                // Retour à la page du technicien, d'où l'on venait
+                onRetour={() =>
+                    setVue({
+                        ecran: 'technicien',
+                        technicienId: vue.technicien.id,
+                    })
                 }
             />
         );

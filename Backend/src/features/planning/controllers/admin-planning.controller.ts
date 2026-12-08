@@ -24,6 +24,9 @@ import { CreateModelePlanificationDto } from '../dto/input/create-modele-planifi
 import { GetCouvertureQueryDto } from '../dto/input/get-couverture-query.dto';
 import { GetJourneeQueryDto } from '../dto/input/get-journee-query.dto';
 import { PlanifierTechnicienDto } from '../dto/input/planifier-technicien.dto';
+import { LibererPlanningDto } from '../dto/input/liberer-planning.dto';
+import { ApercuLiberationResponseDto } from '../dto/output/apercu-liberation-response.dto';
+import { ApercuLiberationUseCase } from '../use-cases/apercu-liberation.use-case';
 import { UpdateModelePlanificationDto } from '../dto/input/update-modele-planification.dto';
 import { ApercuPlanificationResponseDto } from '../dto/output/apercu-planification-response.dto';
 import { CouvertureMoisResponseDto } from '../dto/output/couverture-mois-response.dto';
@@ -76,6 +79,7 @@ export class AdminPlanningController {
         private readonly getCalendrierTechnicienUseCase: GetCalendrierTechnicienUseCase,
         private readonly getJourneeTechnicienUseCase: GetJourneeTechnicienUseCase,
         private readonly getInterventionsTechnicienUseCase: GetInterventionsTechnicienUseCase,
+        private readonly apercuLiberationUseCase: ApercuLiberationUseCase,
     ) {}
 
     // Calendrier de couverture d'un mois (US-01 « Consulter le calendrier de
@@ -231,6 +235,22 @@ export class AdminPlanningController {
         @Body() dto: PlanifierTechnicienDto,
     ) {
         return this.apercuPlanificationUseCase.execute(technicienId, dto);
+    }
+
+    // Aperçu d'une libération (US-01 « Définir la plage à libérer 2.0 ») :
+    // valide la plage et compte ce qu'elle supprimerait (avertissement de
+    // l'US-02), sans rien écrire. POST pour le corps, 200 : rien n'est créé.
+    @ApiOkResponse({
+        description: 'Nombres de l’avertissement',
+        type: ApercuLiberationResponseDto,
+    })
+    @Post('techniciens/:technicienId/liberation/apercu')
+    @HttpCode(200)
+    apercuLiberation(
+        @Param('technicienId') technicienId: string,
+        @Body() dto: LibererPlanningDto,
+    ) {
+        return this.apercuLiberationUseCase.execute(technicienId, dto);
     }
 
     // PUT : la modification remplace tout le modèle (séquence de l'US-02)

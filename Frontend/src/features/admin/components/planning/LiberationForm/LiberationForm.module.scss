@@ -1,0 +1,92 @@
+@use '../../../../../app/styles/index' as *;
+
+// Carte, retour, titre, colonnes et bouton recopiés de PlanificationForm,
+// SaisiePlanification et PlanificationActions (`composes` ne fonctionne pas
+// d'un fichier SCSS à l'autre avec Vite).
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    background: white;
+    border-radius: $radius-lg;
+    border: 1px solid $color-border;
+    padding: $spacing-lg;
+    font-family: $font-primary;
+}
+
+.retour {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-label;
+    cursor: pointer;
+
+    &:hover {
+        color: $color-text-primary;
+        text-decoration: underline;
+    }
+}
+
+.titre {
+    font-size: $font-size-h1;
+    font-weight: $font-bold;
+    color: $color-text-primary;
+}
+
+.technicien {
+    color: $color-text-label;
+}
+
+// Mobile d'abord : la saisie, puis le planning en dessous
+.colonnes {
+    display: grid;
+    grid-template-columns: minmax(0, 32rem);
+    justify-content: center;
+    gap: $spacing-lg;
+}
+
+// Desktop : saisie à gauche, planning à droite
+@include desktop {
+    .colonnes {
+        grid-template-columns: minmax(0, 32rem) 18rem;
+        column-gap: clamp(#{$spacing-lg}, 6vw, 8rem);
+        align-items: start;
+    }
+}
+
+.error {
+    color: $color-error;
+    font-size: $font-size-label;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-xs;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}
+
+.boutonPrincipal {
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-myOrange;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

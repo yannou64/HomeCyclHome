@@ -223,6 +223,17 @@ export interface IPlanningRepository {
     ): Promise<ComptagePeriode>;
 
     /**
+     * Créneaux du technicien dont le début est dans la plage à libérer
+     * [debut, fin[, ou à partir de `debut` si `fin` est null (RG4, RG5), et
+     * interventions touchées (RG9).
+     */
+    compterPlage(
+        technicienId: string,
+        debut: Date,
+        fin: Date | null,
+    ): Promise<ComptagePeriode>;
+
+    /**
      * Une seule transaction (tout ou rien, séquence de l'US-03 étapes 10 à
      * 15) : passe en conflit les interventions Planifiées qui ont un créneau
      * dans la période, écrit l'origine dans leur commentaire partagé,

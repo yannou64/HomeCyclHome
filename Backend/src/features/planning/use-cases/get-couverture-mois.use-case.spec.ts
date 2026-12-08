@@ -27,6 +27,7 @@ describe('US-01 Consulter le calendrier de couverture et choisir une date 2.0', 
                 parTechnicien: new Map(),
                 parZone: new Map(),
             }),
+            compterPlage: jest.fn(),
             compterPeriode: jest
                 .fn()
                 .mockResolvedValue({ creneaux: 0, interventions: 0 }),

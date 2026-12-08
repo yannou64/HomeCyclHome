@@ -29,6 +29,7 @@ describe('US-01 Créer un modèle de planification 2.0', () => {
                 parTechnicien: new Map(),
                 parZone: new Map(),
             }),
+            compterPlage: jest.fn(),
             compterPeriode: jest
                 .fn()
                 .mockResolvedValue({ creneaux: 0, interventions: 0 }),

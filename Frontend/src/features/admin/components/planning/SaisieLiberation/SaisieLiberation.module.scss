@@ -1,0 +1,79 @@
+@use '../../../../../app/styles/index' as *;
+
+// Libellés et champs recopiés de PeriodeChoix (`composes` ne fonctionne pas
+// d'un fichier SCSS à l'autre avec Vite).
+
+// Un fieldset sans son cadre par défaut : il groupe les champs pour
+// l'accessibilité (légende annoncée avec chaque champ)
+.saisie {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+}
+
+.label {
+    padding: 0;
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+// Mobile d'abord : date et heure l'une sous l'autre, puis côte à côte
+.ligne {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $spacing-sm;
+}
+
+@include desktop {
+    .ligne {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.sousLabel {
+    font-size: $font-size-label;
+    color: $color-text-label;
+}
+
+.input {
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    background: white;
+    width: 100%;
+    outline: none;
+
+    &:focus {
+        border-color: $color-myOrange;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        background: $color-myLightGreen;
+    }
+}
+
+.case {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    cursor: pointer;
+}

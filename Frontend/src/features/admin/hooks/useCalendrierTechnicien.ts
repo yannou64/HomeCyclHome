@@ -11,7 +11,9 @@ import type { CalendrierTechnicien } from '../types/planning.types';
  */
 export function useCalendrierTechnicien(
     technicienId: string,
-    mois: string, // 'AAAA-MM'
+    // 'AAAA-MM' ; absent : le mois du jour, choisi par l'API (écran de
+    // libération, qui lit aussi la date du jour dans la réponse)
+    mois?: string,
 ) {
     // Loader stable : ne change, et ne recharge, qu'avec le technicien ou
     // le mois (flèches du calendrier)

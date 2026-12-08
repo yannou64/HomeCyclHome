@@ -260,6 +260,29 @@ export class PlanningPrismaRepository implements IPlanningRepository {
         return { creneaux, interventions: lies.length };
     }
 
+    async compterPlage(
+        technicienId: string,
+        debut: Date,
+        fin: Date | null,
+    ): Promise<ComptagePeriode> {
+        // Sans fin : tous les créneaux à venir à partir du début (RG5)
+        const where = {
+            technicien_id: technicienId,
+            date_debut: fin ? { gte: debut, lt: fin } : { gte: debut },
+        };
+        const [creneaux, lies] = await Promise.all([
+            this.prisma.creneau.count({ where }),
+            // Interventions distinctes par leurs créneaux réservés, les seuls
+            // qui portent le lien
+            this.prisma.creneau.findMany({
+                where: { ...where, intervention_id: { not: null } },
+                distinct: ['intervention_id'],
+                select: { intervention_id: true },
+            }),
+        ]);
+        return { creneaux, interventions: lies.length };
+    }
+
     async remplacerCreneaux(
         data: RemplacementCreneaux,
     ): Promise<ResultatRemplacement | null> {
