@@ -6,6 +6,8 @@ import type {
     GetAdminInterventionsParams,
     PaginatedAdminInterventions,
     StatutsPermis,
+    ModifierStatutPayload,
+    InterventionStatut,
 } from '../types/adminIntervention.types';
 
 export const adminInterventionsService = {
@@ -52,6 +54,18 @@ export const adminInterventionsService = {
     async getStatutsPermis(id: string): Promise<StatutsPermis> {
         const r = await apiClient.get<StatutsPermis>(
             `/admin/interventions/${id}/statuts-permis`,
+        );
+        return r.data;
+    },
+
+    // Applique une transition ; 409 si le statut a changé entre-temps
+    async modifierStatut(
+        id: string,
+        payload: ModifierStatutPayload,
+    ): Promise<{ statut: InterventionStatut }> {
+        const r = await apiClient.patch<{ statut: InterventionStatut }>(
+            `/admin/interventions/${id}/statut`,
+            payload,
         );
         return r.data;
     },

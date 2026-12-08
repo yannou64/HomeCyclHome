@@ -24,6 +24,29 @@ const STATUTS: StatutIntervention[] = [
     'EnConflit',
 ];
 
+// Libellés des statuts, tels qu'ils s'écrivent dans la trace du commentaire
+// partagé (RG10) et à l'écran
+const LIBELLES: Record<StatutIntervention, string> = {
+    Planifiee: 'Planifiée',
+    Realisee: 'Réalisée',
+    Annulee: 'Annulée',
+    EnConflit: 'En conflit',
+};
+
+/**
+ * Texte de la trace d'une transition (RG10) : « Statut modifié de Planifiée
+ * vers En conflit. », suivi du motif s'il y en a un. L'horodatage et
+ * l'auteur sont ajoutés par entreeCommentaire.
+ */
+export function texteTransition(
+    de: StatutIntervention,
+    vers: StatutIntervention,
+    motif?: string,
+): string {
+    const transition = `Statut modifié de ${LIBELLES[de]} vers ${LIBELLES[vers]}.`;
+    return motif ? `${transition} Motif : ${motif}` : transition;
+}
+
 /** Ce que la règle lit d'une intervention. */
 export type EtatIntervention = {
     statut: StatutIntervention;

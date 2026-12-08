@@ -3,6 +3,7 @@ import {
     Controller,
     Get,
     Param,
+    Patch,
     Post,
     Query,
     UseGuards,
@@ -28,6 +29,9 @@ import { PaginatedAdminInterventionsResponseDto } from '../dto/output/paginated-
 import { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
 import { GetStatutsPermisUseCase } from '../use-cases/get-statuts-permis.use-case';
 import { StatutsPermisResponseDto } from '../dto/output/statuts-permis-response.dto';
+import { ModifierStatutInterventionUseCase } from '../use-cases/modifier-statut-intervention.use-case';
+import { ModifierStatutInterventionDto } from '../dto/input/modifier-statut-intervention.dto';
+import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
 // interventions 2.0 ») : session ET rôle admin, toutes les interventions sans
@@ -44,6 +48,7 @@ export class AdminInterventionsController {
         private readonly getDetailUseCase: GetAdminInterventionDetailUseCase,
         private readonly ajouterCommentaireUseCase: AjouterCommentaireAdminUseCase,
         private readonly getStatutsPermisUseCase: GetStatutsPermisUseCase,
+        private readonly modifierStatutUseCase: ModifierStatutInterventionUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -83,6 +88,20 @@ export class AdminInterventionsController {
     @Get(':id/statuts-permis')
     getStatutsPermis(@Param('id') id: string) {
         return this.getStatutsPermisUseCase.execute(id);
+    }
+
+    // US-04 : applique une transition permise (200, le nouveau statut) ;
+    // 409 si le statut a changé depuis l'ouverture de l'écran (RG11)
+    @ApiOkResponse({
+        description: 'Statut modifié',
+        type: StatutModifieResponseDto,
+    })
+    @Patch(':id/statut')
+    modifierStatut(
+        @Param('id') id: string,
+        @Body() dto: ModifierStatutInterventionDto,
+    ) {
+        return this.modifierStatutUseCase.execute(id, dto);
     }
 
     // Ajout au commentaire partagé (RG14) : 201, le commentaire à jour

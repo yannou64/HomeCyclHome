@@ -131,6 +131,17 @@ export type DetailInterventionClient = InterventionClient & {
  */
 export type EtatTransition = EtatIntervention;
 
+/** Tout ce que la transaction d'une transition écrit (RG10, RG11). */
+export type TransitionAAppliquer = {
+    interventionId: string;
+    statutAttendu: StatutIntervention; // vu par l'admin à l'ouverture
+    nouveauStatut: StatutIntervention;
+    // En conflit vers Planifiée ou Réalisée : des créneaux doivent rester,
+    // revérifiés sous verrou (écart E7 du 08/12/2026)
+    exigerCreneaux: boolean;
+    entreeCommentaire: string; // trace déjà formatée
+};
+
 export interface IInterventionsRepository {
     // --- Confirmation ---
     listerPlanifieesDuClient(
@@ -229,6 +240,13 @@ export interface IInterventionsRepository {
     // --- Modification du statut par l'admin ---
     /** Statut, clôture, créneaux et heure de début, ou null si inexistante. */
     trouverEtatTransition(id: string): Promise<EtatTransition | null>;
+    /**
+     * Une seule transaction (RG11) : statut changé seulement s'il vaut encore
+     * `statutAttendu` et que l'intervention n'est pas clôturée, créneaux
+     * revérifiés si exigé, trace ajoutée au commentaire partagé. `ok: false`
+     * si l'état a changé entre-temps : rien n'est fait.
+     */
+    appliquerTransition(d: TransitionAAppliquer): Promise<{ ok: boolean }>;
     // --- Photos ---
     /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
     trouverEtatPhotos(interventionId: string): Promise<{

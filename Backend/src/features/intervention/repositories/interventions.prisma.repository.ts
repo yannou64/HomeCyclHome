@@ -13,6 +13,7 @@ import type {
     InterventionClient,
     DetailInterventionClient,
     EtatTransition,
+    TransitionAAppliquer,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -1015,5 +1016,60 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             cloturee: i.date_cloture !== null,
             datePrevue: i.date_prevue,
         };
+    }
+
+    async appliquerTransition(
+        d: TransitionAAppliquer,
+    ): Promise<{ ok: boolean }> {
+        try {
+            // Tout ou rien (RG11) : statut, créneaux, paiement et commentaire
+            await this.prisma.$transaction(async (tx) => {
+                // 1. Écriture conditionnelle : le statut ne change que s'il
+                //    vaut encore celui que l'admin voyait, et si l'intervention
+                //    n'a pas été clôturée entre-temps (RG3, RG11). La ligne
+                //    reste verrouillée jusqu'à la fin de la transaction.
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: {
+                            id: d.interventionId,
+                            statut: d.statutAttendu,
+                            date_cloture: null,
+                        },
+                        data: { statut: d.nouveauStatut },
+                    }),
+                );
+
+                // 2. En conflit vers Planifiée ou Réalisée : des créneaux
+                //    doivent rester (écart E7). Verrou sur les créneaux de
+                //    l'intervention : une libération du planning en cours
+                //    attend la fin de cette transaction, ou l'a précédée et
+                //    n'en a laissé aucun (pattern « verrou de période »).
+                if (d.exigerCreneaux) {
+                    const restants = await tx.$queryRaw<{ id: string }[]>`
+                        SELECT id FROM "Creneaux"
+                        WHERE intervention_id = ${d.interventionId}
+                        FOR UPDATE
+                    `;
+                    // Aucun : même refus qu'un statut changé entre-temps
+                    exigerLignesModifiees({
+                        count: restants.length > 0 ? 1 : 0,
+                    });
+                }
+
+                // 3. Trace en tête du commentaire partagé (RG10)
+                exigerLignesModifiees({
+                    count: await ajouterAuCommentaire(
+                        tx,
+                        d.interventionId,
+                        d.entreeCommentaire,
+                    ),
+                });
+            });
+            return { ok: true };
+        } catch (err) {
+            // L'état a changé entre la lecture et l'écriture
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            throw err;
+        }
     }
 }

@@ -75,6 +75,13 @@ export type StatutsPermis = {
     statuts: StatutPermis[]; // jamais le statut actuel
 };
 
+// Corps d'une transition (US-04 « Appliquer et tracer la transition 2.0 »)
+export type ModifierStatutPayload = {
+    statutAttendu: InterventionStatut; // celui vu à l'ouverture (RG11)
+    nouveauStatut: InterventionStatut;
+    motif?: string;
+};
+
 // Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention
 // 2.0 ») : les quatre blocs de RG10, et ce que l'API a décidé pour l'écran
 export type AdminInterventionDetail = {

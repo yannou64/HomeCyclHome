@@ -6,6 +6,7 @@ import {
     DialogTitle,
 } from '../../../../../shared/components/ui/dialog';
 import { useStatutsPermis } from '../../../hooks/useStatutsPermis';
+import { useModifierStatut } from '../../../hooks/useModifierStatut';
 import type { InterventionStatut } from '../../../types/adminIntervention.types';
 import {
     libelleStatut,
@@ -18,19 +19,24 @@ interface ModifierStatutDialogProps {
     onClose: () => void;
     interventionId: string;
     statutAffiche: StatutAffiche; // rappelé en haut du dialogue
+    onModifie: () => void; // statut enregistré : la fiche se recharge
+    onStatutModifie: () => void; // changé entre-temps : la fiche se recharge
 }
 
 /**
  * « Modifier le statut » (cas d'utilisation « (Admin) Modifier le statut
- * d'une intervention 2.0 »), ouvert depuis la fiche. US-01 : le choix du
- * nouveau statut, parmi ceux que l'API permet. Les champs exigés (paiement,
- * motif) et l'enregistrement arrivent avec les US-02 à US-04.
+ * d'une intervention 2.0 »), ouvert depuis la fiche : le choix du nouveau
+ * statut parmi ceux que l'API permet (US-01), le motif et l'enregistrement
+ * (US-04). Le paiement de Réalisée (US-02) et la confirmation de Annulée
+ * (US-03) arrivent ensuite.
  */
 export function ModifierStatutDialog({
     isOpen,
     onClose,
     interventionId,
     statutAffiche,
+    onModifie,
+    onStatutModifie,
 }: ModifierStatutDialogProps) {
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -46,30 +52,60 @@ export function ModifierStatutDialog({
                     interventionId={interventionId}
                     statutAffiche={statutAffiche}
                     onClose={onClose}
+                    onModifie={onModifie}
+                    onStatutModifie={onStatutModifie}
                 />
             </DialogContent>
         </Dialog>
     );
 }
 
-interface ChoixStatutProps {
-    interventionId: string;
-    statutAffiche: StatutAffiche;
-    onClose: () => void;
-}
+type ChoixStatutProps = Omit<ModifierStatutDialogProps, 'isOpen'>;
 
 function ChoixStatut({
     interventionId,
     statutAffiche,
     onClose,
+    onModifie,
+    onStatutModifie,
 }: ChoixStatutProps) {
     const { statutsPermis, isLoading, error } =
         useStatutsPermis(interventionId);
+    const { enregistrer, isEnvoi, erreur } = useModifierStatut(interventionId);
     // '' = aucun statut choisi : l'option d'invite est sélectionnée
     const [choix, setChoix] = useState<InterventionStatut | ''>('');
+    const [motif, setMotif] = useState('');
+    // Le statut a changé entre-temps : les choix proposés sont périmés,
+    // l'admin ferme et rouvre le dialogue sur la fiche rechargée
+    const [perime, setPerime] = useState(false);
+
+    // Le statut choisi et ses exigences, calculés au rendu (jamais stockés)
+    const permis = statutsPermis?.statuts.find((s) => s.statut === choix);
+    // Provisoire : Réalisée (paiement, US-02) et Annulée (confirmation,
+    // US-03) ne s'enregistrent pas encore
+    const disponible =
+        !!permis && !permis.paiementRequis && permis.statut !== 'Annulee';
+    const motifManquant = !!permis?.motifObligatoire && motif.trim() === '';
+    const peutEnregistrer = disponible && !motifManquant && !isEnvoi && !perime;
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!statutsPermis || !permis || !peutEnregistrer) return;
+        const issue = await enregistrer({
+            // Le statut vu à l'ouverture : le serveur refuse s'il a changé
+            statutAttendu: statutsPermis.statutActuel,
+            nouveauStatut: permis.statut,
+            motif: motif.trim() || undefined,
+        });
+        if (issue === 'ok') onModifie();
+        if (issue === 'statut-modifie') {
+            setPerime(true);
+            onStatutModifie();
+        }
+    };
 
     return (
-        <div className={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.form} noValidate>
             <p className={styles.actuel}>
                 Statut actuel :{' '}
                 <span className={styles.actuelValeur}>
@@ -95,6 +131,7 @@ function ChoixStatut({
                         id="nouveauStatut"
                         className={styles.select}
                         value={choix}
+                        disabled={perime}
                         // Le statut choisi est retrouvé dans la liste de
                         // l'API : typé sans transtypage, et forcément permis
                         onChange={(e) =>
@@ -118,24 +155,55 @@ function ChoixStatut({
                 </div>
             )}
 
+            {/* Motif : obligatoire ou facultatif selon la transition (RG7,
+                RG9), comme l'API l'indique */}
+            {permis && (
+                <div className={styles.field}>
+                    <label className={styles.label} htmlFor="motif">
+                        Motif{' '}
+                        {!permis.motifObligatoire && (
+                            <span className={styles.optional}>(optionnel)</span>
+                        )}
+                    </label>
+                    <textarea
+                        id="motif"
+                        className={styles.textarea}
+                        value={motif}
+                        disabled={perime}
+                        onChange={(e) => setMotif(e.target.value)}
+                        rows={3}
+                    />
+                </div>
+            )}
+
+            {erreur && (
+                <p className={styles.error} role="alert">
+                    {erreur}
+                </p>
+            )}
+
             <div className={styles.actions}>
                 <button
                     type="button"
                     className={styles.cancelButton}
                     onClick={onClose}
+                    disabled={isEnvoi}
                 >
                     Annuler
                 </button>
-                {/* Enregistrement livré avec l'US-04 */}
                 <button
-                    type="button"
+                    type="submit"
                     className={styles.submitButton}
-                    disabled
-                    title="Disponible prochainement"
+                    disabled={!peutEnregistrer}
+                    title={
+                        permis && !disponible
+                            ? 'Disponible prochainement'
+                            : undefined
+                    }
                 >
-                    Enregistrer
+                    {isEnvoi ? 'En cours…' : 'Enregistrer'}
                 </button>
             </div>
-        </div>
+        </form>
     );
 }

@@ -136,6 +136,15 @@ export function FicheIntervention({
                         onClose={() => setModifierStatutOuvert(false)}
                         interventionId={fiche.id}
                         statutAffiche={statutAffiche(fiche)}
+                        // Enregistré : on ferme, la fiche relue montre le
+                        // nouveau statut et la trace en tête du commentaire
+                        onModifie={() => {
+                            setModifierStatutOuvert(false);
+                            f.recharger();
+                        }}
+                        // Changé entre-temps (RG11) : la fiche se recharge,
+                        // le dialogue reste ouvert avec le message
+                        onStatutModifie={f.recharger}
                     />
                 </>
             )}

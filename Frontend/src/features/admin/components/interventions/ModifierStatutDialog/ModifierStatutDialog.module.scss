@@ -49,6 +49,27 @@
     color: $color-text-primary;
 }
 
+.optional {
+    font-weight: $font-regular;
+    color: $color-text-label;
+}
+
+.textarea {
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    background: white;
+    resize: vertical;
+
+    &:focus {
+        outline: none;
+        border-color: $color-myOrange;
+    }
+}
+
 // Même liste déroulante que le filtre de statut de « Toutes »
 .select {
     padding: $spacing-xs $spacing-sm;
