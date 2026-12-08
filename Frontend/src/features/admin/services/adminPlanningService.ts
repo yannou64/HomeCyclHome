@@ -11,6 +11,7 @@ import type {
     EcranPlanification,
     InterventionTechnicien,
     LibererPayload,
+    ResultatLiberation,
     Journee,
     ModeleDetail,
     ModelePlanification,
@@ -67,6 +68,19 @@ export const adminPlanningService = {
     ): Promise<ApercuLiberation> {
         const r = await apiClient.post<ApercuLiberation>(
             `${base(technicienId)}/liberation/apercu`,
+            payload,
+        );
+        return r.data;
+    },
+
+    // Libération (US-02) : refusée (409) sans confirmation ; avec elle,
+    // supprime la plage et traite les interventions touchées
+    async liberer(
+        technicienId: string,
+        payload: LibererPayload,
+    ): Promise<ResultatLiberation> {
+        const r = await apiClient.post<ResultatLiberation>(
+            `${base(technicienId)}/liberation`,
             payload,
         );
         return r.data;

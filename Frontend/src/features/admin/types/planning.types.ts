@@ -110,6 +110,12 @@ export type ApercuLiberation = {
     interventionsTouchees: number;
 };
 
+/** Résultat d'une libération. */
+export type ResultatLiberation = {
+    creneauxSupprimes: number;
+    interventionsEnConflit: number;
+};
+
 /** Résultat d'une génération. */
 export type ResultatPlanification = {
     creneauxCrees: number;

@@ -5,6 +5,7 @@ import type {
     TechnicienNomme,
 } from '../../../types/planning.types';
 import { CalendrierPlanification } from '../CalendrierPlanification/CalendrierPlanification';
+import { LibererPlageDialog } from '../LibererPlageDialog/LibererPlageDialog';
 import {
     SaisieLiberation,
     type ValeursLiberation,
@@ -50,6 +51,8 @@ function versPayload(
  * US-01 : à l'ouverture, début et fin préremplis avec aujourd'hui (CA04) ;
  * « Libérer les créneaux » fait valider la plage par le serveur, sans rien
  * supprimer (CA15).
+ * US-02 : une plage valide ouvre l'avertissement ; confirmée, elle est
+ * libérée, le résultat s'affiche et le planning se recharge.
  */
 export function LiberationForm({
     technicien,
@@ -57,7 +60,7 @@ export function LiberationForm({
     onRetour,
 }: LiberationFormProps) {
     const actions = useLiberationPlanning(technicien.id);
-    const { isSubmitting, error } = actions;
+    const { isSubmitting, error, confirmation } = actions;
     const [valeurs, setValeurs] = useState<ValeursLiberation>({
         dateDebut: aujourdHui,
         heureDebut: null,
@@ -68,7 +71,7 @@ export function LiberationForm({
 
     const changer = (v: ValeursLiberation) => {
         setValeurs(v);
-        actions.setError(null); // une nouvelle saisie efface le refus
+        actions.reinitialiserMessages(); // une nouvelle saisie efface les messages
     };
 
     const valider = () => {
@@ -102,9 +105,10 @@ export function LiberationForm({
                     disabled={isSubmitting}
                 />
                 {/* Le planning actuel, sur le mois de la date de début ; la
-                    `key` recrée le calendrier quand ce mois change */}
+                    `key` recrée le calendrier quand ce mois change, et
+                    après chaque libération (planning à jour) */}
                 <CalendrierPlanification
-                    key={(valeurs.dateDebut || aujourdHui).slice(0, 7)}
+                    key={`${(valeurs.dateDebut || aujourdHui).slice(0, 7)}-${actions.version}`}
                     technicienId={technicien.id}
                     dateDebut={valeurs.dateDebut || aujourdHui}
                 />
@@ -113,6 +117,11 @@ export function LiberationForm({
             {error && (
                 <p className={styles.error} role="alert">
                     {error}
+                </p>
+            )}
+            {confirmation && (
+                <p className={styles.confirmation} role="status">
+                    {confirmation}
                 </p>
             )}
 
@@ -126,6 +135,12 @@ export function LiberationForm({
                     {isSubmitting ? 'Patientez…' : 'Libérer les créneaux'}
                 </button>
             </div>
+
+            <LibererPlageDialog
+                avertissement={actions.avertissement}
+                onAnnuler={actions.annuler}
+                onConfirmer={actions.confirmer}
+            />
         </div>
     );
 }

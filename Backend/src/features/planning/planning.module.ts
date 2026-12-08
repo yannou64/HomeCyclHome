@@ -4,6 +4,7 @@ import { PlanningPrismaRepository } from './repositories/planning.prisma.reposit
 import { PLANNING_REPO } from './repositories/planning.repository.interface';
 import { ApercuPlanificationUseCase } from './use-cases/apercu-planification.use-case';
 import { ApercuLiberationUseCase } from './use-cases/apercu-liberation.use-case';
+import { LibererPlanningUseCase } from './use-cases/liberer-planning.use-case';
 import { GetEcranPlanificationUseCase } from './use-cases/get-ecran-planification.use-case';
 import { GetCalendrierTechnicienUseCase } from './use-cases/get-calendrier-technicien.use-case';
 import { GetInterventionsTechnicienUseCase } from './use-cases/get-interventions-technicien.use-case';
@@ -33,6 +34,7 @@ import { UpdateModelePlanificationUseCase } from './use-cases/update-modele-plan
         GetEcranPlanificationUseCase,
         ApercuPlanificationUseCase,
         ApercuLiberationUseCase,
+        LibererPlanningUseCase,
         PlanifierTechnicienUseCase,
         GetCalendrierTechnicienUseCase,
         GetJourneeTechnicienUseCase,

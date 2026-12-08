@@ -27,6 +27,8 @@ import { PlanifierTechnicienDto } from '../dto/input/planifier-technicien.dto';
 import { LibererPlanningDto } from '../dto/input/liberer-planning.dto';
 import { ApercuLiberationResponseDto } from '../dto/output/apercu-liberation-response.dto';
 import { ApercuLiberationUseCase } from '../use-cases/apercu-liberation.use-case';
+import { LiberationResponseDto } from '../dto/output/liberation-response.dto';
+import { LibererPlanningUseCase } from '../use-cases/liberer-planning.use-case';
 import { UpdateModelePlanificationDto } from '../dto/input/update-modele-planification.dto';
 import { ApercuPlanificationResponseDto } from '../dto/output/apercu-planification-response.dto';
 import { CouvertureMoisResponseDto } from '../dto/output/couverture-mois-response.dto';
@@ -80,6 +82,7 @@ export class AdminPlanningController {
         private readonly getJourneeTechnicienUseCase: GetJourneeTechnicienUseCase,
         private readonly getInterventionsTechnicienUseCase: GetInterventionsTechnicienUseCase,
         private readonly apercuLiberationUseCase: ApercuLiberationUseCase,
+        private readonly libererPlanningUseCase: LibererPlanningUseCase,
     ) {}
 
     // Calendrier de couverture d'un mois (US-01 « Consulter le calendrier de
@@ -251,6 +254,21 @@ export class AdminPlanningController {
         @Body() dto: LibererPlanningDto,
     ) {
         return this.apercuLiberationUseCase.execute(technicienId, dto);
+    }
+
+    // Libération (US-02 « Libérer les créneaux et traiter les interventions
+    // touchées 2.0 ») : 409 sans confirmation, avec les nombres de
+    // l'avertissement
+    @ApiCreatedResponse({
+        description: 'Plage libérée',
+        type: LiberationResponseDto,
+    })
+    @Post('techniciens/:technicienId/liberation')
+    libererPlanning(
+        @Param('technicienId') technicienId: string,
+        @Body() dto: LibererPlanningDto,
+    ) {
+        return this.libererPlanningUseCase.execute(technicienId, dto);
     }
 
     // PUT : la modification remplace tout le modèle (séquence de l'US-02)

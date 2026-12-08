@@ -114,6 +114,23 @@ export type RemplacementCreneaux = {
     entreeConflit: string; // entrée du commentaire partagé, déjà formatée (RG16)
 };
 
+/**
+ * Libération d'une plage du planning d'un technicien (« Libérer le planning
+ * d'un technicien 2.0 ») : déjà contrôlée, les instants déjà calculés.
+ */
+export type LiberationPlage = {
+    technicienId: string;
+    debut: Date; // inclus
+    fin: Date | null; // exclue ; null : tous les créneaux à venir (RG5)
+    entreeConflit: string; // entrée du commentaire partagé, déjà formatée (RG12)
+};
+
+/** Ce que la libération a fait. */
+export type ResultatLiberation = {
+    creneauxSupprimes: number;
+    interventionsEnConflit: number;
+};
+
 /** Ce que le remplacement a fait. */
 export type ResultatRemplacement = {
     creneauxSupprimes: number;
@@ -232,6 +249,16 @@ export interface IPlanningRepository {
         debut: Date,
         fin: Date | null,
     ): Promise<ComptagePeriode>;
+
+    /**
+     * Une seule transaction (tout ou rien, RG11 ; séquence de l'US-02 de
+     * « Libérer », étapes 10 à 15), sous verrou des créneaux lus : passe en
+     * conflit les interventions Planifiées touchées, écrit l'origine dans
+     * leur commentaire partagé, supprime tous les créneaux de la plage, rend
+     * Libres les créneaux restants de leurs blocs (lien vidé). Renvoie null
+     * si un statut a changé entre-temps (transaction annulée).
+     */
+    libererPlage(data: LiberationPlage): Promise<ResultatLiberation | null>;
 
     /**
      * Une seule transaction (tout ou rien, séquence de l'US-03 étapes 10 à

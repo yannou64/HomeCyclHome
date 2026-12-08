@@ -337,6 +337,11 @@ export async function creerBlocReserve(
         jour: JourCalendaire;
         debut: number;
         nbReserves?: number; // 2 par défaut (une heure d'intervention)
+        // Vrai : le déplacement aller n'est pas créé, parce qu'il est celui
+        // du bloc précédent, qui finit à `debut + 30` (déplacement partagé,
+        // RG10 de « Réserver »). Les ids renvoyés commencent alors au premier
+        // créneau réservé.
+        deplacementAllerPartage?: boolean;
     },
 ): Promise<string[]> {
     const nb = options.nbReserves ?? 2;
@@ -348,6 +353,7 @@ export async function creerBlocReserve(
     ];
     const ids: string[] = [];
     for (const [i, statut] of statuts.entries()) {
+        if (i === 0 && options.deplacementAllerPartage) continue;
         const creneau = await creerCreneau(prisma, {
             technicienId: options.technicienId,
             zoneId: options.zoneId,
