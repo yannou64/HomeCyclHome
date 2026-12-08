@@ -1,0 +1,131 @@
+@use '../../../../../app/styles/index' as *;
+
+// Libellés et champs recopiés de PeriodeChoix (`composes` ne fonctionne pas
+// d'un fichier SCSS à l'autre avec Vite).
+
+// Un fieldset sans son cadre par défaut : il groupe les champs pour
+// l'accessibilité (légende annoncée avec chaque champ)
+.saisie {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+}
+
+.label {
+    padding: 0;
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+// Mobile d'abord : date et heure l'une sous l'autre, puis côte à côte
+.ligne {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $spacing-sm;
+}
+
+@include desktop {
+    .ligne {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.sousLabel {
+    font-size: $font-size-label;
+    color: $color-text-label;
+}
+
+.input {
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    background: white;
+    width: 100%;
+    outline: none;
+
+    &:focus {
+        border-color: $color-myOrange;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        background: $color-myLightGreen;
+    }
+}
+
+// Interrupteur collé à son texte, sur une seule ligne
+.interrupteur {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    cursor: pointer;
+}
+
+// La case native, redessinée en interrupteur : une piste arrondie et un
+// bouton rond qui glisse à droite quand elle est cochée (orange, couleur
+// des actions)
+.bascule {
+    appearance: none;
+    flex: none; // ne s'étire pas : le texte prend le reste de la ligne
+    position: relative;
+    // Le style global `input` (_base.scss) donne à toute case une largeur
+    // de 100 %, une bordure et une marge intérieure : c'est ce qui étirait
+    // la case et repoussait le texte. On les remplace ici.
+    width: 2.5rem;
+    height: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: $radius-full;
+    background-color: $color-border;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0.1875rem;
+        left: 0.1875rem;
+        width: 1.125rem;
+        height: 1.125rem;
+        border-radius: 50%;
+        background: white;
+        transition: transform 0.2s;
+    }
+
+    &:checked {
+        background-color: $color-myOrange;
+    }
+
+    &:checked::after {
+        transform: translateX(1rem);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $color-myOrange;
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}

@@ -9,6 +9,11 @@ import {
     estEtatModifieEntreTemps,
     exigerLignesModifiees,
 } from '../../../shared/database/ecriture-conditionnelle';
+import {
+    creneauxALiberer,
+    interventionsTouchees,
+    type CreneauAutourDuBloc,
+} from '../../../shared/domain/liberation-bloc';
 import { PrismaService } from '../../../shared/prisma/prisma.service';
 import { JOURS_SEMAINE, type JourSemaine } from '../dto/jours-semaine';
 import { ModelePlanificationResponseDto } from '../dto/output/modele-planification-response.dto';
@@ -20,16 +25,86 @@ import {
     DerniersCreneaux,
     InterventionDuJour,
     IPlanningRepository,
+    LiberationPlage,
     ModeleAvecZone,
     ModeleDetail,
     ModifierModeleData,
     RemplacementCreneaux,
+    ResultatLiberation,
     ResultatRemplacement,
     TechnicienResume,
     ZoneResume,
 } from './planning.repository.interface';
 
 type ModeleAvecBlocs = ModelePlanification & { blocs: BlocHoraire[] };
+
+// RG1 de l'épique : un créneau dure 30 minutes
+const DEMI_HEURE_MS = 30 * 60 * 1000;
+
+/** L'instant décalé de `n` créneaux (négatif : vers le passé). */
+function decaler(instant: Date, n: number): Date {
+    return new Date(instant.getTime() + n * DEMI_HEURE_MS);
+}
+
+/** La plage à libérer : début inclus, fin exclue, sans fin si null (RG4, RG5). */
+function estDansLaPlage(debut: Date, fin: Date | null) {
+    return (c: CreneauAutourDuBloc) =>
+        c.dateDebut >= debut && (fin === null || c.dateDebut < fin);
+}
+
+/**
+ * Verrouille les créneaux du technicien dans [bas, haut[ (sans borne haute
+ * si null) jusqu'à la fin de la transaction (pattern « verrou de période »).
+ */
+async function verrouiller(
+    tx: Prisma.TransactionClient,
+    technicienId: string,
+    bas: Date,
+    haut: Date | null,
+): Promise<void> {
+    if (haut) {
+        await tx.$queryRaw`
+            SELECT id FROM "Creneaux"
+            WHERE technicien_id = ${technicienId}
+              AND date_debut >= ${bas} AND date_debut < ${haut}
+            FOR UPDATE
+        `;
+    } else {
+        await tx.$queryRaw`
+            SELECT id FROM "Creneaux"
+            WHERE technicien_id = ${technicienId} AND date_debut >= ${bas}
+            FOR UPDATE
+        `;
+    }
+}
+
+/** Les créneaux du technicien dans [bas, haut[, au format des règles pures. */
+async function lireCreneaux(
+    client: Prisma.TransactionClient,
+    technicienId: string,
+    bas: Date,
+    haut: Date | null,
+): Promise<CreneauAutourDuBloc[]> {
+    const lignes = await client.creneau.findMany({
+        where: {
+            technicien_id: technicienId,
+            date_debut: haut ? { gte: bas, lt: haut } : { gte: bas },
+        },
+        select: {
+            id: true,
+            date_debut: true,
+            statut: true,
+            intervention_id: true,
+        },
+        orderBy: { date_debut: 'asc' },
+    });
+    return lignes.map((c) => ({
+        id: c.id,
+        dateDebut: c.date_debut,
+        statut: c.statut,
+        interventionId: c.intervention_id,
+    }));
+}
 
 /**
  * Vrai si PostgreSQL a refusé une écriture pour cause d'unicité (code Prisma
@@ -258,6 +333,139 @@ export class PlanningPrismaRepository implements IPlanningRepository {
             }),
         ]);
         return { creneaux, interventions: lies.length };
+    }
+
+    async compterPlage(
+        technicienId: string,
+        debut: Date,
+        fin: Date | null,
+    ): Promise<ComptagePeriode> {
+        // La plage, plus un créneau de chaque côté : le voisin d'un
+        // déplacement du bord dit à quelle intervention il appartient
+        const fenetre = await lireCreneaux(
+            this.prisma,
+            technicienId,
+            decaler(debut, -1),
+            fin ? decaler(fin, 1) : null,
+        );
+        const dansLaPlage = estDansLaPlage(debut, fin);
+        return {
+            creneaux: fenetre.filter(dansLaPlage).length,
+            interventions: interventionsTouchees(fenetre, dansLaPlage).length,
+        };
+    }
+
+    async libererPlage(
+        data: LiberationPlage,
+    ): Promise<ResultatLiberation | null> {
+        const { technicienId, debut, fin } = data;
+        const dansLaPlage = estDansLaPlage(debut, fin);
+        try {
+            // Tout ou rien (RG11 ; séquence de l'US-02, étapes 10 à 15)
+            return await this.prisma.$transaction(async (tx) => {
+                // 0. Verrouiller puis lire la plage et ses deux voisins : une
+                //    réservation simultanée attend la fin de la transaction
+                //    (pattern « verrou de période »)
+                let bas = decaler(debut, -1);
+                let haut = fin ? decaler(fin, 1) : null;
+                await verrouiller(tx, technicienId, bas, haut);
+                let fenetre = await lireCreneaux(tx, technicienId, bas, haut);
+
+                // Interventions touchées (RG9, écart du 08/12/2026), puis
+                // celles qui passent en conflit : les Planifiées seulement.
+                // Une Réalisée ou une En conflit garde son statut et ses
+                // autres créneaux (écart du 08/12/2026).
+                const touchees = interventionsTouchees(fenetre, dansLaPlage);
+                const ids = (
+                    await tx.intervention.findMany({
+                        where: { id: { in: touchees }, statut: 'Planifiee' },
+                        select: { id: true },
+                    })
+                ).map((i) => i.id);
+
+                // Leurs blocs peuvent déborder de la plage : on élargit la
+                // fenêtre verrouillée à chaque bloc, ses deux déplacements
+                // et le créneau au-delà de chacun, où se lit le partage
+                const propres = await tx.creneau.findMany({
+                    where: { intervention_id: { in: ids } },
+                    select: { date_debut: true },
+                    orderBy: { date_debut: 'asc' },
+                });
+                if (propres.length > 0) {
+                    const premier = decaler(propres[0].date_debut, -2);
+                    const dernier = decaler(propres.at(-1)!.date_debut, 3);
+                    if (premier < bas) bas = premier;
+                    if (haut && dernier > haut) haut = dernier;
+                    await verrouiller(tx, technicienId, bas, haut);
+                    fenetre = await lireCreneaux(tx, technicienId, bas, haut);
+                }
+
+                // Calculés sur l'état d'avant les écritures : les créneaux
+                // supprimés, et ceux des blocs à rendre Libres (RG10)
+                const contexte = {
+                    liberees: new Set(ids),
+                    supprimes: new Set(
+                        fenetre.filter(dansLaPlage).map((c) => c.id),
+                    ),
+                };
+                const aLiberer = [
+                    ...new Set(
+                        ids.flatMap((id) =>
+                            creneauxALiberer(fenetre, id, contexte),
+                        ),
+                    ),
+                ];
+
+                // 1. Les Planifiées touchées passent en conflit. Écriture
+                //    conditionnelle : un statut changé entre la lecture et
+                //    l'écriture annule tout.
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: { id: { in: ids }, statut: 'Planifiee' },
+                        data: { statut: 'EnConflit' },
+                    }),
+                    ids.length,
+                );
+
+                // 2. L'origine du conflit, en tête du commentaire partagé
+                //    (RG12)
+                for (const id of ids) {
+                    await ajouterAuCommentaire(tx, id, data.entreeConflit);
+                }
+
+                // 3. Tous les créneaux de la plage, quel que soit leur
+                //    statut (RG8)
+                const supprimes = await tx.creneau.deleteMany({
+                    where: {
+                        technicien_id: technicienId,
+                        date_debut: fin
+                            ? { gte: debut, lt: fin }
+                            : { gte: debut },
+                    },
+                });
+
+                // 4. Les créneaux restants des blocs redeviennent Libres, et
+                //    leur lien vers l'intervention est vidé dans la même
+                //    écriture (RG10, CA20)
+                exigerLignesModifiees(
+                    await tx.creneau.updateMany({
+                        where: { id: { in: aLiberer } },
+                        data: { statut: 'Libre', intervention_id: null },
+                    }),
+                    aLiberer.length,
+                );
+
+                return {
+                    creneauxSupprimes: supprimes.count,
+                    interventionsEnConflit: ids.length,
+                };
+            });
+        } catch (err) {
+            // Statut modifié entre-temps : transaction annulée, le use case
+            // répond par un conflit
+            if (estEtatModifieEntreTemps(err)) return null;
+            throw err;
+        }
     }
 
     async remplacerCreneaux(

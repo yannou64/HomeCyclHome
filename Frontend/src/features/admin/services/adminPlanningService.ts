@@ -1,5 +1,6 @@
 import { apiClient } from '../../../shared/services/apiClient';
 import type {
+    ApercuLiberation,
     ApercuPlanification,
     CalendrierTechnicien,
     CarteTechnicien,
@@ -9,6 +10,8 @@ import type {
     CreateModelePayload,
     EcranPlanification,
     InterventionTechnicien,
+    LibererPayload,
+    ResultatLiberation,
     Journee,
     ModeleDetail,
     ModelePlanification,
@@ -52,6 +55,32 @@ export const adminPlanningService = {
     ): Promise<ApercuPlanification> {
         const r = await apiClient.post<ApercuPlanification>(
             `${base(technicienId)}/planification/apercu`,
+            payload,
+        );
+        return r.data;
+    },
+
+    // Aperçu d'une libération : valide la plage et compte ce qu'elle
+    // supprimerait, sans écrire (US-01 « Définir la plage à libérer 2.0 »)
+    async apercuLiberation(
+        technicienId: string,
+        payload: LibererPayload,
+    ): Promise<ApercuLiberation> {
+        const r = await apiClient.post<ApercuLiberation>(
+            `${base(technicienId)}/liberation/apercu`,
+            payload,
+        );
+        return r.data;
+    },
+
+    // Libération (US-02) : refusée (409) sans confirmation ; avec elle,
+    // supprime la plage et traite les interventions touchées
+    async liberer(
+        technicienId: string,
+        payload: LibererPayload,
+    ): Promise<ResultatLiberation> {
+        const r = await apiClient.post<ResultatLiberation>(
+            `${base(technicienId)}/liberation`,
             payload,
         );
         return r.data;
@@ -124,10 +153,11 @@ export const adminPlanningService = {
         return r.data;
     },
 
-    // Page d'un technicien : son calendrier d'un mois ('AAAA-MM')
+    // Page d'un technicien : son calendrier d'un mois ('AAAA-MM'). Sans mois,
+    // l'API renvoie celui du jour, à Paris (axios omet un paramètre absent)
     async getCalendrierTechnicien(
         technicienId: string,
-        mois: string,
+        mois?: string,
     ): Promise<CalendrierTechnicien> {
         const r = await apiClient.get<CalendrierTechnicien>(
             `${base(technicienId)}/calendrier`,

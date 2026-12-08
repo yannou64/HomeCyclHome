@@ -208,7 +208,11 @@ l'adresse au lieu de la recevoir du client. **Libération d'un bloc** :
 les créneaux d'intervention et les deux déplacements, sauf un déplacement partagé
 (le créneau au-delà est réservé par une autre intervention). Lue sous verrou par
 `libererBloc` (repository des interventions), partagée par l'annulation du client
-et celle de l'admin. **Transitions de statut** :
+et celle de l'admin ; avec son `contexte` (interventions libérées ensemble,
+créneaux supprimés), par `libererPlage` (repository du planning).
+`interventionsTouchees(creneaux, dansLaPlage)` retrouve les interventions d'une
+plage, déplacements compris (un déplacement appartient au réservé contigu) ; lue
+par l'aperçu et la libération du planning. **Transitions de statut** :
 `shared/domain/transitions-intervention.ts` — `refusTransition` (raison et code du
 refus), `statutsPermis` qui en découle, `exigencesTransition`. Lue par la route des
 statuts permis, `ModifierStatutInterventionUseCase` et les actions de la fiche ;
@@ -357,7 +361,7 @@ En CI, le job `test-backend` fournit une base PostgreSQL jetable et les variable
 | `creerForfait(prisma, { dureeMinutes?, isActif?, prix? })` | Forfait au nom unique, 60 min, actif, prix actif depuis la veille ; `prix: null` = sans prix ; renvoie `id` et `prixId` |
 | `creerZone(prisma, { couleur?, isActive? })` | Zone au nom unique, tracé de 3 points, active par défaut |
 | `creerCreneau(prisma, { technicienId, zoneId, dateDebut?, statut?, interventionId? })` | Créneau de 30 min, Libre par défaut |
-| `creerBlocReserve(prisma, { technicienId, zoneId, interventionId, jour, debut, nbReserves? })` | Bloc réservé d'une intervention, un jour de Paris : déplacement, N créneaux réservés liés (2 par défaut), déplacement, à partir de `debut` (minutes d'horloge) |
+| `creerBlocReserve(prisma, { technicienId, zoneId, interventionId, jour, debut, nbReserves?, deplacementAllerPartage? })` | Bloc réservé d'une intervention, un jour de Paris : déplacement, N créneaux réservés liés (2 par défaut), déplacement, à partir de `debut` (minutes d'horloge). `deplacementAllerPartage` : sans le déplacement aller, qui est le retour du bloc précédent |
 | `creerAffectation(prisma, technicienId, zoneId)` | Affecte un technicien à une zone |
 | `creerModele(prisma, { technicienId, zoneId, intitule, jours?, blocs? })` | Modèle de planification ; par défaut lundi, un bloc 8h00–12h00 |
 

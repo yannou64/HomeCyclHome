@@ -1,6 +1,7 @@
 import styles from './ActionsTechnicien.module.scss';
 
 interface ActionsTechnicienProps {
+    onLiberer: () => void;
     onPlanifier: () => void;
 }
 
@@ -10,17 +11,20 @@ interface ActionsTechnicienProps {
  * droite, pour laisser la hauteur au planning (choix de Yannick du
  * 24/11/2026).
  *
- * *Libérer le planning* reste désactivé jusqu'à la livraison de « Libérer le
- * planning d'un technicien 2.0 » en S7 (écart du 24/11/2026, option A).
+ * *Libérer le planning* ouvre l'écran de libération (« Libérer le planning
+ * d'un technicien 2.0 », livré en S4 ; CA12 de « Consulter le calendrier et
+ * la journée d'un technicien 2.0 », écart du 24/11/2026).
  */
-export function ActionsTechnicien({ onPlanifier }: ActionsTechnicienProps) {
+export function ActionsTechnicien({
+    onLiberer,
+    onPlanifier,
+}: ActionsTechnicienProps) {
     return (
         <div className={styles.actions}>
             <button
                 type="button"
                 className={styles.boutonLiberer}
-                disabled
-                title="Disponible prochainement"
+                onClick={onLiberer}
             >
                 Libérer le planning
             </button>

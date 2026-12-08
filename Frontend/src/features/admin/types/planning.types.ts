@@ -90,6 +90,32 @@ export type ApercuPlanification = {
     interventionsTouchees: number;
 };
 
+/**
+ * Saisie d'une libération (« Libérer le planning d'un technicien 2.0 ») :
+ * jours 'AAAA-MM-JJ' et heures en minutes d'horloge (840 = 14h00). Avec
+ * `aPartirDeCeMoment`, la fin est ignorée par le serveur (RG5).
+ */
+export type LibererPayload = {
+    dateDebut: string;
+    heureDebut: number;
+    aPartirDeCeMoment: boolean;
+    dateFin?: string;
+    heureFin?: number;
+    confirmation?: boolean; // l'admin a confirmé l'avertissement (RG7)
+};
+
+/** Ce que la libération supprimerait : les nombres de l'avertissement. */
+export type ApercuLiberation = {
+    creneauxSupprimes: number;
+    interventionsTouchees: number;
+};
+
+/** Résultat d'une libération. */
+export type ResultatLiberation = {
+    creneauxSupprimes: number;
+    interventionsEnConflit: number;
+};
+
 /** Résultat d'une génération. */
 export type ResultatPlanification = {
     creneauxCrees: number;

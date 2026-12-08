@@ -13,6 +13,7 @@ interface PageTechnicienProps {
     // RG5 : la date sélectionnée sur la page de couverture (CA03)
     dateInitiale: string;
     onRetour: () => void;
+    onLiberer: (technicien: TechnicienNomme) => void;
     onPlanifier: (technicien: TechnicienNomme) => void;
 }
 
@@ -28,6 +29,7 @@ export function PageTechnicien({
     technicienId,
     dateInitiale,
     onRetour,
+    onLiberer,
     onPlanifier,
 }: PageTechnicienProps) {
     // Jour affiché et mois du calendrier : au départ, ceux de la date pivot
@@ -59,6 +61,7 @@ export function PageTechnicien({
                 </button>
                 {technicien && (
                     <ActionsTechnicien
+                        onLiberer={() => onLiberer(technicien)}
                         onPlanifier={() => onPlanifier(technicien)}
                     />
                 )}
