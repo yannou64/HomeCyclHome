@@ -4,7 +4,6 @@ import {
     Inject,
     Injectable,
     NotFoundException,
-    NotImplementedException,
 } from '@nestjs/common';
 import {
     INTERVENTIONS_REPO,
@@ -16,6 +15,8 @@ import {
     texteTransition,
 } from '../../../shared/domain/transitions-intervention';
 import { entreeCommentaire } from '../../../shared/domain/commentaire-partage';
+import { aujourdHui, instantDuJour } from '../../../shared/domain/jour-travail';
+import type { PaiementAEcrire } from '../repositories/interventions.repository.interface';
 import type { ModifierStatutInterventionDto } from '../dto/input/modifier-statut-intervention.dto';
 import type { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
 
@@ -71,13 +72,9 @@ export class ModifierStatutInterventionUseCase {
             });
         }
 
-        // Provisoire, retiré avant la PR : Réalisée (paiement) arrive avec
-        // l'US-02
-        if (vers === 'Realisee') {
-            throw new NotImplementedException(
-                'Ce changement de statut sera bientôt disponible.',
-            );
-        }
+        // RG5 : Réalisée exige un paiement complet
+        const paiement =
+            vers === 'Realisee' ? paiementValide(dto, maintenant) : undefined;
 
         // RG10, RG11 : une transaction, conditionnée au statut vu par l'admin
         const { ok } = await this.repo.appliquerTransition({
@@ -91,6 +88,8 @@ export class ModifierStatutInterventionUseCase {
                 (vers === 'Planifiee' || vers === 'Realisee'),
             // RG8 : l'annulation libère le bloc dans la même transaction
             libererBloc: vers === 'Annulee',
+            // RG5 : écrit, ou remplacé, dans la même transaction (US-02 CA14)
+            paiement,
             entreeCommentaire: entreeCommentaire(
                 maintenant,
                 'Admin',
@@ -102,4 +101,39 @@ export class ModifierStatutInterventionUseCase {
 
         return { statut: vers };
     }
+}
+
+/**
+ * RG5 : le paiement d'un passage en Réalisée. Montant et mode ont déjà été
+ * contrôlés par le DTO (forme, montant ≥ 0, mode connu) ; restent la
+ * présence du paiement et sa date d'encaissement, obligatoire et jamais
+ * future. Les jours se comparent à Paris, jamais en UTC : à 0h30 à Paris,
+ * la date du jour est acceptée même si l'UTC dit encore la veille.
+ */
+function paiementValide(
+    dto: ModifierStatutInterventionDto,
+    maintenant: Date,
+): PaiementAEcrire {
+    const p = dto.paiement;
+    if (!p) {
+        throw new BadRequestException({
+            message:
+                'Le montant encaissé et le mode de paiement sont obligatoires.',
+            code: 'PAIEMENT_OBLIGATOIRE',
+        });
+    }
+    // Deux jours AAAA-MM-JJ se comparent comme des textes
+    if (!p.dateEncaissement || p.dateEncaissement > aujourdHui(maintenant)) {
+        throw new BadRequestException({
+            message:
+                "La date d'encaissement est obligatoire et ne peut pas être future.",
+            code: 'DATE_ENCAISSEMENT',
+        });
+    }
+    return {
+        montant: p.montant,
+        mode: p.mode,
+        // Le jour saisi, enregistré à minuit heure de Paris
+        date: instantDuJour(p.dateEncaissement, 0),
+    };
 }

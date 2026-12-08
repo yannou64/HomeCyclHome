@@ -179,3 +179,84 @@ describe("US-03 Annuler une intervention par l'admin 2.0", () => {
         expect(repo.appliquerTransition).toHaveBeenCalledTimes(2);
     });
 });
+
+describe('US-02 Déclarer une intervention réalisée 2.0', () => {
+    // 10/03/2027 23h30 UTC = 11/03/2027 0h30 à Paris : « aujourd'hui » est
+    // le 11 dans le fuseau d'exploitation
+    const MAINTENANT_PARIS = new Date('2027-03-10T23:30:00.000Z');
+
+    let useCase: ModifierStatutInterventionUseCase;
+    let repo: {
+        trouverEtatTransition: jest.Mock;
+        appliquerTransition: jest.Mock;
+    };
+
+    beforeEach(() => {
+        jest.useFakeTimers({ now: MAINTENANT_PARIS });
+        repo = {
+            trouverEtatTransition: jest.fn().mockResolvedValue(etatLu()),
+            appliquerTransition: jest.fn().mockResolvedValue({ ok: true }),
+        };
+        useCase = new ModifierStatutInterventionUseCase(
+            repo as unknown as IInterventionsRepository,
+        );
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    // Déclare l'intervention lue réalisée, avec cette date d'encaissement
+    const declarer = (dateEncaissement?: string) =>
+        useCase.execute('int-1', {
+            statutAttendu: 'Planifiee',
+            nouveauStatut: 'Realisee',
+            paiement: { montant: 59, mode: 'Espèces', dateEncaissement },
+        });
+    const codeDe = (err: unknown) =>
+        ((err as BadRequestException).getResponse() as { code?: string }).code;
+
+    it("CA07 — une date d'encaissement absente ou future (fuseau d'exploitation) est refusée [RG5]", async () => {
+        // Absente, puis demain à Paris (le 12)
+        for (const date of [undefined, '2027-03-12']) {
+            const err = await declarer(date).catch((e: unknown) => e);
+            expect(err).toBeInstanceOf(BadRequestException);
+            expect(codeDe(err)).toBe('DATE_ENCAISSEMENT');
+        }
+        expect(repo.appliquerTransition).not.toHaveBeenCalled();
+
+        // Le 11 est aujourd'hui à Paris, même si l'UTC dit encore le 10 :
+        // ce n'est pas une date future
+        await expect(declarer('2027-03-11')).resolves.toEqual({
+            statut: 'Realisee',
+        });
+    });
+
+    it("CA08 — une date d'encaissement passée est acceptée [RG5]", async () => {
+        await expect(declarer('2027-01-15')).resolves.toEqual({
+            statut: 'Realisee',
+        });
+        expect(repo.appliquerTransition).toHaveBeenCalledWith(
+            expect.objectContaining({
+                nouveauStatut: 'Realisee',
+                paiement: expect.objectContaining({
+                    montant: 59,
+                    mode: 'Espèces',
+                }) as unknown,
+            }),
+        );
+    });
+
+    it("CA09 — une intervention dont l'heure de début n'est pas passée ne peut pas être déclarée réalisée [RG6]", async () => {
+        // Commence le 11/03 à 9h30 à Paris : après maintenant (0h30)
+        repo.trouverEtatTransition.mockResolvedValue(
+            etatLu({ datePrevue: new Date('2027-03-11T08:30:00.000Z') }),
+        );
+
+        const err = await declarer('2027-03-11').catch((e: unknown) => e);
+
+        expect(err).toBeInstanceOf(ConflictException);
+        expect(codeDe(err)).toBe('DEBUT_NON_PASSE');
+        expect(repo.appliquerTransition).not.toHaveBeenCalled();
+    });
+});

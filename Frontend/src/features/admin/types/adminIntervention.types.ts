@@ -75,11 +75,28 @@ export type StatutsPermis = {
     statuts: StatutPermis[]; // jamais le statut actuel
 };
 
+// Paiement d'un passage en Réalisée (US-02 « Déclarer une intervention
+// réalisée 2.0 »)
+export type PaiementPayload = {
+    montant: number; // montant encaissé, zéro accepté
+    mode: string; // une valeur de modesPaiement
+    dateEncaissement: string; // jour AAAA-MM-JJ, jamais futur
+};
+
+// Valeurs préremplies de la saisie, calculées par l'API (RG5)
+export type SaisiePaiement = {
+    montant: number; // paiement existant, sinon prix figé
+    mode: string | null; // null sans paiement existant
+    dateEncaissement: string; // paiement existant, sinon aujourd'hui (Paris)
+    modesPaiement: string[];
+};
+
 // Corps d'une transition (US-04 « Appliquer et tracer la transition 2.0 »)
 export type ModifierStatutPayload = {
     statutAttendu: InterventionStatut; // celui vu à l'ouverture (RG11)
     nouveauStatut: InterventionStatut;
     motif?: string;
+    paiement?: PaiementPayload; // Réalisée seulement
 };
 
 // Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention

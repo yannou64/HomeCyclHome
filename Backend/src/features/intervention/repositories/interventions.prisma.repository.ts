@@ -14,6 +14,7 @@ import type {
     DetailInterventionClient,
     EtatTransition,
     TransitionAAppliquer,
+    SaisiePaiementLue,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -1006,7 +1007,26 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                     await this.libererBloc(tx, d.interventionId);
                 }
 
-                // 4. Trace en tête du commentaire partagé (RG10)
+                // 4. Réalisée : un seul paiement par intervention (clé unique
+                //    sur intervention_id) ; après un litige, la saisie
+                //    remplace le paiement existant, jamais un second (RG5)
+                if (d.paiement) {
+                    const champs = {
+                        montant_total: d.paiement.montant,
+                        mode_paiement: d.paiement.mode,
+                        date_paiement: d.paiement.date,
+                    };
+                    await tx.paiement.upsert({
+                        where: { intervention_id: d.interventionId },
+                        create: {
+                            intervention_id: d.interventionId,
+                            ...champs,
+                        },
+                        update: champs,
+                    });
+                }
+
+                // 5. Trace en tête du commentaire partagé (RG10)
                 exigerLignesModifiees({
                     count: await ajouterAuCommentaire(
                         tx,
@@ -1021,6 +1041,33 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             if (estEtatModifieEntreTemps(err)) return { ok: false };
             throw err;
         }
+    }
+
+    async trouverSaisiePaiement(id: string): Promise<SaisiePaiementLue | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id },
+            select: {
+                historique_prix: { select: { montant: true } },
+                paiement: {
+                    select: {
+                        montant_total: true,
+                        mode_paiement: true,
+                        date_paiement: true,
+                    },
+                },
+            },
+        });
+        if (!i) return null;
+        return {
+            prixFige: Number(i.historique_prix.montant),
+            paiement: i.paiement
+                ? {
+                      montant: Number(i.paiement.montant_total),
+                      mode: i.paiement.mode_paiement,
+                      date: i.paiement.date_paiement,
+                  }
+                : null,
+        };
     }
 
     /**

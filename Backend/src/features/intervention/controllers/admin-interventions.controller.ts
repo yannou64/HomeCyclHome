@@ -32,6 +32,8 @@ import { StatutsPermisResponseDto } from '../dto/output/statuts-permis-response.
 import { ModifierStatutInterventionUseCase } from '../use-cases/modifier-statut-intervention.use-case';
 import { ModifierStatutInterventionDto } from '../dto/input/modifier-statut-intervention.dto';
 import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
+import { GetSaisiePaiementUseCase } from '../use-cases/get-saisie-paiement.use-case';
+import { SaisiePaiementResponseDto } from '../dto/output/saisie-paiement-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
 // interventions 2.0 ») : session ET rôle admin, toutes les interventions sans
@@ -49,6 +51,7 @@ export class AdminInterventionsController {
         private readonly ajouterCommentaireUseCase: AjouterCommentaireAdminUseCase,
         private readonly getStatutsPermisUseCase: GetStatutsPermisUseCase,
         private readonly modifierStatutUseCase: ModifierStatutInterventionUseCase,
+        private readonly getSaisiePaiementUseCase: GetSaisiePaiementUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -88,6 +91,16 @@ export class AdminInterventionsController {
     @Get(':id/statuts-permis')
     getStatutsPermis(@Param('id') id: string) {
         return this.getStatutsPermisUseCase.execute(id);
+    }
+
+    // US-02 : valeurs préremplies du paiement d'un passage en Réalisée
+    @ApiOkResponse({
+        description: 'Paiement prérempli et modes de paiement',
+        type: SaisiePaiementResponseDto,
+    })
+    @Get(':id/saisie-paiement')
+    getSaisiePaiement(@Param('id') id: string) {
+        return this.getSaisiePaiementUseCase.execute(id);
     }
 
     // US-04 : applique une transition permise (200, le nouveau statut) ;

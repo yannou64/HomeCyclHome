@@ -141,7 +141,22 @@ export type TransitionAAppliquer = {
     exigerCreneaux: boolean;
     // Annulée : le bloc redevient Libre, sauf un déplacement partagé (RG8)
     libererBloc: boolean;
+    // Réalisée : le paiement à écrire, ou à remplacer s'il existe (RG5)
+    paiement?: PaiementAEcrire;
     entreeCommentaire: string; // trace déjà formatée
+};
+
+/** Paiement d'un passage en Réalisée, validé par le use case. */
+export type PaiementAEcrire = {
+    montant: number; // montant encaissé
+    mode: string; // une valeur de MODES_PAIEMENT
+    date: Date; // date d'encaissement : le jour saisi, minuit à Paris
+};
+
+/** Ce que la saisie du paiement lit : le prix figé et le paiement existant. */
+export type SaisiePaiementLue = {
+    prixFige: number;
+    paiement: PaiementAEcrire | null;
 };
 
 export interface IInterventionsRepository {
@@ -249,6 +264,8 @@ export interface IInterventionsRepository {
      * si l'état a changé entre-temps : rien n'est fait.
      */
     appliquerTransition(d: TransitionAAppliquer): Promise<{ ok: boolean }>;
+    /** Prix figé et paiement existant, ou null si l'intervention n'existe pas. */
+    trouverSaisiePaiement(id: string): Promise<SaisiePaiementLue | null>;
     // --- Photos ---
     /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
     trouverEtatPhotos(interventionId: string): Promise<{
