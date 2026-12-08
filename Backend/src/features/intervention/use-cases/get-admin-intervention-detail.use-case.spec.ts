@@ -1,76 +1,105 @@
-import { NotFoundException } from '@nestjs/common';
 import { GetAdminInterventionDetailUseCase } from './get-admin-intervention-detail.use-case';
 import type { IInterventionsRepository } from '../repositories/interventions.repository.interface';
-import type { AdminInterventionDetailResponseDto } from '../dto/output/admin-intervention-detail-response.dto';
 
-const makeDetail = (
-    overrides: Partial<AdminInterventionDetailResponseDto> = {},
-): AdminInterventionDetailResponseDto => ({
-    id: 'int-1',
-    statut: 'Planifiee',
-    enRetard: false,
-    dateDebut: '2026-06-20T09:00:00.000Z',
-    forfaitNom: 'Révision complète',
-    zone: { id: 'zone-1', nom: 'Lyon Centre' },
-    technicien: { id: 'tech-1', prenom: 'Jean', nom: 'Dupont' },
-    dateCreation: '2026-06-15T10:00:00.000Z',
-    dateFin: null,
-    dureeMinutesSnapshot: 60,
-    commentaire: null,
-    client: {
-        id: 'client-1',
-        prenom: 'Marie',
-        nom: 'Martin',
-        email: 'marie@example.com',
-        telephone: '0612345678',
-    },
-    adresse: {
-        numero: '12',
-        rue: 'Rue de la Paix',
-        codePostal: '69001',
-        ville: 'Lyon',
-    },
-    cycle: {
-        libelle: 'Mon vélo',
-        marque: 'Trek',
-        type: 'VTT',
-    },
-    photosClient: [],
-    photosTechnicien: [],
-    ...overrides,
-});
+// Logique du use case de la fiche : ce qu'il calcule à partir de ce que le
+// repository a lu — le marqueur d'écart (RG5) et les actions permises par le
+// statut (RG12). Ce que la fiche contient, la journée réduite et « plus de
+// créneau » sont testés en intégration (test/fiche-intervention.e2e-spec.ts),
+// comme CA17, qui doit aussi prouver que l'ajout d'un commentaire est accepté.
 
-describe('GetAdminInterventionDetailUseCase', () => {
+type Statut = 'Planifiee' | 'Realisee' | 'Annulee' | 'EnConflit';
+
+// Fiche lue par le repository, réduite à ce qui compte ici
+function ficheLue(
+    options: {
+        statut?: Statut;
+        cloturee?: boolean;
+        prixFige?: number;
+        montantEncaisse?: number | null; // null = aucun paiement déclaré
+    } = {},
+) {
+    const montant =
+        options.montantEncaisse === undefined ? null : options.montantEncaisse;
+    return {
+        id: 'int-1',
+        statut: options.statut ?? 'Planifiee',
+        cloturee: options.cloturee ?? false,
+        prixFige: options.prixFige ?? 59,
+        paiement:
+            montant === null
+                ? null
+                : {
+                      montantEncaisse: montant,
+                      dateEncaissement: '2027-03-01T10:00:00.000Z',
+                      modePaiement: 'Espèces',
+                  },
+        planning: { journee: null },
+    };
+}
+
+describe("US-02 Consulter la fiche d'une intervention 2.0", () => {
     let useCase: GetAdminInterventionDetailUseCase;
-    let mockRepo: Pick<
-        jest.Mocked<IInterventionsRepository>,
-        'findInterventionDetailById'
-    >;
+    let repo: { findFicheIntervention: jest.Mock };
 
     beforeEach(() => {
-        mockRepo = { findInterventionDetailById: jest.fn() };
+        repo = { findFicheIntervention: jest.fn() };
         useCase = new GetAdminInterventionDetailUseCase(
-            mockRepo as unknown as IInterventionsRepository,
+            repo as unknown as IInterventionsRepository,
         );
     });
 
-    it("devrait retourner le détail de l'intervention", async () => {
-        const detail = makeDetail();
-        mockRepo.findInterventionDetailById.mockResolvedValue(detail);
+    // La fiche que renvoie le use case pour cette fiche lue
+    const ficheDe = async (lue: ReturnType<typeof ficheLue>) => {
+        repo.findFicheIntervention.mockResolvedValue(lue);
+        return useCase.execute('int-1');
+    };
 
-        const result = await useCase.execute('int-1');
+    it("CA08 — un montant encaissé différent du prix figé porte le marqueur d'écart ; un montant égal, ou aucun paiement déclaré, n'en porte pas [RG5]", async () => {
+        const realisee = { statut: 'Realisee' as const, prixFige: 59 };
 
-        expect(result).toEqual(detail);
-        expect(mockRepo.findInterventionDetailById).toHaveBeenCalledWith(
-            'int-1',
-        );
+        expect(
+            (await ficheDe(ficheLue({ ...realisee, montantEncaisse: 55 })))
+                .ecartMontant,
+        ).toBe(true);
+        // 59 et 59,00 : le même montant (Decimal de la base lu en nombre)
+        expect(
+            (await ficheDe(ficheLue({ ...realisee, montantEncaisse: 59.0 })))
+                .ecartMontant,
+        ).toBe(false);
+        expect(
+            (await ficheDe(ficheLue({ ...realisee, montantEncaisse: null })))
+                .ecartMontant,
+        ).toBe(false);
     });
 
-    it("devrait lever NotFoundException si l'intervention n'existe pas", async () => {
-        mockRepo.findInterventionDetailById.mockResolvedValue(null);
+    it('CA13 — une intervention planifiée propose modifier le statut [RG12]', async () => {
+        const fiche = await ficheDe(ficheLue({ statut: 'Planifiee' }));
 
-        await expect(useCase.execute('inexistant')).rejects.toThrow(
-            NotFoundException,
+        expect(fiche.actions).toEqual(['modifier-statut']);
+    });
+
+    it('CA14 — une intervention en conflit propose modifier le statut et créer une nouvelle intervention pour ce client [RG12]', async () => {
+        const fiche = await ficheDe(ficheLue({ statut: 'EnConflit' }));
+
+        expect(fiche.actions).toEqual([
+            'modifier-statut',
+            'creer-intervention',
+        ]);
+    });
+
+    it('CA15 — une intervention réalisée non clôturée propose clôturer et modifier le statut [RG12]', async () => {
+        const fiche = await ficheDe(
+            ficheLue({ statut: 'Realisee', cloturee: false }),
         );
+
+        expect(fiche.actions).toEqual(['cloturer', 'modifier-statut']);
+    });
+
+    it('CA16 — une intervention réalisée clôturée ne propose que décocher la clôture [RG12]', async () => {
+        const fiche = await ficheDe(
+            ficheLue({ statut: 'Realisee', cloturee: true }),
+        );
+
+        expect(fiche.actions).toEqual(['decocher-cloture']);
     });
 });

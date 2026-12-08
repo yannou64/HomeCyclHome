@@ -140,6 +140,17 @@ composant.
   `$color-myGreen`, texte `$color-text-primary` (référence :
   `admin/components/planning/PlanificationForm`, classe `.confirmation`).
   `cycle/components/MesCycles` (`green` en dur) sera corrigé quand on le touche.
+- **Statut d'une intervention** (choix de Yannick du 07/12/2026), pour les badges
+  et les compteurs d'onglet : *En conflit* `$color-danger` sur
+  `rgba($color-danger, 0.1)` ; *Réalisée* (à clôturer) `$color-warning` sur
+  `$color-warning-bg` ; *Réalisée · clôturée* `$color-text-primary` sur
+  `$color-myGreen` ; *Planifiée* neutre, `$color-text-primary` sur
+  `$color-myLightGreen` avec bordure `$color-border` ; *Annulée* gris,
+  `$color-text-label` sur `rgba($color-text-label, 0.12)`. Libellés :
+  `admin/utils/interventionStatut.ts` (`statutAffiche`, `libelleStatut`).
+  Recopiées dans les modules qui les affichent (`composes` impossible entre
+  fichiers) : `AdminInterventionsList`, `AdminInterventionsSection`,
+  `FicheIntervention`.
 
 **Constantes d'affichage partagées :** une correspondance utilisée à plusieurs
 endroits (couleur de zone → code hexadécimal…) vit dans un seul fichier de `shared/`.

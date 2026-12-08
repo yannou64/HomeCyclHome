@@ -11,7 +11,7 @@
     transition: background-color 0.15s;
 
     &:hover {
-        background-color: #fef6f0;
+        background-color: $color-myLightGreen;
     }
 
     &:focus-visible {
@@ -20,43 +20,51 @@
     }
 }
 
-.unassigned {
-    color: #999;
-    font-style: italic;
-}
-
+// Badge de statut de l'onglet « Toutes » (RG6), même couleur que l'onglet
 .badge {
     display: inline-block;
     padding: 2px $spacing-xs;
-    border-radius: 12px;
-    font-size: 12px;
+    border-radius: $radius-full;
+    font-size: $font-size-label;
     font-weight: $font-semibold;
+    white-space: nowrap;
 }
 
+// Signal de conflit
+.badgeEnConflit {
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+}
+
+// Neutre
 .badgePlanifiee {
-    background: #fff4e5;
-    color: #c76b00;
+    background: $color-myLightGreen;
+    color: $color-text-primary;
+    border: 1px solid $color-border;
 }
 
-.badgeTerminee {
-    background: #e8f5e9;
-    color: #2e7d32;
-}
-
-.badgeAnnulee {
-    background: #f5f5f5;
-    color: #757575;
-}
-
-.badgeEnRetard {
+// À clôturer : un avertissement
+.badgeRealisee {
     background: $color-warning-bg;
     color: $color-warning;
+}
+
+// Clôturée : traitée, même fond que les messages de succès (Frontend/CLAUDE.md)
+.badgeRealiseeCloturee {
+    background: $color-myGreen;
+    color: $color-text-primary;
+}
+
+// Gris
+.badgeAnnulee {
+    background: rgba($color-text-label, 0.12);
+    color: $color-text-label;
 }
 
 .message {
     font-family: $font-primary;
     font-size: $font-size-body;
-    color: #666;
+    color: $color-text-label;
     text-align: center;
     padding: $spacing-lg 0;
 }
@@ -64,7 +72,7 @@
 .error {
     font-family: $font-primary;
     font-size: $font-size-body;
-    color: #d32f2f;
+    color: $color-error;
     text-align: center;
     padding: $spacing-sm;
 }

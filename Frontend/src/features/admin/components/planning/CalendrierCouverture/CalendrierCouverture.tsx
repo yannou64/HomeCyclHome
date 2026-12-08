@@ -23,6 +23,10 @@ interface CalendrierCouvertureProps {
     // Cases plus hautes (page Planning, où le calendrier s'étend jusqu'au
     // titre) ; absente : cases compactes (page d'un technicien)
     aere?: boolean;
+    // Faux : pas de flèches, le calendrier montre un seul mois (fiche d'une
+    // intervention, où il sert à situer le jour, pas à naviguer). Défaut :
+    // vrai, les flèches changent de mois.
+    navigable?: boolean;
 }
 
 /**
@@ -40,6 +44,7 @@ export function CalendrierCouverture({
     onChoisirDate,
     dateInitiale,
     aere = false,
+    navigable = true,
 }: CalendrierCouvertureProps) {
     // Zones de chaque jour couvert, pour retrouver vite celles d'une case
     const zonesParJour = new Map(
@@ -55,7 +60,14 @@ export function CalendrierCouverture({
                 // à défaut celui du jour (RG4 de la couverture)
                 initialDate={dateInitiale ?? couverture.aujourdHui}
                 locale={frLocale}
-                headerToolbar={{ left: 'prev', center: 'title', right: 'next' }}
+                // Sans flèches, seul le titre du mois reste. datesSet est tout
+                // de même appelé au montage : onMoisChange charge alors le
+                // mois affiché.
+                headerToolbar={
+                    navigable
+                        ? { left: 'prev', center: 'title', right: 'next' }
+                        : { left: '', center: 'title', right: '' }
+                }
                 fixedWeekCount={false}
                 height="auto"
                 datesSet={(arg: DatesSetArg) =>

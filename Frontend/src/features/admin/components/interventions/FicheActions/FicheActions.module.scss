@@ -1,0 +1,44 @@
+@use '../../../../../app/styles/index' as *;
+
+// Sur la ligne de « ← Retour », à droite (comme la page d'un technicien)
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+}
+
+.bouton {
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-myOrange;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+// Clôturer / décocher la clôture, en bas de la fiche : contour orange
+.boutonSecondaire {
+    align-self: flex-start;
+    padding: $spacing-xs $spacing-md;
+    border: 1px solid $color-myOrange;
+    border-radius: $radius-md;
+    background: white;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: $color-myOrange;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

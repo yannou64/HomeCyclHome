@@ -1,0 +1,114 @@
+@use '../../../../../app/styles/index' as *;
+
+// Transparent pour la grille du bloc du bas (FicheIntervention, zones
+// nommées) : chaque élément ci-dessous y prend sa zone (grid-area)
+.bloc {
+    display: contents;
+}
+
+.titre {
+    grid-area: titreC;
+    // Sépare le commentaire du paiement, au-dessus
+    margin-top: $spacing-sm;
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+}
+
+// Libellé / valeur, sur deux colonnes
+.champs {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px $spacing-sm;
+    margin: 0;
+
+    // Même taille que la valeur (choix de Yannick du 07/12/2026) : le
+    // libellé se distingue par sa couleur
+    dt {
+        font-size: $font-size-body;
+        color: $color-text-label;
+        align-self: center;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.entrees,
+.vide {
+    grid-area: entrees;
+}
+
+.entrees {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: pre-wrap;
+}
+
+.vide {
+    color: $color-text-label;
+}
+
+.formulaire {
+    display: contents;
+}
+
+.label {
+    grid-area: label;
+    // Libellé de formulaire : 12px (CLAUDE.md racine, section 10)
+    font-size: $font-size-label;
+    color: $color-text-label;
+}
+
+.saisie {
+    grid-area: saisie;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    padding: $spacing-xs;
+    border: 1px solid $color-border;
+    // Même arrondi que l'encadré des montants
+    border-radius: $radius-lg;
+    resize: vertical;
+
+    &:focus {
+        outline: 2px solid $color-myOrange;
+        outline-offset: 2px;
+    }
+}
+
+.erreur {
+    color: $color-error;
+    font-size: $font-size-label;
+}
+
+// Message d'erreur et bouton, sous la saisie
+.envoi {
+    grid-area: envoi;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+// Bouton principal, aligné à droite sous la saisie
+.bouton {
+    align-self: flex-end;
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-myOrange;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

@@ -6,7 +6,9 @@ import styles from './JourneeTechnicien.module.scss';
 
 interface JourneeTechnicienProps {
     date: string; // 'AAAA-MM-JJ'
-    journee: CarteTechnicien | null; // null tant qu'elle n'est pas chargée
+    // null tant qu'elle n'est pas chargée. Seuls les créneaux sont lus : la
+    // fiche d'une intervention y passe le seul bloc de l'intervention
+    journee: Pick<CarteTechnicien, 'creneaux'> | null;
 }
 
 /**

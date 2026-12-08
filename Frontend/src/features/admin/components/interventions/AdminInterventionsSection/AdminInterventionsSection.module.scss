@@ -52,3 +52,32 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
     }
 }
+
+// Compteur d'un onglet (RG2) : une pastille après le libellé, de la couleur
+// du statut qu'il compte (mêmes couleurs que les badges de « Toutes », RG6)
+.compteur {
+    display: inline-block;
+    min-width: 1.5em;
+    margin-left: $spacing-xs;
+    padding: 0 6px;
+    border-radius: $radius-full;
+    font-size: $font-size-label;
+    font-weight: $font-bold;
+    text-align: center;
+}
+
+.compteur-conflits {
+    background: rgba($color-danger, 0.1);
+    color: $color-danger;
+}
+
+.compteur-planifies {
+    background: $color-myLightGreen;
+    color: $color-text-primary;
+    border: 1px solid $color-border;
+}
+
+.compteur-a-cloturer {
+    background: $color-warning-bg;
+    color: $color-warning;
+}

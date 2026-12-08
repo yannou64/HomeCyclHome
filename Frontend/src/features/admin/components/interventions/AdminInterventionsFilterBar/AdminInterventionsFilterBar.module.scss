@@ -4,14 +4,17 @@
     display: flex;
     gap: $spacing-sm;
     flex-wrap: wrap;
+    align-items: center;
 }
 
+// Listes déroulantes et champs de date : même apparence
 .select {
     font-family: $font-primary;
     font-size: $font-size-body;
+    color: $color-text-primary;
     padding: $spacing-xs $spacing-sm;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
     background: white;
     cursor: pointer;
     min-width: 180px;
@@ -20,4 +23,14 @@
         outline: 2px solid $color-myOrange;
         outline-offset: 2px;
     }
+}
+
+// « Du » / « Au » et leur champ, sur une ligne
+.date {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    font-family: $font-primary;
+    font-size: $font-size-label;
+    color: $color-text-label;
 }

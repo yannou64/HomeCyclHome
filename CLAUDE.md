@@ -206,6 +206,10 @@ Détails d'implémentation : `Backend/CLAUDE.md`, section Tests.
 - Typographie : `Grand Hotel` (hero uniquement), `Nunito` (tout le reste).
 - Échelle mobile : hero 28–32px · H1 22–24px · H2 18–20px · H3/body 16px min ·
   labels 12px · captions 11px min.
+- Libellés (choix de Yannick du 07/12/2026) : **12px** pour un libellé de
+  formulaire (au-dessus d'un champ à saisir) ; **16px**, la taille du texte, pour
+  un libellé de lecture (« libellé : valeur », une fiche), distingué par sa
+  couleur `$color-text-label`.
 - Header non authentifié : logo à gauche, « Connexion » + « S'inscrire » à droite ;
   mobile : hamburger → drawer orange. Footer brun foncé avec liens légaux et
   copyright LeCycleLyonnais.

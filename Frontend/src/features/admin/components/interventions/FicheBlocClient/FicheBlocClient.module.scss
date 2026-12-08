@@ -1,0 +1,95 @@
+@use '../../../../../app/styles/index' as *;
+
+// Carte d'un bloc de la fiche, recopiée d'un module à l'autre : `composes`
+// ne fonctionne pas entre deux fichiers SCSS avec Vite
+.bloc {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    background: white;
+    font-family: $font-primary;
+    color: $color-text-primary;
+}
+
+.titre {
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+}
+
+// Libellé / valeur, sur deux colonnes
+.champs {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px $spacing-sm;
+    margin: 0;
+
+    // Même taille que la valeur (choix de Yannick du 07/12/2026) : le
+    // libellé se distingue par sa couleur
+    dt {
+        font-size: $font-size-body;
+        color: $color-text-label;
+        align-self: center;
+    }
+
+    dd {
+        margin: 0;
+        // Un e-mail n'a aucune espace où passer à la ligne : sans cette
+        // règle, il déborde sur la colonne voisine quand l'écran rétrécit
+        overflow-wrap: anywhere;
+    }
+}
+
+.secondaire {
+    color: $color-text-label;
+}
+
+.photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.photo {
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+    border-radius: $radius-md;
+    border: 1px solid $color-border;
+}
+
+// Deux colonnes sur desktop, l'une sous l'autre sur mobile. Les deux
+// listes s'alignent en haut (start) : la gauche n'a que deux lignes.
+.colonnes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacing-xs $spacing-md;
+    align-items: start;
+}
+
+@include desktop {
+    .colonnes {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.label {
+    // Sépare le commentaire des champs, au-dessus
+    margin-top: $spacing-xs;
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+// Commentaire du client, dans un cadre (wireframe)
+.cadre {
+    min-height: 4rem;
+    padding: $spacing-xs;
+    border: 1px dashed $color-border;
+    border-radius: $radius-md;
+    white-space: pre-wrap;
+}

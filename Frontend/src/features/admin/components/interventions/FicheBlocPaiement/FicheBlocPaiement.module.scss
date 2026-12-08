@@ -1,0 +1,74 @@
+@use '../../../../../app/styles/index' as *;
+
+// Transparent pour la grille du bloc du bas (FicheIntervention, zones
+// nommées) : chaque élément ci-dessous y prend sa zone (grid-area)
+.bloc {
+    display: contents;
+}
+
+.titre {
+    grid-area: titreP;
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+}
+
+// Centrées verticalement face à l'encadré des montants, souvent plus haut
+.dates {
+    grid-area: dates;
+    align-self: center;
+}
+
+// Libellé / valeur, sur deux colonnes
+.champs {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px $spacing-sm;
+    margin: 0;
+
+    // Même taille que la valeur (choix de Yannick du 07/12/2026) : le
+    // libellé se distingue par sa couleur
+    dt {
+        font-size: $font-size-body;
+        color: $color-text-label;
+        align-self: center;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+// Encadré du prix et du montant encaissé (wireframe) : neutre…
+.montants {
+    grid-area: montants;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+}
+
+// …et en avertissement quand les deux montants diffèrent (RG5)
+.ecart {
+    border: 2px solid $color-warning;
+    background: $color-warning-bg;
+}
+
+.alerte {
+    font-weight: $font-bold;
+    color: $color-warning;
+}
+
+// Dans l'encadré, c'est le libellé qui passe à la ligne quand la place
+// manque, jamais le montant : « 59,00 € » est insécable (l'espace avant
+// l'euro l'est) et débordait de l'encadré quand l'écran rétrécit
+.montants .champs {
+    grid-template-columns: minmax(0, 1fr) max-content;
+}
+
+.montant {
+    font-weight: $font-semibold;
+    text-align: right;
+}
