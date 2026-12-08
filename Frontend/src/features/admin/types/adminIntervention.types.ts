@@ -60,6 +60,21 @@ export type PaginatedAdminInterventions = {
 export type ActionFiche =
     'modifier-statut' | 'creer-intervention' | 'cloturer' | 'decocher-cloture';
 
+// Statuts proposés par « Modifier le statut » (US-01 « Choisir une
+// transition permise 2.0 ») : calculés par l'API selon le statut actuel,
+// avec ce que chacun exige
+export type StatutPermis = {
+    statut: InterventionStatut;
+    motifObligatoire: boolean; // Annulée, Planifiée vers En conflit
+    paiementRequis: boolean; // Réalisée
+};
+
+export type StatutsPermis = {
+    // Renvoyé à l'enregistrement : le serveur refuse si le statut a changé
+    statutActuel: InterventionStatut;
+    statuts: StatutPermis[]; // jamais le statut actuel
+};
+
 // Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention
 // 2.0 ») : les quatre blocs de RG10, et ce que l'API a décidé pour l'écran
 export type AdminInterventionDetail = {

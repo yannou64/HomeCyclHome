@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useFicheIntervention } from '../../../hooks/useFicheIntervention';
 import {
     libelleStatut,
@@ -9,6 +10,7 @@ import { FicheBlocClient } from '../FicheBlocClient/FicheBlocClient';
 import { FicheBlocPaiement } from '../FicheBlocPaiement/FicheBlocPaiement';
 import { FicheBlocPlanning } from '../FicheBlocPlanning/FicheBlocPlanning';
 import { FicheCommentaire } from '../FicheCommentaire/FicheCommentaire';
+import { ModifierStatutDialog } from '../ModifierStatutDialog/ModifierStatutDialog';
 import styles from './FicheIntervention.module.scss';
 
 interface FicheInterventionProps {
@@ -37,6 +39,9 @@ export function FicheIntervention({
 }: FicheInterventionProps) {
     const f = useFicheIntervention(interventionId);
     const fiche = f.fiche;
+    // Dialogue « Modifier le statut » ouvert : état d'un geste de l'admin,
+    // modifié dans le gestionnaire du clic
+    const [modifierStatutOuvert, setModifierStatutOuvert] = useState(false);
 
     // Les actions de clôture vont avec le paiement, en bas (wireframe) ; les
     // autres dans l'en-tête, à côté du statut
@@ -86,7 +91,13 @@ export function FicheIntervention({
                             >
                                 {libelleStatut(statutAffiche(fiche))}
                             </span>
-                            <FicheActions actions={actionsEntete ?? []} />
+                            <FicheActions
+                                actions={actionsEntete ?? []}
+                                onAction={(a) =>
+                                    a === 'modifier-statut' &&
+                                    setModifierStatutOuvert(true)
+                                }
+                            />
                         </div>
                     </header>
 
@@ -119,6 +130,13 @@ export function FicheIntervention({
                             />
                         </div>
                     </section>
+
+                    <ModifierStatutDialog
+                        isOpen={modifierStatutOuvert}
+                        onClose={() => setModifierStatutOuvert(false)}
+                        interventionId={fiche.id}
+                        statutAffiche={statutAffiche(fiche)}
+                    />
                 </>
             )}
         </div>

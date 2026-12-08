@@ -5,6 +5,7 @@ import type {
     CompteursInterventions,
     GetAdminInterventionsParams,
     PaginatedAdminInterventions,
+    StatutsPermis,
 } from '../types/adminIntervention.types';
 
 export const adminInterventionsService = {
@@ -43,6 +44,14 @@ export const adminInterventionsService = {
         const r = await apiClient.post<CommentairePartage>(
             `/admin/interventions/${id}/commentaires`,
             { texte },
+        );
+        return r.data;
+    },
+
+    // Statuts proposés depuis le statut actuel, et leurs exigences
+    async getStatutsPermis(id: string): Promise<StatutsPermis> {
+        const r = await apiClient.get<StatutsPermis>(
+            `/admin/interventions/${id}/statuts-permis`,
         );
         return r.data;
     },
