@@ -82,15 +82,21 @@ export function SaisieLiberation({
                 )}
             </div>
 
-            <label className={styles.case}>
+            {/* Interrupteur (choix de Yannick du 08/12/2026) : une case à
+                cocher native, dessinée en SCSS ; `role="switch"` la fait
+                annoncer « activé / désactivé » par un lecteur d'écran, et
+                elle reste utilisable au clavier (espace) */}
+            <label className={styles.interrupteur}>
                 <input
                     type="checkbox"
+                    role="switch"
+                    className={styles.bascule}
                     checked={valeurs.aPartirDeCeMoment}
                     onChange={(e) =>
                         changer({ aPartirDeCeMoment: e.target.checked })
                     }
                 />
-                Supprimer tous les créneaux à partir de ce moment
+                <span>Supprimer tous les créneaux à partir de ce moment</span>
             </label>
 
             {/* CA06 : la fin disparaît quand la case est cochée ; ses valeurs
