@@ -45,6 +45,7 @@ export function AdminInterventionsSection() {
         filtres,
         setFiltres,
         setPage,
+        recharger,
     } = useAdminInterventions();
 
     // Fiche ouverte (US-02) : null = la liste. Même navigation que la page
@@ -66,8 +67,13 @@ export function AdminInterventionsSection() {
                 key={ficheId}
                 interventionId={ficheId}
                 // L'onglet, ses filtres et sa page sont gardés : le hook de
-                // la liste reste monté dans cette section
-                onRetour={() => setFicheId(null)}
+                // la liste reste monté dans cette section. Ses données, elles,
+                // sont relues : la fiche a pu changer le statut (onglets et
+                // compteurs)
+                onRetour={() => {
+                    setFicheId(null);
+                    recharger();
+                }}
             />
         );
     }

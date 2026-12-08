@@ -20,7 +20,7 @@ const COMPTEURS_VIDES: CompteursInterventions = {
     aCloturer: 0,
 };
 
-// Chargeur stable, défini hors du hook : les compteurs se lisent une fois
+// Chargeur stable, défini hors du hook ; relu au retour de la fiche
 const chargerCompteurs = () => adminInterventionsService.getCompteurs();
 
 /**
@@ -46,12 +46,17 @@ export function useAdminInterventions() {
             }),
         [onglet, filtres, page],
     );
-    const { data, isLoading, error } = useAsyncData(
+    const {
+        data,
+        isLoading,
+        error,
+        reload: rechargerListe,
+    } = useAsyncData(
         chargerListe,
         PAGE_VIDE,
         'Impossible de charger les interventions.',
     );
-    const { data: compteurs } = useAsyncData(
+    const { data: compteurs, reload: rechargerCompteurs } = useAsyncData(
         chargerCompteurs,
         COMPTEURS_VIDES,
         'Impossible de charger les compteurs.',
@@ -78,5 +83,11 @@ export function useAdminInterventions() {
         filtres,
         setFiltres,
         setPage,
+        // Au retour de la fiche : la liste et les compteurs ont pu changer
+        // (statut modifié), alors que ce hook est resté monté
+        recharger: () => {
+            rechargerListe();
+            rechargerCompteurs();
+        },
     };
 }
