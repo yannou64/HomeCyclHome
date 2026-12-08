@@ -62,7 +62,7 @@ export class ModifierStatutInterventionUseCase {
 
         // RG7, RG9 : motif obligatoire pour certaines transitions. Le DTO a
         // retiré les espaces : un motif fait d'espaces est vide (écart E3).
-        const motif = dto.motif || undefined;
+        const motif = dto.motif?.trim() || undefined;
         if (exigencesTransition(etat.statut, vers).motifObligatoire && !motif) {
             throw new BadRequestException({
                 message:
@@ -71,9 +71,9 @@ export class ModifierStatutInterventionUseCase {
             });
         }
 
-        // Provisoire, retiré avant la PR : Annulée (libération du bloc) et
-        // Réalisée (paiement) arrivent avec l'US-03 et l'US-02
-        if (vers === 'Annulee' || vers === 'Realisee') {
+        // Provisoire, retiré avant la PR : Réalisée (paiement) arrive avec
+        // l'US-02
+        if (vers === 'Realisee') {
             throw new NotImplementedException(
                 'Ce changement de statut sera bientôt disponible.',
             );
@@ -89,6 +89,8 @@ export class ModifierStatutInterventionUseCase {
             exigerCreneaux:
                 etat.statut === 'EnConflit' &&
                 (vers === 'Planifiee' || vers === 'Realisee'),
+            // RG8 : l'annulation libère le bloc dans la même transaction
+            libererBloc: vers === 'Annulee',
             entreeCommentaire: entreeCommentaire(
                 maintenant,
                 'Admin',

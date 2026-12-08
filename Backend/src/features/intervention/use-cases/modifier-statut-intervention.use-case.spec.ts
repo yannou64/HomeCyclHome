@@ -1,4 +1,4 @@
-import { ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { ModifierStatutInterventionUseCase } from './modifier-statut-intervention.use-case';
 import type {
     EtatTransition,
@@ -104,5 +104,78 @@ describe('US-01 Choisir une transition permise 2.0', () => {
         expect(err).toBeInstanceOf(ConflictException);
         expect(codeDe(err)).toBe('CLOTUREE');
         expect(err?.message).toMatch(/décocher/i);
+    });
+});
+
+describe("US-03 Annuler une intervention par l'admin 2.0", () => {
+    let useCase: ModifierStatutInterventionUseCase;
+    let repo: {
+        trouverEtatTransition: jest.Mock;
+        appliquerTransition: jest.Mock;
+    };
+
+    beforeEach(() => {
+        jest.useFakeTimers({ now: MAINTENANT });
+        repo = {
+            trouverEtatTransition: jest.fn(),
+            appliquerTransition: jest.fn().mockResolvedValue({ ok: true }),
+        };
+        useCase = new ModifierStatutInterventionUseCase(
+            repo as unknown as IInterventionsRepository,
+        );
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    // Annule l'intervention lue, avec ce motif
+    const annuler = (lu: EtatTransition, motif?: string) => {
+        repo.trouverEtatTransition.mockResolvedValue(lu);
+        return useCase.execute('int-1', {
+            statutAttendu: lu.statut,
+            nouveauStatut: 'Annulee',
+            motif,
+        });
+    };
+
+    it("CA01 — sans motif, l'annulation est refusée par le serveur [RG7]", async () => {
+        // Absent, vide ou fait seulement d'espaces (écart E3 du 08/12/2026)
+        for (const motif of [undefined, '', '   ']) {
+            const err = (await annuler(etatLu(), motif).catch(
+                (e: unknown) => e,
+            )) as BadRequestException;
+            expect(err).toBeInstanceOf(BadRequestException);
+            expect((err.getResponse() as { code: string }).code).toBe(
+                'MOTIF_OBLIGATOIRE',
+            );
+        }
+        expect(repo.appliquerTransition).not.toHaveBeenCalled();
+    });
+
+    it("CA04 — une Planifiée dont l'heure de début est passée est annulée par l'admin, contrairement au client [RG2]", async () => {
+        // Commencée hier : le client ne pourrait plus l'annuler
+        await expect(
+            annuler(etatLu({ datePrevue: HIER }), 'Client absent'),
+        ).resolves.toEqual({ statut: 'Annulee' });
+        expect(repo.appliquerTransition).toHaveBeenCalledWith(
+            expect.objectContaining({
+                statutAttendu: 'Planifiee',
+                nouveauStatut: 'Annulee',
+                libererBloc: true,
+            }),
+        );
+    });
+
+    it('CA05 — une En conflit, avec ou sans créneaux, est annulée [RG2]', async () => {
+        for (const aDesCreneaux of [true, false]) {
+            await expect(
+                annuler(
+                    etatLu({ statut: 'EnConflit', aDesCreneaux }),
+                    'Technicien malade',
+                ),
+            ).resolves.toEqual({ statut: 'Annulee' });
+        }
+        expect(repo.appliquerTransition).toHaveBeenCalledTimes(2);
     });
 });

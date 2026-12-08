@@ -139,6 +139,8 @@ export type TransitionAAppliquer = {
     // En conflit vers Planifiée ou Réalisée : des créneaux doivent rester,
     // revérifiés sous verrou (écart E7 du 08/12/2026)
     exigerCreneaux: boolean;
+    // Annulée : le bloc redevient Libre, sauf un déplacement partagé (RG8)
+    libererBloc: boolean;
     entreeCommentaire: string; // trace déjà formatée
 };
 

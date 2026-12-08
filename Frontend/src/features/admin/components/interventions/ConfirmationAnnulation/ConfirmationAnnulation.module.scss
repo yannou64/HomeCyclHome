@@ -1,0 +1,66 @@
+@use '../../../../../app/styles/index' as *;
+
+// Recopié de AnnulationIntervention (composes impossible entre deux modules)
+
+.confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.message {
+    margin: 0;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-xs;
+}
+
+// Renoncer : bouton secondaire, à gauche du bouton principal
+.retour {
+    padding: $spacing-xs $spacing-md;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background: white;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background-color: $color-myLightGreen;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+// Confirmer : bouton principal, fond danger (action destructrice)
+.confirmer {
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-danger;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
