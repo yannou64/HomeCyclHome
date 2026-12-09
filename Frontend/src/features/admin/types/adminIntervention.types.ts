@@ -99,6 +99,20 @@ export type ModifierStatutPayload = {
     paiement?: PaiementPayload; // Réalisée seulement
 };
 
+// « Enregistrer » du dialogue « Contrôler le paiement » (cas d'utilisation
+// « (Admin) Contrôler le paiement et clôturer une intervention 2.0 ») : le
+// paiement, corrigé ou non (US-01), la case et la justification (US-02)
+export type ControlePaiementPayload = {
+    paiement: PaiementPayload; // toujours envoyé : le serveur compare
+    cloturer: boolean;
+    justification?: string; // exigée par le serveur en cas d'écart (RG8)
+};
+
+export type ControlePaiement = {
+    paiementCorrige: boolean; // false : rien n'avait changé
+    cloturee: boolean;
+};
+
 // Fiche d'une intervention (US-02 « Consulter la fiche d'une intervention
 // 2.0 ») : les quatre blocs de RG10, et ce que l'API a décidé pour l'écran
 export type AdminInterventionDetail = {

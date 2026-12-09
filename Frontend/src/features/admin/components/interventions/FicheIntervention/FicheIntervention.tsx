@@ -11,6 +11,7 @@ import { FicheBlocPaiement } from '../FicheBlocPaiement/FicheBlocPaiement';
 import { FicheBlocPlanning } from '../FicheBlocPlanning/FicheBlocPlanning';
 import { FicheCommentaire } from '../FicheCommentaire/FicheCommentaire';
 import { ModifierStatutDialog } from '../ModifierStatutDialog/ModifierStatutDialog';
+import { FicheCloture } from '../FicheCloture/FicheCloture';
 import styles from './FicheIntervention.module.scss';
 
 interface FicheInterventionProps {
@@ -124,9 +125,11 @@ export function FicheIntervention({
                             erreur={f.erreurEnvoi}
                         />
                         <div className={styles.cloture}>
-                            <FicheActions
+                            <FicheCloture
+                                interventionId={fiche.id}
+                                prixFige={fiche.prixFige}
                                 actions={actionsCloture ?? []}
-                                secondaire
+                                onRecharger={f.recharger}
                             />
                         </div>
                     </section>

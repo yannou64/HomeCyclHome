@@ -3,12 +3,14 @@ import type {
     AdminInterventionDetail,
     CommentairePartage,
     CompteursInterventions,
+    ControlePaiement,
+    ControlePaiementPayload,
     GetAdminInterventionsParams,
-    PaginatedAdminInterventions,
-    StatutsPermis,
-    ModifierStatutPayload,
-    SaisiePaiement,
     InterventionStatut,
+    ModifierStatutPayload,
+    PaginatedAdminInterventions,
+    SaisiePaiement,
+    StatutsPermis,
 } from '../types/adminIntervention.types';
 
 export const adminInterventionsService = {
@@ -77,5 +79,23 @@ export const adminInterventionsService = {
             `/admin/interventions/${id}/saisie-paiement`,
         );
         return r.data;
+    },
+
+    // « Contrôler le paiement et clôturer » : correction et clôture d'un
+    // seul « Enregistrer » (US-01, US-02)
+    async controlerPaiement(
+        id: string,
+        payload: ControlePaiementPayload,
+    ): Promise<ControlePaiement> {
+        const r = await apiClient.patch<ControlePaiement>(
+            `/admin/interventions/${id}/controle`,
+            payload,
+        );
+        return r.data;
+    },
+
+    // Décocher la clôture (US-03) : 204, sans corps
+    async rouvrir(id: string): Promise<void> {
+        await apiClient.delete(`/admin/interventions/${id}/cloture`);
     },
 };
