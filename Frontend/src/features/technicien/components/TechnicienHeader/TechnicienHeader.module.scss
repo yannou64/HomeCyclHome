@@ -42,11 +42,39 @@
     text-overflow: ellipsis;
 }
 
+// Navigation en ligne — visible uniquement sur ordinateur (≥ 1024px),
+// comme le header du site
 .nav {
-    display: flex;
+    display: none;
     align-items: center;
     gap: $spacing-sm;
     flex-shrink: 0;
+
+    @include desktop {
+        display: flex;
+    }
+}
+
+// Bouton hamburger — visible uniquement sur mobile (< 1024px)
+.hamburger {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: white;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 0 $spacing-xs;
+    height: 40px; // aligné sur la hauteur du logo : le header ne grandit pas
+
+    &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+    }
+
+    @include desktop {
+        display: none;
+    }
 }
 
 // Lien et bouton partagent la même forme
