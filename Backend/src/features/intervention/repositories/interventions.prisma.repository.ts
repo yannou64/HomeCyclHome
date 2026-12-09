@@ -15,6 +15,7 @@ import type {
     EtatTransition,
     TransitionAAppliquer,
     SaisiePaiementLue,
+    InterventionTechnicien,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -228,6 +229,65 @@ const SELECT_FICHE = {
         },
     },
 } satisfies Prisma.InterventionSelect;
+
+// Ce que le technicien voit d'une intervention dans sa liste (US-01 de
+// « (Technicien) Consulter mes interventions 2.0 », RG7) : jamais le
+// commentaire partagé ni les photos elles-mêmes, seulement leur nombre
+const SELECT_INTERVENTION_TECHNICIEN = {
+    id: true,
+    date_prevue: true,
+    commentaire_client: true,
+    historique_prix: { select: { forfait: { select: { nom: true } } } },
+    client: { select: { prenom: true, nom: true } },
+    cycle: {
+        select: {
+            marque: { select: { libelle: true } },
+            type_cycle: { select: { libelle: true } },
+        },
+    },
+    // RG7 : les photos jointes par le client, comptées par la base
+    _count: { select: { photos: { where: { contexte: 'client' } } } },
+    // Zone du premier créneau, avec sa couleur et son état (écart W4)
+    creneaux: {
+        select: {
+            zone: {
+                select: { nom_zone: true, couleur: true, is_active: true },
+            },
+        },
+        orderBy: { date_debut: 'asc' },
+        take: 1,
+    },
+} satisfies Prisma.InterventionSelect;
+
+type LigneInterventionTechnicien = Prisma.InterventionGetPayload<{
+    select: typeof SELECT_INTERVENTION_TECHNICIEN;
+}>;
+
+function versInterventionTechnicien(
+    i: LigneInterventionTechnicien,
+): InterventionTechnicien {
+    const zone = i.creneaux[0]?.zone;
+    return {
+        id: i.id,
+        debut: i.date_prevue,
+        forfait: i.historique_prix.forfait.nom,
+        zone: zone
+            ? {
+                  nom: zone.nom_zone,
+                  couleur: zone.couleur,
+                  isActive: zone.is_active,
+              }
+            : null,
+        client: { prenom: i.client.prenom, nom: i.client.nom },
+        cycle: {
+            type: i.cycle.type_cycle.libelle,
+            marque: i.cycle.marque.libelle,
+        },
+        // Un commentaire fait seulement d'espaces ne compte pas
+        aCommentaire: (i.commentaire_client ?? '').trim() !== '',
+        nbPhotos: i._count.photos,
+    };
+}
 
 // Ce que le client voit d'une intervention (US-01 de « Suivre et annuler ») :
 // jamais commentaire_technicien (RG11), du technicien seulement son prénom (RG3)
@@ -649,6 +709,18 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
     }
 
     // --- Suivi par le client ---
+
+    async listerPlanifieesDuTechnicien(
+        technicienId: string,
+    ): Promise<InterventionTechnicien[]> {
+        // RG3 : les siennes seulement ; RG4 : les Planifiées seulement. Lue
+        // à chaque appel, sans cache (RG14). Le tri est fait par le use case.
+        const lignes = await this.prisma.intervention.findMany({
+            where: { technicien_id: technicienId, statut: 'Planifiee' },
+            select: SELECT_INTERVENTION_TECHNICIEN,
+        });
+        return lignes.map(versInterventionTechnicien);
+    }
 
     async getInterventionsByClientId(
         clientId: string,

@@ -1,0 +1,65 @@
+@use '../../../../app/styles/index' as *;
+
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+}
+
+.titre {
+    @include text-h1;
+}
+
+// Indicateur du « tirer pour actualiser » : descend avec le doigt (--tirage)
+.actualisation {
+    margin: 0;
+    padding-top: var(--tirage, 0);
+    text-align: center;
+    font-size: $font-size-caption;
+    color: $color-text-label;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+// « ——— Non traitées ——— » : un trait de chaque côté du titre (wireframe)
+.sectionTitre {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    margin: 0;
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        border-top: 1px solid $color-border;
+    }
+}
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vide,
+.message {
+    margin: 0;
+    text-align: center;
+    color: $color-text-label;
+}
+
+.erreur {
+    margin: 0;
+    color: $color-error;
+}

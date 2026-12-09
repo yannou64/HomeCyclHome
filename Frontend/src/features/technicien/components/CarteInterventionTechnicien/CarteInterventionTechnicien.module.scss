@@ -1,0 +1,84 @@
+@use '../../../../app/styles/index' as *;
+
+// La card entière est un lien : elle garde l'apparence d'une card
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: $spacing-sm;
+    background: #fff;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    box-shadow: $shadow-sm;
+    color: $color-text-primary;
+    text-decoration: none;
+
+    &:active {
+        background: $color-myLightGreen;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $color-myOrange;
+        outline-offset: 2px;
+    }
+}
+
+.entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-xs;
+}
+
+.forfait {
+    font-size: $font-size-body;
+    font-weight: $font-bold;
+}
+
+// Repère unique (RG7) : pastille orange, la couleur principale
+.pastille {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: $radius-full;
+    background: $color-myOrange;
+}
+
+.zone {
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+}
+
+.quand {
+    font-size: $font-size-body;
+}
+
+.client {
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+}
+
+// Libellés de lecture : taille du texte, couleur des libellés (choix du 07/12/2026)
+.velo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $spacing-sm;
+    margin: 0;
+
+    div {
+        display: flex;
+        gap: 4px;
+    }
+
+    dt {
+        color: $color-text-label;
+
+        &::after {
+            content: ' :';
+        }
+    }
+
+    dd {
+        margin: 0;
+    }
+}

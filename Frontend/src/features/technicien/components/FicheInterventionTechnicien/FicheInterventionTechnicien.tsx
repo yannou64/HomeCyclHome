@@ -1,0 +1,141 @@
+import { Link, Navigate } from 'react-router-dom';
+import { couleurAffichee } from '../../../../shared/utils/couleursZones';
+import { useFicheInterventionTechnicien } from '../../hooks/useFicheInterventionTechnicien';
+import {
+    heureCourte,
+    jourLong,
+    prixEnEuros,
+} from '../../utils/formatInterventionTechnicien';
+import { adresseEnLigne } from '../../utils/liensContact';
+import { BoutonsContact } from '../BoutonsContact/BoutonsContact';
+import { PhotosClient } from '../PhotosClient/PhotosClient';
+import styles from './FicheInterventionTechnicien.module.scss';
+
+interface FicheInterventionTechnicienProps {
+    id: string;
+}
+
+/**
+ * Fiche d'une intervention pour son technicien (US-02, wireframe de l'espace
+ * technicien). Ordre de lecture (CA03) : forfait et zone en tête, puis le
+ * client, la date et les heures ; ensuite le contact, l'adresse, le vélo, le
+ * prix (CA04), ce que le client a joint (CA05), le commentaire partagé
+ * (CA07). Les actions viendront tout en bas (RG12).
+ */
+export function FicheInterventionTechnicien({
+    id,
+}: FicheInterventionTechnicienProps) {
+    const { chargement, isLoading, error } = useFicheInterventionTechnicien(id);
+
+    const retour = (
+        <Link to="/technicien" className={styles.retour}>
+            ← Retour
+        </Link>
+    );
+
+    // CA02 : plus planifiée (mise en conflit entre-temps) → retour à la liste,
+    // qui affiche le message
+    if (chargement?.type === 'plusPlanifiee') {
+        return (
+            <Navigate
+                to="/technicien"
+                replace
+                state={{ message: chargement.message }}
+            />
+        );
+    }
+
+    if (isLoading || !chargement) {
+        return (
+            <div className={styles.fiche}>
+                {retour}
+                <p className={error ? styles.erreur : styles.message}>
+                    {error ?? 'Chargement de l’intervention…'}
+                </p>
+            </div>
+        );
+    }
+
+    const f = chargement.fiche;
+    return (
+        <article className={styles.fiche}>
+            {retour}
+
+            <header className={styles.tete}>
+                <h1 className={styles.forfait}>{f.forfait}</h1>
+                {f.zone && (
+                    <span
+                        className={styles.zone}
+                        // Couleur calculée à l'exécution : style inline
+                        style={{ color: couleurAffichee(f.zone) }}
+                    >
+                        {f.zone.nom}
+                    </span>
+                )}
+                <p className={styles.client}>
+                    {f.client.prenom} {f.client.nom}
+                </p>
+                <p className={styles.quand}>
+                    {jourLong(f.debut)}
+                    <br />
+                    {heureCourte(f.debut)} – {heureCourte(f.fin)}
+                </p>
+            </header>
+
+            <BoutonsContact client={f.client} adresse={f.adresse} />
+
+            {/* Libellés de lecture : 16 px, couleur des libellés */}
+            <dl className={styles.infos}>
+                <div>
+                    <dt>Adresse</dt>
+                    <dd>{adresseEnLigne(f.adresse)}</dd>
+                </div>
+                <div>
+                    <dt>Marque</dt>
+                    <dd>{f.cycle.marque}</dd>
+                </div>
+                <div>
+                    <dt>Type</dt>
+                    <dd>{f.cycle.type}</dd>
+                </div>
+                <div>
+                    <dt>Prix de la prestation</dt>
+                    <dd>{prixEnEuros(f.prix)}</dd>
+                </div>
+            </dl>
+
+            {/* CA05 : chaque emplacement est masqué quand il est vide */}
+            {f.commentaireClient && (
+                <section className={styles.bloc}>
+                    <h2 className={styles.blocTitre}>Commentaire du client</h2>
+                    <p className={styles.texte}>{f.commentaireClient}</p>
+                </section>
+            )}
+            {f.photosClient.length > 0 && (
+                <section className={styles.bloc}>
+                    <h2 className={styles.blocTitre}>Photos du client</h2>
+                    <PhotosClient photos={f.photosClient} />
+                </section>
+            )}
+
+            <section className={styles.bloc}>
+                <h2 className={styles.blocTitre}>Commentaire partagé</h2>
+                {f.commentairePartage ? (
+                    // Une entrée par ligne, déjà la plus récente en tête (API)
+                    <ul className={styles.entrees}>
+                        {f.commentairePartage.split('\n').map((entree, i) => (
+                            // Index en clé : les entrées ne sont jamais réordonnées
+                            <li key={i}>{entree}</li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className={styles.message}>Aucun commentaire.</p>
+                )}
+            </section>
+
+            {/* RG12 : les actions (déclarer, annuler, signaler) se placeront
+                ici, tout en bas, après défilement. Elles arrivent avec les
+                deux autres cas d'utilisation de l'Espace technicien. */}
+        </article>
+    );
+}

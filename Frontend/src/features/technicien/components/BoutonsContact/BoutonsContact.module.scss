@@ -1,0 +1,25 @@
+@use '../../../../app/styles/index' as *;
+
+// Trois boutons de même largeur, assez grands pour un pouce
+.boutons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $spacing-xs;
+}
+
+.bouton {
+    @include flex-center;
+    min-height: 44px;
+    padding: $spacing-xs;
+    border-radius: $radius-md;
+    background: $color-myOrange;
+    color: white;
+    font-weight: $font-semibold;
+    font-size: $font-size-body;
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: 2px solid $color-text-primary;
+        outline-offset: 2px;
+    }
+}

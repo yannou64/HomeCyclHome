@@ -17,6 +17,9 @@ import { AnnulerInterventionUseCase } from './use-cases/annuler-intervention.use
 import { GetStatutsPermisUseCase } from './use-cases/get-statuts-permis.use-case';
 import { ModifierStatutInterventionUseCase } from './use-cases/modifier-statut-intervention.use-case';
 import { GetSaisiePaiementUseCase } from './use-cases/get-saisie-paiement.use-case';
+import { TechnicienInterventionsController } from './controllers/technicien-interventions.controller';
+import { GetTechnicienInterventionsUseCase } from './use-cases/get-technicien-interventions.use-case';
+import { GetTechnicienInterventionDetailUseCase } from './use-cases/get-technicien-intervention-detail.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
@@ -27,6 +30,7 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         InterventionsController,
         AdminInterventionsController,
         HorairesController,
+        TechnicienInterventionsController,
     ],
     providers: [
         {
@@ -47,6 +51,8 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetStatutsPermisUseCase,
         ModifierStatutInterventionUseCase,
         GetSaisiePaiementUseCase,
+        GetTechnicienInterventionsUseCase,
+        GetTechnicienInterventionDetailUseCase,
     ],
 })
 export class InterventionModule {}
