@@ -1,13 +1,17 @@
 import {
+    Body,
     Controller,
     Get,
+    HttpCode,
     Param,
     ParseUUIDPipe,
+    Post,
     Req,
     UseGuards,
 } from '@nestjs/common';
 import {
     ApiCookieAuth,
+    ApiNoContentResponse,
     ApiOkResponse,
     ApiOperation,
     ApiTags,
@@ -20,11 +24,18 @@ import { GetTechnicienInterventionsUseCase } from '../use-cases/get-technicien-i
 import { TechnicienInterventionsResponseDto } from '../dto/output/technicien-interventions-response.dto';
 import { GetTechnicienInterventionDetailUseCase } from '../use-cases/get-technicien-intervention-detail.use-case';
 import { InterventionTechnicienDetailResponseDto } from '../dto/output/technicien-intervention-detail-response.dto';
+import { GetSaisieDeclarationUseCase } from '../use-cases/get-saisie-declaration.use-case';
+import { VerifierDeclarationUseCase } from '../use-cases/verifier-declaration.use-case';
+import { SaisieDeclarationResponseDto } from '../dto/output/saisie-declaration-response.dto';
+import { DeclarerInterventionRealiseeDto } from '../dto/input/declarer-intervention-realisee.dto';
 
 /**
- * Espace technicien (« (Technicien) Consulter mes interventions 2.0 »). RG1 :
- * une session ET le rôle technicien, sur tout le controller (401 sans
- * session, 403 pour un autre rôle). RG13 : aucune route d'écriture ici.
+ * Espace technicien : « (Technicien) Consulter mes interventions 2.0 » (en
+ * lecture seule, RG13) et « (Technicien) Déclarer une intervention réalisée
+ * 2.0 ». Une session ET le rôle technicien, sur tout le controller (401 sans
+ * session, 403 pour un autre rôle) ; le propriétaire est contrôlé par
+ * chaque use case. Le technicien est toujours celui de la session, jamais
+ * un paramètre.
  */
 @ApiTags('Espace technicien')
 @ApiCookieAuth('access_token')
@@ -35,6 +46,8 @@ export class TechnicienInterventionsController {
     constructor(
         private readonly getTechnicienInterventionsUseCase: GetTechnicienInterventionsUseCase,
         private readonly getTechnicienInterventionDetailUseCase: GetTechnicienInterventionDetailUseCase,
+        private readonly getSaisieDeclarationUseCase: GetSaisieDeclarationUseCase,
+        private readonly verifierDeclarationUseCase: VerifierDeclarationUseCase,
     ) {}
 
     // US-01 : le technicien est celui de la session, jamais un paramètre
@@ -62,5 +75,39 @@ export class TechnicienInterventionsController {
     ): Promise<InterventionTechnicienDetailResponseDto> {
         const { userId } = req.user as { userId: string };
         return this.getTechnicienInterventionDetailUseCase.execute(id, userId);
+    }
+
+    // Déclarer réalisée, US-01 : prix figé et modes de paiement. 404, 403
+    // d'un collègue, 409 INTERVENTION_NON_PLANIFIEE ou DEBUT_NON_PASSE
+    @ApiOperation({ summary: 'Données de la saisie du paiement' })
+    @ApiOkResponse({ type: SaisieDeclarationResponseDto })
+    @Get(':id/declaration')
+    getSaisieDeclaration(
+        @Req() req: Request,
+        @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    ): Promise<SaisieDeclarationResponseDto> {
+        const { userId } = req.user as { userId: string };
+        return this.getSaisieDeclarationUseCase.execute(id, userId);
+    }
+
+    // Déclarer réalisée, US-01 : vérifie la saisie avant la confirmation,
+    // sans rien écrire. 400 si le DTO refuse la saisie ; mêmes refus
+    // d'accès que la route précédente ; 204 si tout est valide.
+    @ApiOperation({ summary: 'Vérifier la saisie du paiement, sans écriture' })
+    @ApiNoContentResponse()
+    @Post(':id/declaration/verification')
+    @HttpCode(204)
+    verifierDeclaration(
+        @Req() req: Request,
+        @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+        // Déclarer le corps suffit : c'est ce qui le fait valider par le
+        // ValidationPipe global (CA11 à CA14). Le use case n'en a pas
+        // besoin, la forme est tout ce qu'il y a à vérifier : le paramètre
+        // reste inutilisé, d'où l'exception ESLint sur cette seule ligne.
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        @Body() _dto: DeclarerInterventionRealiseeDto,
+    ): Promise<void> {
+        const { userId } = req.user as { userId: string };
+        return this.verifierDeclarationUseCase.execute(id, userId);
     }
 }

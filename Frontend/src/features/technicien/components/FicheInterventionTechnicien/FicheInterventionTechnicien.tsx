@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { couleurAffichee } from '../../../../shared/utils/couleursZones';
 import { useFicheInterventionTechnicien } from '../../hooks/useFicheInterventionTechnicien';
@@ -9,6 +10,8 @@ import {
 import { adresseEnLigne } from '../../utils/liensContact';
 import { BoutonsContact } from '../BoutonsContact/BoutonsContact';
 import { PhotosClient } from '../PhotosClient/PhotosClient';
+import { ActionsFicheTechnicien } from '../ActionsFicheTechnicien/ActionsFicheTechnicien';
+import { DeclarationPaiement } from '../DeclarationPaiement/DeclarationPaiement';
 import styles from './FicheInterventionTechnicien.module.scss';
 
 interface FicheInterventionTechnicienProps {
@@ -20,12 +23,15 @@ interface FicheInterventionTechnicienProps {
  * technicien). Ordre de lecture (CA03) : forfait et zone en tête, puis le
  * client, la date et les heures ; ensuite le contact, l'adresse, le vélo, le
  * prix (CA04), ce que le client a joint (CA05), le commentaire partagé
- * (CA07). Les actions viendront tout en bas (RG12).
+ * (CA07), puis les actions tout en bas (RG12). « Déclarer réalisée » remplace
+ * la fiche par l'écran « Déclarer le paiement ».
  */
 export function FicheInterventionTechnicien({
     id,
 }: FicheInterventionTechnicienProps) {
     const { chargement, isLoading, error } = useFicheInterventionTechnicien(id);
+    // Vrai pendant la déclaration : l'écran de paiement remplace la fiche
+    const [declaration, setDeclaration] = useState(false);
 
     const retour = (
         <Link to="/technicien" className={styles.retour}>
@@ -57,6 +63,20 @@ export function FicheInterventionTechnicien({
     }
 
     const f = chargement.fiche;
+    if (declaration) {
+        return (
+            <DeclarationPaiement
+                interventionId={f.id}
+                debut={f.debut}
+                fin={f.fin}
+                onAnnuler={() => setDeclaration(false)}
+                // US-02 « Confirmer la déclaration 2.0 » : ouvrira la
+                // confirmation courte
+                onVerifiee={() => {}}
+            />
+        );
+    }
+
     return (
         <article className={styles.fiche}>
             {retour}
@@ -133,9 +153,10 @@ export function FicheInterventionTechnicien({
                 )}
             </section>
 
-            {/* RG12 : les actions (déclarer, annuler, signaler) se placeront
-                ici, tout en bas, après défilement. Elles arrivent avec les
-                deux autres cas d'utilisation de l'Espace technicien. */}
+            <ActionsFicheTechnicien
+                declarable={f.declarable}
+                onDeclarer={() => setDeclaration(true)}
+            />
         </article>
     );
 }

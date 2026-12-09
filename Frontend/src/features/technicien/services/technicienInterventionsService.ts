@@ -1,7 +1,9 @@
 import { apiClient } from '../../../shared/services/apiClient';
 import type {
+    DeclarationPayload,
     FicheInterventionTechnicien,
     MesInterventionsTechnicien,
+    SaisieDeclaration,
 } from '../types/technicienIntervention.types';
 
 export const technicienInterventionsService = {
@@ -19,5 +21,24 @@ export const technicienInterventionsService = {
             `/technicien/interventions/${id}`,
         );
         return r.data;
+    },
+
+    /** Prix figé et modes de paiement de l'écran « Déclarer le paiement ». */
+    async getSaisieDeclaration(id: string): Promise<SaisieDeclaration> {
+        const r = await apiClient.get<SaisieDeclaration>(
+            `/technicien/interventions/${id}/declaration`,
+        );
+        return r.data;
+    },
+
+    /** Vérifie la saisie avant la confirmation, sans rien enregistrer. */
+    async verifierDeclaration(
+        id: string,
+        payload: DeclarationPayload,
+    ): Promise<void> {
+        await apiClient.post(
+            `/technicien/interventions/${id}/declaration/verification`,
+            payload,
+        );
     },
 };

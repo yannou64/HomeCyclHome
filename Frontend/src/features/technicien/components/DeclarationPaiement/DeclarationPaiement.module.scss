@@ -1,0 +1,58 @@
+@use '../../../../app/styles/index' as *;
+
+// Écran affiché à la place de la fiche, tenu sur la hauteur d'un téléphone
+// sans défilement : espacements resserrés
+.ecran {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+.titre {
+    @include text-h1;
+    margin: 0;
+}
+
+.quand {
+    margin: 0;
+    font-size: $font-size-body;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.message {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+.error {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-error;
+}
+
+// « Annuler » à gauche, bouton principal à droite (règles d'interface)
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-sm;
+}
+
+// Bouton secondaire : même forme que « Retour » de l'annulation du client
+.annuler {
+    background: none;
+    border: 1px solid $color-border;
+    color: $color-text-label;
+    padding: 8px 16px;
+    border-radius: $radius-sm;
+    font-size: $font-size-body;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        border-color: $color-text-label;
+    }
+}

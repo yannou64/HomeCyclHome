@@ -161,6 +161,18 @@ export type SaisiePaiementLue = {
 };
 
 /**
+ * Ce que le contrôle d'une déclaration par le technicien lit (« (Technicien)
+ * Déclarer une intervention réalisée 2.0 », RG1, RG2, RG3) : le
+ * propriétaire, le statut, l'heure de début et le prix figé.
+ */
+export type EtatDeclaration = {
+    technicienId: string;
+    statut: StatutIntervention;
+    datePrevue: Date; // heure de début
+    prixFige: number;
+};
+
+/**
  * Une intervention planifiée telle que le repository la lit pour son
  * technicien (US-01 « Consulter la liste de mes interventions 2.0 »). Début
  * en Date : le use case calcule la section ; ce que le client a joint en
@@ -296,6 +308,8 @@ export interface IInterventionsRepository {
     listerPlanifieesDuTechnicien(
         technicienId: string,
     ): Promise<InterventionTechnicien[]>;
+    /** Propriétaire, statut, début et prix figé, ou null si inexistante. */
+    trouverEtatDeclaration(id: string): Promise<EtatDeclaration | null>;
     createPhotos(
         interventionId: string,
         photos: { urlS3: string; cleS3: string }[],
