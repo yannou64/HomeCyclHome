@@ -207,8 +207,10 @@ l'adresse au lieu de la recevoir du client. **Libération d'un bloc** :
 `shared/domain/liberation-bloc.ts` — `creneauxALiberer(creneaux, interventionId)` :
 les créneaux d'intervention et les deux déplacements, sauf un déplacement partagé
 (le créneau au-delà est réservé par une autre intervention). Lue sous verrou par
-`libererBloc` (repository des interventions), partagée par l'annulation du client
-et celle de l'admin ; avec son `contexte` (interventions libérées ensemble,
+`traiterBloc` (repository des interventions), partagée par l'annulation du client
+et celle de l'admin, qui rendent le bloc *Libre*, et par celle du technicien, qui
+le supprime (champ `bloc` d'`appliquerTransition` : `conserve`, `libere` ou
+`supprime`) ; avec son `contexte` (interventions libérées ensemble,
 créneaux supprimés), par `libererPlage` (repository du planning).
 `interventionsTouchees(creneaux, dansLaPlage)` retrouve les interventions d'une
 plage, déplacements compris (un déplacement appartient au réservé contigu) ; lue
@@ -219,7 +221,12 @@ statuts permis, `ModifierStatutInterventionUseCase` et les actions de la fiche ;
 jamais redéfinie ailleurs. La déclaration du technicien la lit aussi
 (`controlerDeclaration` et `refusDebutDeclaration`, dans
 `intervention/use-cases/get-saisie-declaration.use-case.ts`) et écrit par
-`appliquerTransition`, la transaction de l'admin. **Modes de paiement** :
+`appliquerTransition`, la transaction de l'admin. **Contrôles d'une action du
+technicien** (existence, propriétaire, statut *Planifiée*) :
+`controlerInterventionDuTechnicien`, dans le même fichier, lu par la
+déclaration (qui y ajoute l'heure de début) et par l'annulation ou le
+signalement (`MettreInterventionEnConflitUseCase`, qui écrit aussi par
+`appliquerTransition`). **Modes de paiement** :
 `shared/domain/paiement.ts`, `MODES_PAIEMENT`, l'énumération de Refonte 2.0. **Onglets de la
 supervision** : `CONDITION_ONGLET` (`intervention/repositories/interventions.prisma.repository.ts`)
 définit une seule fois le contenu de *Conflits*, *Planifiés* et *À clôturer* ; les

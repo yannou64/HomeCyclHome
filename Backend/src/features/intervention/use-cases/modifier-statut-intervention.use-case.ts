@@ -87,7 +87,7 @@ export class ModifierStatutInterventionUseCase {
                 etat.statut === 'EnConflit' &&
                 (vers === 'Planifiee' || vers === 'Realisee'),
             // RG8 : l'annulation libère le bloc dans la même transaction
-            libererBloc: vers === 'Annulee',
+            bloc: vers === 'Annulee' ? 'libere' : 'conserve',
             // RG5 : écrit, ou remplacé, dans la même transaction (US-02 CA14)
             paiement,
             entreeCommentaire: entreeCommentaire(

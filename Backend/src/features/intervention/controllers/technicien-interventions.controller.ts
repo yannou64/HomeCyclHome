@@ -21,6 +21,8 @@ import { JwtAuthGuard } from '../../../shared/guards/jwt-auth.guard';
 import { RolesGuard } from '../../../shared/guards/roles.guard';
 import { Roles } from '../../../shared/decorators/roles.decorator';
 import { GetTechnicienInterventionsUseCase } from '../use-cases/get-technicien-interventions.use-case';
+import { MettreInterventionEnConflitUseCase } from '../use-cases/mettre-intervention-en-conflit.use-case';
+import { MettreInterventionEnConflitDto } from '../dto/input/mettre-intervention-en-conflit.dto';
 import { TechnicienInterventionsResponseDto } from '../dto/output/technicien-interventions-response.dto';
 import { GetTechnicienInterventionDetailUseCase } from '../use-cases/get-technicien-intervention-detail.use-case';
 import { InterventionTechnicienDetailResponseDto } from '../dto/output/technicien-intervention-detail-response.dto';
@@ -51,6 +53,7 @@ export class TechnicienInterventionsController {
         private readonly getSaisieDeclarationUseCase: GetSaisieDeclarationUseCase,
         private readonly verifierDeclarationUseCase: VerifierDeclarationUseCase,
         private readonly declarerInterventionRealiseeUseCase: DeclarerInterventionRealiseeUseCase,
+        private readonly mettreInterventionEnConflitUseCase: MettreInterventionEnConflitUseCase,
     ) {}
 
     // US-01 : le technicien est celui de la session, jamais un paramètre
@@ -133,5 +136,25 @@ export class TechnicienInterventionsController {
             userId,
             dto,
         );
+    }
+
+    // Annuler ou signaler : une route pour les deux actions (séquence,
+    // « Envoyer action et motif »). 400 si le motif est refusé par le DTO
+    // (RG3), 403 d'un autre rôle (guard) ou d'un collègue, 409
+    // INTERVENTION_NON_PLANIFIEE. 200 et non 201 : une action sur une
+    // intervention existante.
+    @ApiOperation({
+        summary: 'Annuler une de mes interventions ou signaler un problème',
+    })
+    @ApiOkResponse({ type: StatutModifieResponseDto })
+    @Post(':id/conflit')
+    @HttpCode(200)
+    mettreEnConflit(
+        @Req() req: Request,
+        @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+        @Body() dto: MettreInterventionEnConflitDto,
+    ): Promise<StatutModifieResponseDto> {
+        const { userId } = req.user as { userId: string };
+        return this.mettreInterventionEnConflitUseCase.execute(id, userId, dto);
     }
 }

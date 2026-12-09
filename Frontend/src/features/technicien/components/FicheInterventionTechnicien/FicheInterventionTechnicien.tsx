@@ -12,6 +12,8 @@ import { BoutonsContact } from '../BoutonsContact/BoutonsContact';
 import { PhotosClient } from '../PhotosClient/PhotosClient';
 import { ActionsFicheTechnicien } from '../ActionsFicheTechnicien/ActionsFicheTechnicien';
 import { DeclarationPaiement } from '../DeclarationPaiement/DeclarationPaiement';
+import { ExplicationsAction } from '../ExplicationsAction/ExplicationsAction';
+import type { ActionTechnicien } from '../../types/technicienIntervention.types';
 import styles from './FicheInterventionTechnicien.module.scss';
 
 interface FicheInterventionTechnicienProps {
@@ -24,7 +26,8 @@ interface FicheInterventionTechnicienProps {
  * client, la date et les heures ; ensuite le contact, l'adresse, le vélo, le
  * prix (CA04), ce que le client a joint (CA05), le commentaire partagé
  * (CA07), puis les actions tout en bas (RG12). « Déclarer réalisée » remplace
- * la fiche par l'écran « Déclarer le paiement ».
+ * la fiche par l'écran « Déclarer le paiement » ; « Annuler l'intervention »
+ * et « Signaler un problème », par l'écran « Explications ».
  */
 export function FicheInterventionTechnicien({
     id,
@@ -32,6 +35,11 @@ export function FicheInterventionTechnicien({
     const { chargement, isLoading, error } = useFicheInterventionTechnicien(id);
     // Vrai pendant la déclaration : l'écran de paiement remplace la fiche
     const [declaration, setDeclaration] = useState(false);
+    // L'action en cours d'explication : l'écran « Explications » remplace
+    // la fiche ; null : la fiche est affichée
+    const [explication, setExplication] = useState<ActionTechnicien | null>(
+        null,
+    );
 
     const retour = (
         <Link to="/technicien" className={styles.retour}>
@@ -70,6 +78,16 @@ export function FicheInterventionTechnicien({
                 debut={f.debut}
                 fin={f.fin}
                 onAnnuler={() => setDeclaration(false)}
+            />
+        );
+    }
+
+    if (explication) {
+        return (
+            <ExplicationsAction
+                interventionId={f.id}
+                action={explication}
+                onRetour={() => setExplication(null)}
             />
         );
     }
@@ -153,6 +171,8 @@ export function FicheInterventionTechnicien({
             <ActionsFicheTechnicien
                 declarable={f.declarable}
                 onDeclarer={() => setDeclaration(true)}
+                onAnnuler={() => setExplication('annulation')}
+                onSignaler={() => setExplication('signalement')}
             />
         </article>
     );
