@@ -12,6 +12,7 @@ const MentionsLegalesPage = lazy(() => import('../pages/MentionsLegalesPage'));
 const CguPage = lazy(() => import('../pages/CguPage'));
 const ConfidentialitePage = lazy(() => import('../pages/ConfidentialitePage'));
 const InterventionsPage = lazy(() => import('../pages/InterventionsPage'));
+const TechnicienPage = lazy(() => import('../pages/TechnicienPage'));
 
 function App() {
     return (
@@ -34,6 +35,15 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <InterventionsPage />
+                        </ProtectedRoute>
+                    }
+                />
+                {/* Espace technicien : session ET rôle technicien (RG1) */}
+                <Route
+                    path="/technicien"
+                    element={
+                        <ProtectedRoute roles={['technicien']}>
+                            <TechnicienPage />
                         </ProtectedRoute>
                     }
                 />

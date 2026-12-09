@@ -3,6 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/authContext/useAuth';
 import { authService } from '../services/authService';
 import type { LoginPayload } from '../types/auth.types';
+import type { Role } from '../../../app/providers/authContext/types/auth.types';
+
+// Page d'arrivée selon le rôle : le technicien arrive directement sur « Mes
+// interventions » (RG1 de « (Technicien) Consulter mes interventions 2.0 »)
+const PAGE_D_ARRIVEE: Record<Role, string> = {
+    admin: '/admin',
+    technicien: '/technicien',
+    client: '/',
+};
 
 export function useLogin() {
     const [isLoading, setIsLoading] = useState(false);
@@ -17,7 +26,7 @@ export function useLogin() {
         try {
             const session = await authService.login(payload);
             login(session); // met à jour le contexte + localStorage
-            navigate(session.role === 'admin' ? '/admin' : '/');
+            navigate(PAGE_D_ARRIVEE[session.role]);
         } catch {
             setError('Email ou mot de passe incorrect.');
         } finally {

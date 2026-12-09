@@ -1,0 +1,10 @@
+@use '../../../../app/styles/index' as *;
+
+// Colonne centrée : pleine largeur sur mobile, lisible sur grand écran
+.contenu {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: $spacing-sm;
+    min-height: 100vh;
+    background: $color-myLightGreen;
+}

@@ -1,0 +1,72 @@
+@use '../../../../app/styles/index' as *;
+
+// Barre orange collante, comme le header du site (design system)
+.header {
+    background-color: $color-myOrange;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.inner {
+    @include flex-between;
+    gap: $spacing-sm;
+    max-width: $max-width-content;
+    margin: 0 auto;
+    padding: $spacing-xs $spacing-sm;
+}
+
+.identite {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    min-width: 0; // autorise la troncature du nom
+    text-decoration: none;
+}
+
+.logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    object-fit: cover;
+    display: block;
+}
+
+.nom {
+    color: white;
+    font-weight: $font-semibold;
+    font-size: $font-size-body;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    flex-shrink: 0;
+}
+
+// Lien et bouton partagent la même forme
+.lien {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+    }
+}
+
+.actif {
+    text-decoration: underline;
+}

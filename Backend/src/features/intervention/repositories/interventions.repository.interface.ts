@@ -6,6 +6,7 @@ import type { JourCalendaire } from '../../../shared/domain/jour-travail';
 import type { EtatIntervention } from '../../../shared/domain/transitions-intervention';
 import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
 import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
+import type { ZoneInterventionTechnicienResponseDto } from '../dto/output/technicien-interventions-response.dto';
 
 // Jeton d'injection : l'interface disparaît à la compilation, Nest
 // retrouve l'implémentation par ce nom (voir le module).
@@ -159,6 +160,23 @@ export type SaisiePaiementLue = {
     paiement: PaiementAEcrire | null;
 };
 
+/**
+ * Une intervention planifiée telle que le repository la lit pour son
+ * technicien (US-01 « Consulter la liste de mes interventions 2.0 »). Début
+ * en Date : le use case calcule la section ; ce que le client a joint en
+ * clair : le use case calcule le repère (RG7).
+ */
+export type InterventionTechnicien = {
+    id: string;
+    debut: Date;
+    forfait: string;
+    zone: ZoneInterventionTechnicienResponseDto | null; // premier créneau (écart W4)
+    client: { prenom: string; nom: string };
+    cycle: { type: string; marque: string };
+    aCommentaire: boolean; // commentaire du client non vide
+    nbPhotos: number; // photos jointes par le client
+};
+
 export interface IInterventionsRepository {
     // --- Confirmation ---
     listerPlanifieesDuClient(
@@ -273,6 +291,11 @@ export interface IInterventionsRepository {
         statut: StatutIntervention;
         nbPhotos: number;
     } | null>;
+    // --- Espace technicien ---
+    // RG3, RG4 : les seules Planifiées du technicien, dans un ordre quelconque
+    listerPlanifieesDuTechnicien(
+        technicienId: string,
+    ): Promise<InterventionTechnicien[]>;
     createPhotos(
         interventionId: string,
         photos: { urlS3: string; cleS3: string }[],

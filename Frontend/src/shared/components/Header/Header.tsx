@@ -27,7 +27,13 @@ export function Header() {
             return [{ label: 'Administration', to: '/admin' }];
         }
 
-        // client & technicien
+        // Le technicien a son propre espace (RG2 de « (Technicien) Consulter
+        // mes interventions 2.0 ») : s'il revient sur le site, un seul lien
+        if (session?.role === 'technicien') {
+            return [{ label: 'Mes interventions', to: '/technicien' }];
+        }
+
+        // client
         return [
             { label: 'Accueil', to: '/' },
             { label: 'Mes interventions', to: '/interventions' },
