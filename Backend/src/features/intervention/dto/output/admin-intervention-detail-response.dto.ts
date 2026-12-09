@@ -161,6 +161,11 @@ export class AdminInterventionDetailResponseDto {
     @ApiProperty({ description: 'Vrai si la date de clôture est renseignée' })
     cloturee!: boolean;
 
+    // RG10 : la date de clôture, affichée dans le bloc paiement (écart du
+    // 07/12/2026) ; null tant que l'intervention n'est pas clôturée
+    @ApiProperty({ type: String, nullable: true })
+    dateCloture!: string | null;
+
     @ApiProperty()
     dateDebut!: string;
 

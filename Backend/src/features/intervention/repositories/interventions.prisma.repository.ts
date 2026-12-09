@@ -933,6 +933,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             id: i.id,
             statut: i.statut,
             cloturee: i.date_cloture !== null,
+            dateCloture: i.date_cloture?.toISOString() ?? null,
             dateDebut: i.date_prevue.toISOString(),
             dureeMinutes: i.duree_minutes_snapshot,
             client: i.client,

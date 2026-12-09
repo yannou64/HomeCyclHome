@@ -332,4 +332,34 @@ describe("US-02 Consulter la fiche d'une intervention 2.0", () => {
             /Admin : Client remboursé$/,
         );
     });
+
+    it('CA19 — une intervention clôturée montre sa date de clôture dans le bloc paiement [RG10]', async () => {
+        // Clôturée le 03/11/2026, à minuit heure de Paris (date posée par
+        // « Contrôler le paiement et clôturer »)
+        const cloture = instantDuJour('2026-11-03', 0);
+        const cloturee = await creerIntervention(t.prisma, {
+            statut: 'Realisee',
+            dateCloture: cloture,
+        });
+        await creerPaiement(t.prisma, cloturee.id);
+        // Non clôturée : pas de date
+        const ouverte = await creerIntervention(t.prisma, {
+            statut: 'Realisee',
+        });
+        await creerPaiement(t.prisma, ouverte.id);
+
+        const lue = (await fiche(cloturee.id).expect(200)).body as {
+            cloturee: boolean;
+            dateCloture: string | null;
+        };
+        expect(lue.cloturee).toBe(true);
+        expect(lue.dateCloture).toBe(cloture.toISOString());
+        expect(
+            (
+                (await fiche(ouverte.id).expect(200)).body as {
+                    dateCloture: string | null;
+                }
+            ).dateCloture,
+        ).toBeNull();
+    });
 });

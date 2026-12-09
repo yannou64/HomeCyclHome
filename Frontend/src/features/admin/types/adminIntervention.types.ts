@@ -119,6 +119,7 @@ export type AdminInterventionDetail = {
     id: string;
     statut: InterventionStatut;
     cloturee: boolean;
+    dateCloture: string | null; // instant ; null tant que non clôturée (RG10)
     dateDebut: string;
     dureeMinutes: number;
     // Bloc client
