@@ -1,6 +1,12 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDefined, ValidateNested } from 'class-validator';
+import {
+    IsBoolean,
+    IsDefined,
+    IsOptional,
+    IsString,
+    ValidateNested,
+} from 'class-validator';
 import { PaiementTransitionInputDto } from './modifier-statut-intervention.dto';
 
 /**
@@ -19,4 +25,18 @@ export class ControlerPaiementInterventionDto {
     @ValidateNested()
     @Type(() => PaiementTransitionInputDto)
     paiement!: PaiementTransitionInputDto;
+
+    // La case « Clôturer » (RG7) ; absente ou fausse : l'intervention reste
+    // non clôturée, dans « À clôturer » (RG9)
+    @ApiPropertyOptional({ default: false })
+    @IsOptional()
+    @IsBoolean()
+    cloturer?: boolean;
+
+    // Exigée par le use case si le montant (corrigé) diffère du prix figé
+    // (RG8) ; un texte fait d'espaces compte comme vide
+    @ApiPropertyOptional()
+    @IsOptional()
+    @IsString()
+    justification?: string;
 }

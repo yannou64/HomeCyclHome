@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ControlerPaiementInterventionUseCase } from './controler-paiement-intervention.use-case';
 import type {
+    ControleAEnregistrer,
     EtatControle,
     IInterventionsRepository,
 } from '../repositories/interventions.repository.interface';
@@ -153,6 +154,116 @@ describe('US-01 Contrôler et corriger le paiement 2.0', () => {
         const reponse = await useCase.execute('int-1', correction());
 
         expect(repo.enregistrerControle).not.toHaveBeenCalled();
-        expect(reponse).toEqual({ paiementCorrige: false });
+        expect(reponse).toEqual({ paiementCorrige: false, cloturee: false });
+    });
+});
+
+describe('US-02 Clôturer une intervention 2.0', () => {
+    let useCase: ControlerPaiementInterventionUseCase;
+    let repo: {
+        trouverEtatControle: jest.Mock;
+        enregistrerControle: jest.Mock;
+    };
+
+    // Payée 40 € pour un prix figé de 59 € : il y a un écart de montant
+    const avecEcart = etatLu({
+        paiement: {
+            montant: 40,
+            mode: 'Carte bancaire',
+            date: instantDuJour('2027-03-01', 0),
+        },
+    });
+
+    beforeEach(() => {
+        jest.useFakeTimers({ now: MAINTENANT });
+        repo = {
+            trouverEtatControle: jest.fn().mockResolvedValue(etatLu()),
+            enregistrerControle: jest.fn().mockResolvedValue({ ok: true }),
+        };
+        useCase = new ControlerPaiementInterventionUseCase(
+            repo as unknown as IInterventionsRepository,
+        );
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    // Une clôture, sans correction par défaut (paiement de 59 € inchangé)
+    const cloture = (
+        p: Partial<ControlerPaiementInterventionDto['paiement']> = {},
+        justification?: string,
+    ): ControlerPaiementInterventionDto => ({
+        ...correction(p),
+        cloturer: true,
+        justification,
+    });
+
+    const erreurDe = async (dto: ControlerPaiementInterventionDto) => {
+        try {
+            await useCase.execute('int-1', dto);
+            return undefined;
+        } catch (err) {
+            return err as Error;
+        }
+    };
+    const codeDe = (err: unknown) =>
+        err instanceof ConflictException || err instanceof BadRequestException
+            ? (err.getResponse() as { code?: string }).code
+            : undefined;
+
+    it('CA03 — une clôture envoyée sur une intervention qui n’est pas Réalisée est refusée [RG3]', async () => {
+        for (const statut of ['Planifiee', 'EnConflit', 'Annulee'] as const) {
+            repo.trouverEtatControle.mockResolvedValue(etatLu({ statut }));
+
+            const err = await erreurDe(cloture());
+
+            expect(err).toBeInstanceOf(ConflictException);
+            expect(codeDe(err)).toBe('CLOTURE_IMPOSSIBLE');
+        }
+        expect(repo.enregistrerControle).not.toHaveBeenCalled();
+    });
+
+    it('CA07 — avec un écart de montant, une justification vide fait refuser la clôture par le serveur [RG8]', async () => {
+        repo.trouverEtatControle.mockResolvedValue(avecEcart);
+
+        // Absente, vide, ou faite d'espaces
+        for (const justification of [undefined, '', '   ']) {
+            const err = await erreurDe(cloture({ montant: 40 }, justification));
+
+            expect(err).toBeInstanceOf(BadRequestException);
+            expect(codeDe(err)).toBe('JUSTIFICATION_OBLIGATOIRE');
+        }
+        expect(repo.enregistrerControle).not.toHaveBeenCalled();
+    });
+
+    it('CA09 — un montant corrigé vers le prix figé et clôturé du même geste : l’écart se calcule sur le montant corrigé, aucune justification n’est exigée [RG8]', async () => {
+        repo.trouverEtatControle.mockResolvedValue(avecEcart);
+
+        // Payé 40 €, corrigé à 59 € = le prix figé, sans justification
+        const err = await erreurDe(cloture({ montant: 59 }));
+
+        expect(err).toBeUndefined();
+        // Correction et clôture partent ensemble, dans la même écriture
+        expect(repo.enregistrerControle).toHaveBeenCalledTimes(1);
+        const [ecrit] = repo.enregistrerControle.mock.calls[0] as [
+            ControleAEnregistrer,
+        ];
+        expect(ecrit.paiement?.montant).toBe(59);
+        expect(ecrit.cloture).toBeInstanceOf(Date);
+    });
+
+    it('CA11 — la date de clôture est celle du jour dans le fuseau d’exploitation [RG7]', async () => {
+        // 23h30 UTC le 10/03 : à Paris, on est déjà le 11/03
+        const reponse = await useCase.execute('int-1', cloture());
+
+        expect(repo.enregistrerControle).toHaveBeenCalledWith(
+            expect.objectContaining({
+                cloture: instantDuJour('2027-03-11', 0),
+                // Paiement inchangé : il n'est pas réécrit
+                paiement: null,
+            }),
+        );
+        expect(reponse).toEqual({ paiementCorrige: false, cloturee: true });
     });
 });

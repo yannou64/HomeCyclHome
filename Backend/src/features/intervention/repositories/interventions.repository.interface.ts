@@ -183,8 +183,13 @@ export type ControleAEnregistrer = {
     // Le paiement tel que le serveur l'a lu : il n'est remplacé que s'il
     // vaut encore exactement cela (écriture conditionnelle, RG13)
     paiementLu: PaiementAEcrire | null;
-    paiement: PaiementAEcrire; // le paiement corrigé (RG4)
-    entreeCommentaire: string; // la trace, déjà mise en forme (RG6)
+    // Le paiement corrigé (RG4) ; null s'il est inchangé : rien à réécrire
+    paiement: PaiementAEcrire | null;
+    // La date de clôture à poser (RG7) ; null si la case n'est pas cochée
+    cloture: Date | null;
+    // La trace, déjà mise en forme : correction, clôture et justification
+    // en une seule entrée (RG6, RG8, RG12, écart du 09/12/2026)
+    entreeCommentaire: string;
 };
 
 /**
@@ -327,9 +332,10 @@ export interface IInterventionsRepository {
     /** Statut, clôture, prix figé et paiement, ou null si inexistante. */
     trouverEtatControle(id: string): Promise<EtatControle | null>;
     /**
-     * Une seule transaction (RG13) : paiement remplacé et trace, seulement
-     * si l'intervention est encore Réalisée, non clôturée, et son paiement
-     * celui qui a été lu. `ok: false` : l'état a changé entre-temps.
+     * Une seule transaction (RG8, RG13) : paiement remplacé, date de clôture
+     * et trace, seulement si l'intervention est encore Réalisée, non
+     * clôturée, et son paiement celui qui a été lu. `ok: false` : l'état a
+     * changé entre-temps.
      */
     enregistrerControle(d: ControleAEnregistrer): Promise<{ ok: boolean }>;
     // --- Photos ---

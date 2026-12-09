@@ -1205,19 +1205,16 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
     async enregistrerControle(
         d: ControleAEnregistrer,
     ): Promise<{ ok: boolean }> {
-        const champs = {
-            montant_total: d.paiement.montant,
-            mode_paiement: d.paiement.mode,
-            date_paiement: d.paiement.date,
-        };
         try {
-            // Tout ou rien (RG13) : paiement et commentaire
+            // Tout ou rien (RG8, RG13) : paiement, clôture et commentaire
             await this.prisma.$transaction(async (tx) => {
                 // 1. Écriture conditionnelle sur l'intervention : encore
-                //    Réalisée et non clôturée (RG3, RG5). date_maj est
-                //    écrite pour que la ligne soit réellement modifiée : elle
-                //    reste verrouillée jusqu'à la fin de la transaction, et
-                //    une transition ou une clôture simultanée attend.
+                //    Réalisée et non clôturée (RG3, RG5). Elle pose la date
+                //    de clôture si la case est cochée (RG7) ; sinon date_maj
+                //    est écrite pour que la ligne soit réellement modifiée.
+                //    Dans les deux cas la ligne reste verrouillée jusqu'à la
+                //    fin de la transaction : une transition ou un autre
+                //    contrôle simultané attend, puis ne la trouve plus.
                 exigerLignesModifiees(
                     await tx.intervention.updateMany({
                         where: {
@@ -1225,7 +1222,9 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                             statut: 'Realisee',
                             date_cloture: null,
                         },
-                        data: { date_maj: new Date() },
+                        data: d.cloture
+                            ? { date_cloture: d.cloture }
+                            : { date_maj: new Date() },
                     }),
                 );
 
@@ -1233,7 +1232,13 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                 //    que le serveur a lu : un autre admin a pu le corriger
                 //    entre la lecture et l'écriture (RG13). Un seul paiement
                 //    par intervention (clé unique) : remplacé, jamais doublé.
-                if (d.paiementLu) {
+                //    Inchangé (clôture seule) : rien à écrire.
+                const champs = d.paiement && {
+                    montant_total: d.paiement.montant,
+                    mode_paiement: d.paiement.mode,
+                    date_paiement: d.paiement.date,
+                };
+                if (champs && d.paiementLu) {
                     exigerLignesModifiees(
                         await tx.paiement.updateMany({
                             where: {
@@ -1245,7 +1250,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                             data: champs,
                         }),
                     );
-                } else {
+                } else if (champs) {
                     // Aucun paiement lu (une Réalisée en a toujours un,
                     // RG5 de « Modifier le statut ») : s'il en est apparu
                     // un entre-temps, la clé unique refuse le second
@@ -1254,7 +1259,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                     });
                 }
 
-                // 3. Trace en tête du commentaire partagé (RG6)
+                // 3. Trace en tête du commentaire partagé (RG6, RG8, RG12)
                 exigerLignesModifiees({
                     count: await ajouterAuCommentaire(
                         tx,
