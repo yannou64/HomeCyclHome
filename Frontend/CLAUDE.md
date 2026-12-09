@@ -162,6 +162,14 @@ Ses valeurs viennent de la spec.
   `refusPhotos(fichiers, reste)` pour le message avant l'envoi. Les mêmes valeurs
   que la route photos du backend, qui les revérifie.
 
+**Espace technicien :** mobile d'abord, sans le carrousel ni le pied de page du
+site. Briques en place, à réutiliser par les écrans suivants :
+- cadre commun `technicien/components/EspaceTechnicien` (en-tête propre
+  `TechnicienHeader`, menu *Mes interventions* et *Déconnexion*) ;
+- « tirer pour actualiser » : `technicien/hooks/useTirerPourActualiser`
+  (écouteurs tactiles, sans dépendance) ;
+- liens Appeler, Mail, Itinéraire : `technicien/utils/liensContact`.
+
 **Styles inline :** seulement pour une valeur calculée à l'exécution (variable CSS,
 durée d'animation).
 
@@ -247,6 +255,9 @@ export function useAdminForfaits() {
 métier et la liste de messages du `ValidationPipe`. Quand le backend joint un code
 métier au refus (`{ message, code }`), `getApiErrorCode(err)` le lit pour que
 l'écran réagisse (retour au calendrier…) sans comparer de message.
+Un refus codé qui arrive au **chargement** d'une donnée (et non sur une action)
+est transformé en résultat par le loader, parce que `useAsyncData` ne garde
+d'une erreur qu'un texte fixe. Référence : `technicien/hooks/useFicheInterventionTechnicien`.
 
 **Effets et état (règle `react-hooks/set-state-in-effect`, imposée par le lint) :**
 - jamais de `setState` synchrone dans un `useEffect` ; un effet sert à se
@@ -304,6 +315,10 @@ incohérence entre maquette, wireframe du vault et design system.
 - **Responsive first** : mobile, puis desktop.
 - **Accessibilité** : attributs ARIA, HTML sémantique, focus visible.
 - **Variables d'environnement** préfixées `VITE_` ; jamais de clé API en dur.
+- **Heure affichée** : formatée par `Intl.DateTimeFormat` avec
+  `timeZone: 'Europe/Paris'` (le fuseau d'exploitation), jamais par `getHours()`.
+  Référence : `technicien/utils/formatInterventionTechnicien`.
+  `intervention/utils/formatIntervention` (client) sera corrigé quand on le touche.
 
 ---
 

@@ -221,7 +221,10 @@ jamais redéfinie ailleurs. **Modes de paiement** : `shared/domain/paiement.ts`,
 supervision** : `CONDITION_ONGLET` (`intervention/repositories/interventions.prisma.repository.ts`)
 définit une seule fois le contenu de *Conflits*, *Planifiés* et *À clôturer* ; les
 listes et les compteurs le lisent. L'alerte du tableau de bord le réutilise, sans
-redéfinir « en conflit » ni « à clôturer ».
+redéfinir « en conflit » ni « à clôturer ». **Fiche d'une intervention** :
+`findFicheIntervention` (repository des interventions) est la seule lecture
+d'une fiche, partagée par l'admin et le technicien ; chaque use case n'en
+renvoie que ce que son rôle voit.
 
 **Verrou de période.** Une transaction qui supprime ou remplace un ensemble de
 lignes que d'autres requêtes peuvent modifier en même temps (les créneaux d'une
