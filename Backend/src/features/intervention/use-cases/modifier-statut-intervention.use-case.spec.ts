@@ -162,7 +162,7 @@ describe("US-03 Annuler une intervention par l'admin 2.0", () => {
             expect.objectContaining({
                 statutAttendu: 'Planifiee',
                 nouveauStatut: 'Annulee',
-                libererBloc: true,
+                bloc: 'libere',
             }),
         );
     });

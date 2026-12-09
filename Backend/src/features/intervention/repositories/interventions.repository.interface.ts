@@ -132,6 +132,9 @@ export type DetailInterventionClient = InterventionClient & {
  */
 export type EtatTransition = EtatIntervention;
 
+/** Ce que devient le bloc d'une intervention qui change de statut. */
+export type SortDuBloc = 'conserve' | 'libere' | 'supprime';
+
 /** Tout ce que la transaction d'une transition écrit (RG10, RG11). */
 export type TransitionAAppliquer = {
     interventionId: string;
@@ -140,8 +143,12 @@ export type TransitionAAppliquer = {
     // En conflit vers Planifiée ou Réalisée : des créneaux doivent rester,
     // revérifiés sous verrou (écart E7 du 08/12/2026)
     exigerCreneaux: boolean;
-    // Annulée : le bloc redevient Libre, sauf un déplacement partagé (RG8)
-    libererBloc: boolean;
+    // Sort des créneaux du bloc, sauf un déplacement partagé, toujours
+    // gardé : `libere` (Annulée par l'admin, RG8 : ils redeviennent
+    // Libres), `supprime` (annulation par le technicien, RG8 de « Annuler
+    // une intervention ou signaler un problème » : supprimés, y compris
+    // ceux déjà passés) ou `conserve` (rien ne change)
+    bloc: SortDuBloc;
     // Réalisée : le paiement à écrire, ou à remplacer s'il existe (RG5)
     paiement?: PaiementAEcrire;
     entreeCommentaire: string; // trace déjà formatée

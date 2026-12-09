@@ -74,7 +74,7 @@ export class DeclarerInterventionRealiseeUseCase {
             nouveauStatut: 'Realisee',
             // Les créneaux ne bougent pas : rien à revérifier ni à libérer
             exigerCreneaux: false,
-            libererBloc: false,
+            bloc: 'conserve',
             // RG6, RG8 : le paiement du jour de Paris, enregistré à minuit
             // heure de Paris, dans la même transaction (CA04)
             paiement: {

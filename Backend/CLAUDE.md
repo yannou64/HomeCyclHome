@@ -207,8 +207,10 @@ l'adresse au lieu de la recevoir du client. **Libération d'un bloc** :
 `shared/domain/liberation-bloc.ts` — `creneauxALiberer(creneaux, interventionId)` :
 les créneaux d'intervention et les deux déplacements, sauf un déplacement partagé
 (le créneau au-delà est réservé par une autre intervention). Lue sous verrou par
-`libererBloc` (repository des interventions), partagée par l'annulation du client
-et celle de l'admin ; avec son `contexte` (interventions libérées ensemble,
+`traiterBloc` (repository des interventions), partagée par l'annulation du client
+et celle de l'admin, qui rendent le bloc *Libre*, et par celle du technicien, qui
+le supprime (champ `bloc` d'`appliquerTransition` : `conserve`, `libere` ou
+`supprime`) ; avec son `contexte` (interventions libérées ensemble,
 créneaux supprimés), par `libererPlage` (repository du planning).
 `interventionsTouchees(creneaux, dansLaPlage)` retrouve les interventions d'une
 plage, déplacements compris (un déplacement appartient au réservé contigu) ; lue

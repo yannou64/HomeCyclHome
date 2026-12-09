@@ -13,6 +13,7 @@ import type {
     InterventionClient,
     DetailInterventionClient,
     EtatTransition,
+    SortDuBloc,
     TransitionAAppliquer,
     SaisiePaiementLue,
     InterventionTechnicien,
@@ -690,7 +691,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                 );
 
                 // 2. Libération du bloc, s'il en a encore un (CA11)
-                await this.libererBloc(tx, d.interventionId);
+                await this.traiterBloc(tx, d.interventionId, 'libere');
 
                 // 3. Trace dans le commentaire partagé (RG8, CA12)
                 exigerLignesModifiees({
@@ -1098,10 +1099,11 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                     });
                 }
 
-                // 3. Annulée : le bloc redevient Libre, sauf un déplacement
-                //    partagé (RG8) ; sans créneau, rien à libérer
-                if (d.libererBloc) {
-                    await this.libererBloc(tx, d.interventionId);
+                // 3. Le bloc, sauf un déplacement partagé : Libre (Annulée
+                //    par l'admin, RG8) ou supprimé (annulation par le
+                //    technicien) ; sans créneau, rien à faire
+                if (d.bloc !== 'conserve') {
+                    await this.traiterBloc(tx, d.interventionId, d.bloc);
                 }
 
                 // 4. Réalisée : un seul paiement par intervention (clé unique
@@ -1168,15 +1170,20 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
     }
 
     /**
-     * Libère le bloc d'une intervention annulée, dans la transaction de
-     * l'appelant : ses créneaux d'intervention et ses deux déplacements
-     * redeviennent Libres, liens vidés, sauf un déplacement partagé avec une
-     * voisine (règle pure creneauxALiberer). Sans créneau, rien n'est fait.
-     * Partagée par l'annulation du client et celle de l'admin.
+     * Retire le bloc d'une intervention, dans la transaction de l'appelant :
+     * ses créneaux d'intervention et ses deux déplacements, sauf un
+     * déplacement partagé avec une voisine (règle pure creneauxALiberer),
+     * qui reste Déplacement. Sans créneau, rien n'est fait.
+     * - `libere` : ils redeviennent Libres, liens vidés (annulation du
+     *   client et de l'admin) ;
+     * - `supprime` : ils sont supprimés, y compris ceux déjà passés
+     *   (annulation par le technicien, indisponible : RG8 de « Annuler une
+     *   intervention ou signaler un problème »).
      */
-    private async libererBloc(
+    private async traiterBloc(
         tx: Prisma.TransactionClient,
         interventionId: string,
+        sort: Exclude<SortDuBloc, 'conserve'>,
     ): Promise<void> {
         const propres = await tx.creneau.findMany({
             where: { intervention_id: interventionId },
@@ -1225,14 +1232,22 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                 })),
                 interventionId,
             );
-            // Libres, et lien vers l'intervention vidé dans la même
-            // écriture (contrainte « lien créneau → intervention » de
-            // Refonte 2.0)
+            // Lus sous verrou : chacun doit être traité, sinon l'état a
+            // changé et la transaction est annulée
             exigerLignesModifiees(
-                await tx.creneau.updateMany({
-                    where: { id: { in: ids } },
-                    data: { statut: 'Libre', intervention_id: null },
-                }),
+                sort === 'supprime'
+                    ? // Supprimés : le technicien n'est pas disponible, ils
+                      // ne doivent pas redevenir réservables
+                      await tx.creneau.deleteMany({
+                          where: { id: { in: ids } },
+                      })
+                    : // Libres, et lien vers l'intervention vidé dans la même
+                      // écriture (contrainte « lien créneau → intervention »
+                      // de Refonte 2.0)
+                      await tx.creneau.updateMany({
+                          where: { id: { in: ids } },
+                          data: { statut: 'Libre', intervention_id: null },
+                      }),
                 ids.length,
             );
         }
