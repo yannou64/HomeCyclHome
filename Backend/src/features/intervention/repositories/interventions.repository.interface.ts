@@ -168,6 +168,26 @@ export type SaisiePaiementLue = {
 };
 
 /**
+ * Ce que le contrôle du paiement par l'admin lit (« (Admin) Contrôler le
+ * paiement et clôturer une intervention 2.0 ») : le statut et la clôture
+ * pour les refus (RG3, RG5), le prix figé et le paiement pour comparer.
+ */
+export type EtatControle = SaisiePaiementLue & {
+    statut: EtatIntervention['statut'];
+    cloturee: boolean; // date de clôture renseignée
+};
+
+/** Tout ce que la transaction du contrôle écrit (RG13 : tout ou rien). */
+export type ControleAEnregistrer = {
+    interventionId: string;
+    // Le paiement tel que le serveur l'a lu : il n'est remplacé que s'il
+    // vaut encore exactement cela (écriture conditionnelle, RG13)
+    paiementLu: PaiementAEcrire | null;
+    paiement: PaiementAEcrire; // le paiement corrigé (RG4)
+    entreeCommentaire: string; // la trace, déjà mise en forme (RG6)
+};
+
+/**
  * Ce que le contrôle d'une déclaration par le technicien lit (« (Technicien)
  * Déclarer une intervention réalisée 2.0 », RG1, RG2, RG3) : le
  * propriétaire, le statut, l'heure de début et le prix figé.
@@ -303,6 +323,15 @@ export interface IInterventionsRepository {
     appliquerTransition(d: TransitionAAppliquer): Promise<{ ok: boolean }>;
     /** Prix figé et paiement existant, ou null si l'intervention n'existe pas. */
     trouverSaisiePaiement(id: string): Promise<SaisiePaiementLue | null>;
+    // --- Contrôle du paiement et clôture (admin) ---
+    /** Statut, clôture, prix figé et paiement, ou null si inexistante. */
+    trouverEtatControle(id: string): Promise<EtatControle | null>;
+    /**
+     * Une seule transaction (RG13) : paiement remplacé et trace, seulement
+     * si l'intervention est encore Réalisée, non clôturée, et son paiement
+     * celui qui a été lu. `ok: false` : l'état a changé entre-temps.
+     */
+    enregistrerControle(d: ControleAEnregistrer): Promise<{ ok: boolean }>;
     // --- Photos ---
     /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
     trouverEtatPhotos(interventionId: string): Promise<{

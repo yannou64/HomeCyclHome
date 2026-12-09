@@ -33,6 +33,9 @@ import { ModifierStatutInterventionUseCase } from '../use-cases/modifier-statut-
 import { ModifierStatutInterventionDto } from '../dto/input/modifier-statut-intervention.dto';
 import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
 import { GetSaisiePaiementUseCase } from '../use-cases/get-saisie-paiement.use-case';
+import { ControlerPaiementInterventionUseCase } from '../use-cases/controler-paiement-intervention.use-case';
+import { ControlerPaiementInterventionDto } from '../dto/input/controler-paiement-intervention.dto';
+import { ControlePaiementResponseDto } from '../dto/output/controle-paiement-response.dto';
 import { SaisiePaiementResponseDto } from '../dto/output/saisie-paiement-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
@@ -52,6 +55,7 @@ export class AdminInterventionsController {
         private readonly getStatutsPermisUseCase: GetStatutsPermisUseCase,
         private readonly modifierStatutUseCase: ModifierStatutInterventionUseCase,
         private readonly getSaisiePaiementUseCase: GetSaisiePaiementUseCase,
+        private readonly controlerPaiementUseCase: ControlerPaiementInterventionUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -115,6 +119,21 @@ export class AdminInterventionsController {
         @Body() dto: ModifierStatutInterventionDto,
     ) {
         return this.modifierStatutUseCase.execute(id, dto);
+    }
+
+    // « Contrôler le paiement et clôturer » : un « Enregistrer » du bloc
+    // paiement (200) ; 409 si l'intervention n'est pas corrigeable ou a
+    // changé entre-temps (RG5, RG13)
+    @ApiOkResponse({
+        description: 'Paiement contrôlé',
+        type: ControlePaiementResponseDto,
+    })
+    @Patch(':id/controle')
+    controlerPaiement(
+        @Param('id') id: string,
+        @Body() dto: ControlerPaiementInterventionDto,
+    ) {
+        return this.controlerPaiementUseCase.execute(id, dto);
     }
 
     // Ajout au commentaire partagé (RG14) : 201, le commentaire à jour
