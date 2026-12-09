@@ -21,3 +21,27 @@ export type MesInterventionsTechnicien = {
     aujourdhui: InterventionTechnicien[];
     aVenir: InterventionTechnicien[];
 };
+
+// Réponse de GET /technicien/interventions/:id (US-02 « Ouvrir la fiche de mon
+// intervention 2.0 »)
+export type FicheInterventionTechnicien = {
+    id: string;
+    forfait: string;
+    zone: InterventionTechnicien['zone'];
+    client: { prenom: string; nom: string; telephone: string; email: string };
+    debut: string; // instant ISO
+    fin: string; // fin arrondie au créneau, calculée par l'API
+    adresse: {
+        numero: string | null;
+        rue: string;
+        codePostal: string;
+        ville: string;
+        latitude: number;
+        longitude: number;
+    };
+    cycle: { type: string; marque: string };
+    prix: number; // prix figé
+    commentaireClient: string | null; // null : emplacement masqué
+    photosClient: { id: string; url: string }[]; // [] : emplacement masqué
+    commentairePartage: string | null; // en entier, le plus récent en tête
+};

@@ -13,6 +13,7 @@ const CguPage = lazy(() => import('../pages/CguPage'));
 const ConfidentialitePage = lazy(() => import('../pages/ConfidentialitePage'));
 const InterventionsPage = lazy(() => import('../pages/InterventionsPage'));
 const TechnicienPage = lazy(() => import('../pages/TechnicienPage'));
+const TechnicienFichePage = lazy(() => import('../pages/TechnicienFichePage'));
 
 function App() {
     return (
@@ -44,6 +45,14 @@ function App() {
                     element={
                         <ProtectedRoute roles={['technicien']}>
                             <TechnicienPage />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/technicien/interventions/:id"
+                    element={
+                        <ProtectedRoute roles={['technicien']}>
+                            <TechnicienFichePage />
                         </ProtectedRoute>
                     }
                 />

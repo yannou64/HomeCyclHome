@@ -1,0 +1,107 @@
+@use '../../../../app/styles/index' as *;
+
+.fiche {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+}
+
+// « ← Retour » en haut à gauche, au-dessus du titre (règles d'interface)
+.retour {
+    align-self: flex-start;
+    font-size: $font-size-body;
+    color: $color-text-label;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.tete {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.forfait {
+    @include text-h1;
+    margin: 0;
+}
+
+.zone {
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+}
+
+.client {
+    margin: 0;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+}
+
+.quand {
+    margin: 0;
+    font-size: $font-size-body;
+
+    &::first-line {
+        text-transform: capitalize;
+    }
+}
+
+// Libellé de lecture au-dessus de sa valeur : 16 px, $color-text-label
+.infos {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    margin: 0;
+
+    dt {
+        color: $color-text-label;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.bloc {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.blocTitre {
+    margin: 0;
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+}
+
+.texte {
+    margin: 0;
+    white-space: pre-line; // garde les retours à la ligne du client
+}
+
+.entrees {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        padding-bottom: 4px;
+        border-bottom: 1px solid $color-border;
+    }
+}
+
+.message {
+    margin: 0;
+    color: $color-text-label;
+}
+
+.erreur {
+    margin: 0;
+    color: $color-error;
+}

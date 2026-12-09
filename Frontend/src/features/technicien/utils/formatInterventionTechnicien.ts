@@ -28,3 +28,21 @@ export function heureCourte(iso: string): string {
     // Intl donne « 09:00 » : on adopte la notation française du wireframe
     return formatHeure.format(new Date(iso)).replace(':', 'h');
 }
+
+const formatJourLong = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: FUSEAU,
+});
+
+/** « mardi 2 juin 2026 » (fiche) */
+export function jourLong(iso: string): string {
+    return formatJourLong.format(new Date(iso));
+}
+
+/** « 59,00 € » */
+export function prixEnEuros(prix: number): string {
+    return prix.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+}

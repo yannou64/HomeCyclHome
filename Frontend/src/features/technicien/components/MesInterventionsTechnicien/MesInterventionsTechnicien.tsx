@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useMesInterventionsTechnicien } from '../../hooks/useMesInterventionsTechnicien';
 import { useTirerPourActualiser } from '../../hooks/useTirerPourActualiser';
 import type { InterventionTechnicien } from '../../types/technicienIntervention.types';
@@ -21,6 +22,7 @@ export function MesInterventionsTechnicien() {
     const { sections, isLoading, error, reload } =
         useMesInterventionsTechnicien();
     const { distance, pret } = useTirerPourActualiser(reload);
+    const refus = messageDeRetour(useLocation().state);
 
     // Indicateur du geste : il descend avec le doigt (valeur calculée à
     // l'exécution : variable CSS en style inline)
@@ -73,6 +75,12 @@ export function MesInterventionsTechnicien() {
         <div className={styles.wrapper}>
             {indicateur}
             <h1 className={styles.titre}>Mes interventions</h1>
+            {/* CA02 : la fiche demandée n'était plus planifiée */}
+            {refus && (
+                <p className={styles.erreur} role="alert">
+                    {refus}
+                </p>
+            )}
             {/* Une actualisation qui échoue garde la liste précédente */}
             {error && <p className={styles.erreur}>{error}</p>}
 
@@ -105,4 +113,16 @@ export function MesInterventionsTechnicien() {
             )}
         </div>
     );
+}
+
+// Message transmis par la fiche quand elle renvoie à la liste (CA02).
+// L'état de navigation est de type inconnu : on le vérifie au lieu de le
+// transtyper.
+function messageDeRetour(state: unknown): string | null {
+    return typeof state === 'object' &&
+        state !== null &&
+        'message' in state &&
+        typeof state.message === 'string'
+        ? state.message
+        : null;
 }
