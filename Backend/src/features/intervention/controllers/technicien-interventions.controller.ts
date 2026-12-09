@@ -26,6 +26,8 @@ import { GetTechnicienInterventionDetailUseCase } from '../use-cases/get-technic
 import { InterventionTechnicienDetailResponseDto } from '../dto/output/technicien-intervention-detail-response.dto';
 import { GetSaisieDeclarationUseCase } from '../use-cases/get-saisie-declaration.use-case';
 import { VerifierDeclarationUseCase } from '../use-cases/verifier-declaration.use-case';
+import { DeclarerInterventionRealiseeUseCase } from '../use-cases/declarer-intervention-realisee.use-case';
+import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
 import { SaisieDeclarationResponseDto } from '../dto/output/saisie-declaration-response.dto';
 import { DeclarerInterventionRealiseeDto } from '../dto/input/declarer-intervention-realisee.dto';
 
@@ -48,6 +50,7 @@ export class TechnicienInterventionsController {
         private readonly getTechnicienInterventionDetailUseCase: GetTechnicienInterventionDetailUseCase,
         private readonly getSaisieDeclarationUseCase: GetSaisieDeclarationUseCase,
         private readonly verifierDeclarationUseCase: VerifierDeclarationUseCase,
+        private readonly declarerInterventionRealiseeUseCase: DeclarerInterventionRealiseeUseCase,
     ) {}
 
     // US-01 : le technicien est celui de la session, jamais un paramètre
@@ -109,5 +112,26 @@ export class TechnicienInterventionsController {
     ): Promise<void> {
         const { userId } = req.user as { userId: string };
         return this.verifierDeclarationUseCase.execute(id, userId);
+    }
+
+    // Déclarer réalisée, US-02 : la saisie confirmée. Mêmes contrôles que
+    // la vérification, puis statut, paiement et trace en une transaction.
+    // 409 INTERVENTION_NON_PLANIFIEE si l'admin l'a modifiée entre-temps.
+    // 200 et non 201 : une action sur une intervention existante.
+    @ApiOperation({ summary: 'Déclarer une de mes interventions réalisée' })
+    @ApiOkResponse({ type: StatutModifieResponseDto })
+    @Post(':id/declaration')
+    @HttpCode(200)
+    declarer(
+        @Req() req: Request,
+        @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+        @Body() dto: DeclarerInterventionRealiseeDto,
+    ): Promise<StatutModifieResponseDto> {
+        const { userId } = req.user as { userId: string };
+        return this.declarerInterventionRealiseeUseCase.execute(
+            id,
+            userId,
+            dto,
+        );
     }
 }

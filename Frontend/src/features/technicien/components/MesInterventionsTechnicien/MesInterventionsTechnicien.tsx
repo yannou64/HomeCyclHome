@@ -22,7 +22,7 @@ export function MesInterventionsTechnicien() {
     const { sections, isLoading, error, reload } =
         useMesInterventionsTechnicien();
     const { distance, pret } = useTirerPourActualiser(reload);
-    const refus = messageDeRetour(useLocation().state);
+    const retour = messageDeRetour(useLocation().state);
 
     // Indicateur du geste : il descend avec le doigt (valeur calculée à
     // l'exécution : variable CSS en style inline)
@@ -75,10 +75,17 @@ export function MesInterventionsTechnicien() {
         <div className={styles.wrapper}>
             {indicateur}
             <h1 className={styles.titre}>Mes interventions</h1>
-            {/* CA02 : la fiche demandée n'était plus planifiée */}
-            {refus && (
-                <p className={styles.erreur} role="alert">
-                    {refus}
+            {/* Message transmis par l'écran précédent : un refus (la fiche
+                n'était plus planifiée, CA02) ou un succès (« Intervention
+                déclarée », RG9 de « Déclarer une intervention réalisée ») */}
+            {retour && (
+                <p
+                    className={
+                        retour.succes ? styles.confirmation : styles.erreur
+                    }
+                    role={retour.succes ? 'status' : 'alert'}
+                >
+                    {retour.texte}
                 </p>
             )}
             {/* Une actualisation qui échoue garde la liste précédente */}
@@ -115,14 +122,22 @@ export function MesInterventionsTechnicien() {
     );
 }
 
-// Message transmis par la fiche quand elle renvoie à la liste (CA02).
-// L'état de navigation est de type inconnu : on le vérifie au lieu de le
-// transtyper.
-function messageDeRetour(state: unknown): string | null {
-    return typeof state === 'object' &&
-        state !== null &&
-        'message' in state &&
-        typeof state.message === 'string'
-        ? state.message
-        : null;
+// Message transmis par l'écran qui renvoie à la liste : `{ message }` pour
+// un refus, `{ message, succes: true }` pour un succès. L'état de
+// navigation est de type inconnu : on le vérifie au lieu de le transtyper.
+function messageDeRetour(
+    state: unknown,
+): { texte: string; succes: boolean } | null {
+    if (
+        typeof state !== 'object' ||
+        state === null ||
+        !('message' in state) ||
+        typeof state.message !== 'string'
+    ) {
+        return null;
+    }
+    return {
+        texte: state.message,
+        succes: 'succes' in state && state.succes === true,
+    };
 }

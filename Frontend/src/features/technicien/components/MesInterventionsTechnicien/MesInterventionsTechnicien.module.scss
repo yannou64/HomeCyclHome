@@ -63,3 +63,13 @@
     margin: 0;
     color: $color-error;
 }
+
+// Message de succès : pas encore de jeton $color-success, fond
+// $color-myGreen et texte $color-text-primary en attendant (Frontend/CLAUDE.md)
+.confirmation {
+    margin: 0;
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-md;
+    background-color: $color-myGreen;
+    color: $color-text-primary;
+}

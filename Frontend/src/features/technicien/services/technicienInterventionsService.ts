@@ -41,4 +41,12 @@ export const technicienInterventionsService = {
             payload,
         );
     },
+
+    /** Déclare l'intervention réalisée : statut, paiement et trace. */
+    async declarer(id: string, payload: DeclarationPayload): Promise<void> {
+        await apiClient.post(
+            `/technicien/interventions/${id}/declaration`,
+            payload,
+        );
+    },
 };

@@ -70,9 +70,6 @@ export function FicheInterventionTechnicien({
                 debut={f.debut}
                 fin={f.fin}
                 onAnnuler={() => setDeclaration(false)}
-                // US-02 « Confirmer la déclaration 2.0 » : ouvrira la
-                // confirmation courte
-                onVerifiee={() => {}}
             />
         );
     }
