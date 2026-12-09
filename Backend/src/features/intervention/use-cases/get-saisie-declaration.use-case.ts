@@ -43,21 +43,20 @@ export function refusDebutDeclaration(
 }
 
 /**
- * Contrôles d'une déclaration par le technicien, communs à la saisie, à la
- * vérification et à la déclaration (le serveur ne fait pas confiance à
- * l'écran). Le rôle est contrôlé par le guard ; ici, dans cet ordre :
+ * Contrôles d'une action du technicien sur son intervention, communs à la
+ * déclaration et à l'annulation ou au signalement (le serveur ne fait pas
+ * confiance à l'écran). Le rôle est contrôlé par le guard ; ici, dans cet
+ * ordre :
  *  1. l'existence : 404 ;
- *  2. le propriétaire : 403 (RG1, CA01). Avant le statut : on ne dit rien
- *     de l'intervention d'un collègue ;
- *  3. le statut Planifiée : 409 INTERVENTION_NON_PLANIFIEE (RG1, CA02),
- *     le code que l'écran lit déjà pour revenir à la liste ;
- *  4. l'heure de début : 409 DEBUT_NON_PASSE (RG2, CA04).
+ *  2. le propriétaire : 403 (RG1 des deux cas d'utilisation). Avant le
+ *     statut : on ne dit rien de l'intervention d'un collègue ;
+ *  3. le statut Planifiée : 409 INTERVENTION_NON_PLANIFIEE (RG1), le code
+ *     que l'écran lit déjà pour revenir à la liste.
  * Renvoie l'état lu, garanti non nul, pour la suite du use case.
  */
-export function controlerDeclaration(
+export function controlerInterventionDuTechnicien(
     etat: EtatDeclaration | null,
     technicienId: string,
-    maintenant: Date,
 ): EtatDeclaration {
     if (!etat) throw new NotFoundException('Intervention introuvable.');
     if (etat.technicienId !== technicienId) {
@@ -72,6 +71,22 @@ export function controlerDeclaration(
             code: 'INTERVENTION_NON_PLANIFIEE',
         });
     }
+    return etat;
+}
+
+/**
+ * Contrôles d'une déclaration par le technicien, communs à la saisie, à la
+ * vérification et à la déclaration : ceux de toute action du technicien
+ * (CA01, CA02), puis l'heure de début, propre à la déclaration :
+ * 409 DEBUT_NON_PASSE (RG2, CA04). L'annulation et le signalement, eux,
+ * sont possibles à tout moment.
+ */
+export function controlerDeclaration(
+    etatLu: EtatDeclaration | null,
+    technicienId: string,
+    maintenant: Date,
+): EtatDeclaration {
+    const etat = controlerInterventionDuTechnicien(etatLu, technicienId);
     const refus = refusDebutDeclaration(etat.datePrevue, maintenant);
     if (refus) throw new ConflictException(refus);
     return etat;

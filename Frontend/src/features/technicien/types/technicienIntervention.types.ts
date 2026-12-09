@@ -63,3 +63,13 @@ export type DeclarationPayload = {
     mode?: string;
     commentaire?: string;
 };
+
+// Les deux actions du technicien qui mettent l'intervention en conflit
+// (« Annuler une intervention ou signaler un problème 2.0 »)
+export type ActionTechnicien = 'annulation' | 'signalement';
+
+// Corps de l'annulation ou du signalement : l'action et son motif
+export type MiseEnConflitPayload = {
+    action: ActionTechnicien;
+    motif: string;
+};

@@ -23,6 +23,7 @@ import { GetTechnicienInterventionDetailUseCase } from './use-cases/get-technici
 import { GetSaisieDeclarationUseCase } from './use-cases/get-saisie-declaration.use-case';
 import { VerifierDeclarationUseCase } from './use-cases/verifier-declaration.use-case';
 import { DeclarerInterventionRealiseeUseCase } from './use-cases/declarer-intervention-realisee.use-case';
+import { MettreInterventionEnConflitUseCase } from './use-cases/mettre-intervention-en-conflit.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
@@ -59,6 +60,7 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetSaisieDeclarationUseCase,
         VerifierDeclarationUseCase,
         DeclarerInterventionRealiseeUseCase,
+        MettreInterventionEnConflitUseCase,
     ],
 })
 export class InterventionModule {}

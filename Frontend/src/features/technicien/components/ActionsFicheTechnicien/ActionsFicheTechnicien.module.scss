@@ -8,3 +8,20 @@
     padding-top: $spacing-sm;
     border-top: 1px solid $color-border;
 }
+
+// Bouton secondaire, pleine largeur comme l'action principale (même forme
+// que « Annuler » de la déclaration, recopiée : composes impossible entre
+// deux modules)
+.secondaire {
+    background: none;
+    border: 1px solid $color-border;
+    color: $color-text-label;
+    padding: 8px 16px;
+    border-radius: $radius-sm;
+    font-size: $font-size-body;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $color-text-label;
+    }
+}

@@ -1,0 +1,107 @@
+@use '../../../../app/styles/index' as *;
+
+// Écran affiché à la place de la fiche (même gabarit que DeclarationPaiement)
+.ecran {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+.titre {
+    @include text-h1;
+    margin: 0;
+}
+
+.sousTitre {
+    margin: 0;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+}
+
+.aide {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+// Couleur d'avertissement (Frontend/CLAUDE.md, couleurs d'état)
+.avertissement {
+    margin: 0;
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-sm;
+    font-size: $font-size-body;
+    color: $color-warning;
+    background-color: $color-warning-bg;
+}
+
+.formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+// Champ à saisir : libellé de formulaire 12 px au-dessus
+// (même forme que FormulairePaiement)
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.label {
+    font-size: $font-size-label;
+    color: $color-text-label;
+}
+
+// 16 px au moins : sous 16 px, Safari iOS zoome sur le champ touché
+.input {
+    background-color: white;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    padding: 9px $spacing-sm;
+    width: 100%;
+    resize: none;
+
+    &:focus {
+        outline: none;
+        border-color: $color-myOrange;
+    }
+}
+
+// Compteur sous le champ, aligné à droite
+.compteur {
+    align-self: flex-end;
+    font-size: $font-size-caption;
+    color: $color-text-label;
+}
+
+.error {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-error;
+}
+
+// « Retour » à gauche, bouton principal à droite (règles d'interface)
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-sm;
+}
+
+// Bouton secondaire : même forme que « Annuler » de la déclaration
+.retour {
+    background: none;
+    border: 1px solid $color-border;
+    color: $color-text-label;
+    padding: 8px 16px;
+    border-radius: $radius-sm;
+    font-size: $font-size-body;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        border-color: $color-text-label;
+    }
+}

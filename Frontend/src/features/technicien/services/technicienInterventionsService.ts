@@ -3,6 +3,7 @@ import type {
     DeclarationPayload,
     FicheInterventionTechnicien,
     MesInterventionsTechnicien,
+    MiseEnConflitPayload,
     SaisieDeclaration,
 } from '../types/technicienIntervention.types';
 
@@ -46,6 +47,17 @@ export const technicienInterventionsService = {
     async declarer(id: string, payload: DeclarationPayload): Promise<void> {
         await apiClient.post(
             `/technicien/interventions/${id}/declaration`,
+            payload,
+        );
+    },
+
+    /** Annule l'intervention ou signale un problème : elle passe En conflit. */
+    async mettreEnConflit(
+        id: string,
+        payload: MiseEnConflitPayload,
+    ): Promise<void> {
+        await apiClient.post(
+            `/technicien/interventions/${id}/conflit`,
             payload,
         );
     },
