@@ -10,6 +10,10 @@ interface MobileMenuProps {
     navLinks: NavLinkItem[];
     onLogout?: () => void;
     isAuthenticated: boolean;
+    /** Liens légaux sous la navigation (site public) ; absents de l'espace technicien */
+    liensLegaux?: boolean;
+    /** Destination du logo : l'accueil du site, ou celui de l'espace technicien */
+    accueil?: string;
 }
 
 const LEGAL_LINKS: NavLinkItem[] = [
@@ -24,6 +28,8 @@ export function MobileMenu({
     navLinks,
     onLogout,
     isAuthenticated,
+    liensLegaux = true,
+    accueil = '/',
 }: MobileMenuProps) {
     return (
         <>
@@ -43,7 +49,7 @@ export function MobileMenu({
             >
                 {/* En-tête du drawer : logo + bouton fermer */}
                 <div className={styles.drawerHeader}>
-                    <Link to="/" onClick={onClose}>
+                    <Link to={accueil} onClick={onClose}>
                         <img
                             src={logoMiniRondWhite}
                             alt="HomeCycl'Home"
@@ -82,7 +88,7 @@ export function MobileMenu({
                                         : styles.navLink
                                 }
                                 onClick={onClose}
-                                end={link.to === '/'}
+                                end={link.to === '/' || link.to === accueil}
                             >
                                 {link.label}
                             </NavLink>
@@ -103,22 +109,26 @@ export function MobileMenu({
                     )}
                 </ul>
 
-                <div className={styles.separator} />
+                {liensLegaux && (
+                    <>
+                        <div className={styles.separator} />
 
-                {/* Liens légaux */}
-                <ul className={styles.legalList}>
-                    {LEGAL_LINKS.map((link) => (
-                        <li key={link.to}>
-                            <Link
-                                to={link.to}
-                                className={styles.legalLink}
-                                onClick={onClose}
-                            >
-                                {link.label}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
+                        {/* Liens légaux */}
+                        <ul className={styles.legalList}>
+                            {LEGAL_LINKS.map((link) => (
+                                <li key={link.to}>
+                                    <Link
+                                        to={link.to}
+                                        className={styles.legalLink}
+                                        onClick={onClose}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
             </nav>
         </>
     );
