@@ -16,6 +16,7 @@ import type {
     TransitionAAppliquer,
     SaisiePaiementLue,
     InterventionTechnicien,
+    EtatDeclaration,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -709,6 +710,30 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
     }
 
     // --- Suivi par le client ---
+
+    // --- Déclaration par le technicien ---
+
+    async trouverEtatDeclaration(id: string): Promise<EtatDeclaration | null> {
+        // Lecture légère : ce que les contrôles d'accès lisent, et le prix
+        // figé que l'écran affiche (RG1, RG2, RG3)
+        const i = await this.prisma.intervention.findUnique({
+            where: { id },
+            select: {
+                technicien_id: true,
+                statut: true,
+                date_prevue: true,
+                historique_prix: { select: { montant: true } },
+            },
+        });
+        if (!i) return null;
+        return {
+            technicienId: i.technicien_id,
+            statut: i.statut,
+            datePrevue: i.date_prevue,
+            // Decimal de Prisma → nombre (montants au centime)
+            prixFige: Number(i.historique_prix.montant),
+        };
+    }
 
     async listerPlanifieesDuTechnicien(
         technicienId: string,

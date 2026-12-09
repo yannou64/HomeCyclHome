@@ -168,7 +168,12 @@ site. Briques en place, à réutiliser par les écrans suivants :
   `TechnicienHeader`, menu *Mes interventions* et *Déconnexion*) ;
 - « tirer pour actualiser » : `technicien/hooks/useTirerPourActualiser`
   (écouteurs tactiles, sans dépendance) ;
-- liens Appeler, Mail, Itinéraire : `technicien/utils/liensContact`.
+- liens Appeler, Mail, Itinéraire : `technicien/utils/liensContact` ;
+- saisie d'un montant au clavier du téléphone (virgule, deux décimales au
+  plus, champ texte en `inputMode="decimal"`) : `technicien/utils/montantSaisi` ;
+- retour à la liste avec un message : `navigate('/technicien', { state: {
+  message } })` pour un refus, `{ message, succes: true }` pour un succès ;
+  la liste l'affiche en erreur ou en confirmation.
 
 **Styles inline :** seulement pour une valeur calculée à l'exécution (variable CSS,
 durée d'animation).

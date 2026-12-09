@@ -44,4 +44,22 @@ export type FicheInterventionTechnicien = {
     commentaireClient: string | null; // null : emplacement masqué
     photosClient: { id: string; url: string }[]; // [] : emplacement masqué
     commentairePartage: string | null; // en entier, le plus récent en tête
+    // « Déclarer une intervention réalisée » : vrai dès que le début est
+    // passé, calculé par l'API (RG2) ; active le bouton « Déclarer réalisée »
+    declarable: boolean;
+};
+
+// Réponse de GET /technicien/interventions/:id/declaration (US-01 « Saisir
+// le paiement de l'intervention 2.0 »)
+export type SaisieDeclaration = {
+    prix: number; // prix figé, affiché en lecture seule et prérempli
+    modesPaiement: string[]; // l'énumération fixe, dans son ordre
+};
+
+// Corps de la vérification et de la déclaration. Champs absents laissés au
+// serveur, qui renvoie le message précis (CA11, CA12).
+export type DeclarationPayload = {
+    montant?: number;
+    mode?: string;
+    commentaire?: string;
 };

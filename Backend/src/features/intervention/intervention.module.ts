@@ -20,6 +20,9 @@ import { GetSaisiePaiementUseCase } from './use-cases/get-saisie-paiement.use-ca
 import { TechnicienInterventionsController } from './controllers/technicien-interventions.controller';
 import { GetTechnicienInterventionsUseCase } from './use-cases/get-technicien-interventions.use-case';
 import { GetTechnicienInterventionDetailUseCase } from './use-cases/get-technicien-intervention-detail.use-case';
+import { GetSaisieDeclarationUseCase } from './use-cases/get-saisie-declaration.use-case';
+import { VerifierDeclarationUseCase } from './use-cases/verifier-declaration.use-case';
+import { DeclarerInterventionRealiseeUseCase } from './use-cases/declarer-intervention-realisee.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
@@ -53,6 +56,9 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetSaisiePaiementUseCase,
         GetTechnicienInterventionsUseCase,
         GetTechnicienInterventionDetailUseCase,
+        GetSaisieDeclarationUseCase,
+        VerifierDeclarationUseCase,
+        DeclarerInterventionRealiseeUseCase,
     ],
 })
 export class InterventionModule {}

@@ -1,0 +1,10 @@
+@use '../../../../app/styles/index' as *;
+
+// Séparées du contenu de la fiche, en bas
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}

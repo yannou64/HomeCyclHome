@@ -10,6 +10,7 @@ import {
     INTERVENTIONS_REPO,
     type IInterventionsRepository,
 } from '../repositories/interventions.repository.interface';
+import { refusDebutDeclaration } from './get-saisie-declaration.use-case';
 import type { InterventionTechnicienDetailResponseDto } from '../dto/output/technicien-intervention-detail-response.dto';
 
 /**
@@ -71,6 +72,9 @@ export class GetTechnicienInterventionDetailUseCase {
             commentaireClient: f.commentaireClient,
             photosClient: f.photosClient,
             commentairePartage: f.commentairePartage,
+            // Sienne et Planifiée sont déjà garanties plus haut : reste
+            // l'heure de début (RG2 de « Déclarer une intervention réalisée »)
+            declarable: refusDebutDeclaration(debut, new Date()) === null,
         };
     }
 }

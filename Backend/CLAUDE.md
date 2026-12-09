@@ -216,8 +216,11 @@ par l'aperçu et la libération du planning. **Transitions de statut** :
 `shared/domain/transitions-intervention.ts` — `refusTransition` (raison et code du
 refus), `statutsPermis` qui en découle, `exigencesTransition`. Lue par la route des
 statuts permis, `ModifierStatutInterventionUseCase` et les actions de la fiche ;
-jamais redéfinie ailleurs. **Modes de paiement** : `shared/domain/paiement.ts`,
-`MODES_PAIEMENT`, l'énumération de Refonte 2.0. **Onglets de la
+jamais redéfinie ailleurs. La déclaration du technicien la lit aussi
+(`controlerDeclaration` et `refusDebutDeclaration`, dans
+`intervention/use-cases/get-saisie-declaration.use-case.ts`) et écrit par
+`appliquerTransition`, la transaction de l'admin. **Modes de paiement** :
+`shared/domain/paiement.ts`, `MODES_PAIEMENT`, l'énumération de Refonte 2.0. **Onglets de la
 supervision** : `CONDITION_ONGLET` (`intervention/repositories/interventions.prisma.repository.ts`)
 définit une seule fois le contenu de *Conflits*, *Planifiés* et *À clôturer* ; les
 listes et les compteurs le lisent. L'alerte du tableau de bord le réutilise, sans

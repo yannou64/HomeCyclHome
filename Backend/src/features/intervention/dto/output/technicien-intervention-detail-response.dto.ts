@@ -97,4 +97,10 @@ export class InterventionTechnicienDetailResponseDto {
     // comprises, le plus récent en tête (tel qu'il est stocké)
     @ApiProperty({ nullable: true, type: String })
     commentairePartage!: string | null;
+
+    // « (Technicien) Déclarer une intervention réalisée 2.0 », RG2 : vrai
+    // dès que l'heure de début est passée. L'écran active « Déclarer
+    // réalisée » d'après ce champ, sans comparer lui-même les heures.
+    @ApiProperty()
+    declarable!: boolean;
 }
