@@ -1283,6 +1283,48 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
         }
     }
 
+    async retirerCloture(d: {
+        interventionId: string;
+        entreeCommentaire: string;
+    }): Promise<{ ok: boolean }> {
+        try {
+            // Tout ou rien (RG13) : date de clôture et commentaire
+            await this.prisma.$transaction(async (tx) => {
+                // 1. Écriture conditionnelle : la date n'est vidée que si
+                //    l'intervention est encore Réalisée et clôturée (RG11).
+                //    De deux décochages simultanés, le second attend le
+                //    verrou de la ligne, puis ne la trouve plus clôturée :
+                //    0 ligne, refusé (RG13).
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: {
+                            id: d.interventionId,
+                            statut: 'Realisee',
+                            date_cloture: { not: null },
+                        },
+                        data: { date_cloture: null },
+                    }),
+                );
+
+                // 2. Trace en tête du commentaire partagé (RG12). Le texte
+                //    déjà écrit, justification comprise, n'est jamais
+                //    réécrit (RG8)
+                exigerLignesModifiees({
+                    count: await ajouterAuCommentaire(
+                        tx,
+                        d.interventionId,
+                        d.entreeCommentaire,
+                    ),
+                });
+            });
+            return { ok: true };
+        } catch (err) {
+            // Non clôturée, ou déjà rouverte entre-temps
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            throw err;
+        }
+    }
+
     /**
      * Retire le bloc d'une intervention, dans la transaction de l'appelant :
      * ses créneaux d'intervention et ses deux déplacements, sauf un

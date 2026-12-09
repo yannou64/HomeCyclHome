@@ -25,6 +25,7 @@ import { VerifierDeclarationUseCase } from './use-cases/verifier-declaration.use
 import { DeclarerInterventionRealiseeUseCase } from './use-cases/declarer-intervention-realisee.use-case';
 import { MettreInterventionEnConflitUseCase } from './use-cases/mettre-intervention-en-conflit.use-case';
 import { ControlerPaiementInterventionUseCase } from './use-cases/controler-paiement-intervention.use-case';
+import { RouvrirInterventionUseCase } from './use-cases/rouvrir-intervention.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
@@ -63,6 +64,7 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         DeclarerInterventionRealiseeUseCase,
         MettreInterventionEnConflitUseCase,
         ControlerPaiementInterventionUseCase,
+        RouvrirInterventionUseCase,
     ],
 })
 export class InterventionModule {}

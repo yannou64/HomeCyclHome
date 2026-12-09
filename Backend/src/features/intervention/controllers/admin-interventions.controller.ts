@@ -1,7 +1,10 @@
 import {
     Body,
     Controller,
+    Delete,
     Get,
+    HttpCode,
+    HttpStatus,
     Param,
     Patch,
     Post,
@@ -11,6 +14,7 @@ import {
 import {
     ApiCookieAuth,
     ApiCreatedResponse,
+    ApiNoContentResponse,
     ApiOkResponse,
     ApiTags,
 } from '@nestjs/swagger';
@@ -34,6 +38,7 @@ import { ModifierStatutInterventionDto } from '../dto/input/modifier-statut-inte
 import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
 import { GetSaisiePaiementUseCase } from '../use-cases/get-saisie-paiement.use-case';
 import { ControlerPaiementInterventionUseCase } from '../use-cases/controler-paiement-intervention.use-case';
+import { RouvrirInterventionUseCase } from '../use-cases/rouvrir-intervention.use-case';
 import { ControlerPaiementInterventionDto } from '../dto/input/controler-paiement-intervention.dto';
 import { ControlePaiementResponseDto } from '../dto/output/controle-paiement-response.dto';
 import { SaisiePaiementResponseDto } from '../dto/output/saisie-paiement-response.dto';
@@ -56,6 +61,7 @@ export class AdminInterventionsController {
         private readonly modifierStatutUseCase: ModifierStatutInterventionUseCase,
         private readonly getSaisiePaiementUseCase: GetSaisiePaiementUseCase,
         private readonly controlerPaiementUseCase: ControlerPaiementInterventionUseCase,
+        private readonly rouvrirUseCase: RouvrirInterventionUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -134,6 +140,15 @@ export class AdminInterventionsController {
         @Body() dto: ControlerPaiementInterventionDto,
     ) {
         return this.controlerPaiementUseCase.execute(id, dto);
+    }
+
+    // « Contrôler le paiement et clôturer », US-03 : décocher la clôture
+    // (204) ; 409 si l'intervention n'est pas, ou plus, clôturée (RG11, RG13)
+    @ApiNoContentResponse({ description: 'Clôture retirée' })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Delete(':id/cloture')
+    async rouvrir(@Param('id') id: string): Promise<void> {
+        await this.rouvrirUseCase.execute(id);
     }
 
     // Ajout au commentaire partagé (RG14) : 201, le commentaire à jour

@@ -338,6 +338,16 @@ export interface IInterventionsRepository {
      * changé entre-temps.
      */
     enregistrerControle(d: ControleAEnregistrer): Promise<{ ok: boolean }>;
+    /**
+     * Une seule transaction (RG11, RG13) : date de clôture vidée et trace,
+     * seulement si l'intervention est encore Réalisée et clôturée. Aucune
+     * lecture avant : `ok: false` couvre « inexistante », « non clôturée »
+     * et « déjà rouverte entre-temps ».
+     */
+    retirerCloture(d: {
+        interventionId: string;
+        entreeCommentaire: string;
+    }): Promise<{ ok: boolean }>;
     // --- Photos ---
     /** Propriétaire, statut et nombre de photos déjà jointes, ou null. */
     trouverEtatPhotos(interventionId: string): Promise<{
