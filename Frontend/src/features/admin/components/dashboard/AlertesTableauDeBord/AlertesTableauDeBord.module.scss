@@ -19,6 +19,17 @@
     border: 1px solid $color-border;
     border-radius: $radius-lg;
     box-shadow: $shadow-sm;
+    // Remise à zéro du style natif du bouton : l'alerte garde l'aspect
+    // d'une carte, cliquable en entier
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $color-myBrown;
+    }
 }
 
 .icone {
@@ -45,9 +56,6 @@
     display: flex;
     flex-direction: column;
     gap: $spacing-xs;
-    list-style: none;
-    margin: 0;
-    padding: 0;
 }
 
 .zone {

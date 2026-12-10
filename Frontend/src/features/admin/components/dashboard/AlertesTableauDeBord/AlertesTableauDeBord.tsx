@@ -7,6 +7,10 @@ import styles from './AlertesTableauDeBord.module.scss';
 
 interface AlertesTableauDeBordProps {
     alertes: Alertes;
+    // Clic sur une alerte (« Ouvrir la page de traitement d'une alerte 2.0 »)
+    onOuvrirConflits: () => void; // onglet Interventions sur Conflits (RG3)
+    onOuvrirCouverture: () => void; // page Planning à aujourd'hui (RG5)
+    onOuvrirACloturer: () => void; // onglet Interventions sur À clôturer (RG7)
 }
 
 /**
@@ -15,8 +19,17 @@ interface AlertesTableauDeBordProps {
  * (RG2). L'API renvoie les trois, même à zéro : c'est ici qu'une alerte à
  * zéro est masquée, et que « Rien à traiter » remplace l'ensemble quand il
  * ne reste rien (RG8, séquence de l'US-01, étape 12).
+ *
+ * Chaque alerte est un seul bouton : un clic n'importe où l'ouvre, y compris
+ * sur une zone de la couverture, qui n'a pas de clic propre (RG5). Un bouton
+ * ne pouvant contenir de liste (<ul>), les zones sont des <span> en bloc.
  */
-export function AlertesTableauDeBord({ alertes }: AlertesTableauDeBordProps) {
+export function AlertesTableauDeBord({
+    alertes,
+    onOuvrirConflits,
+    onOuvrirCouverture,
+    onOuvrirACloturer,
+}: AlertesTableauDeBordProps) {
     const { conflits, couverture, aCloturer } = alertes;
 
     // Rien n'est calculé ici : seulement la décision d'afficher ou non
@@ -27,25 +40,33 @@ export function AlertesTableauDeBord({ alertes }: AlertesTableauDeBordProps) {
     return (
         <section className={styles.alertes} aria-label="Alertes">
             {conflits > 0 && (
-                <div className={styles.alerte}>
+                <button
+                    type="button"
+                    className={styles.alerte}
+                    onClick={onOuvrirConflits}
+                >
                     <AlertTriangle className={styles.icone} aria-hidden />
                     <span className={styles.titre}>
                         Interventions en conflit
                     </span>
                     <span className={styles.nombre}>{conflits}</span>
-                </div>
+                </button>
             )}
 
             {couverture.length > 0 && (
-                <div className={styles.alerte}>
+                <button
+                    type="button"
+                    className={styles.alerte}
+                    onClick={onOuvrirCouverture}
+                >
                     <CalendarClock className={styles.icone} aria-hidden />
                     <span className={styles.titre}>
                         Couverture qui s'épuise
                     </span>
                     {/* Zones déjà triées par l'API (RG5) */}
-                    <ul className={styles.zones}>
+                    <span className={styles.zones}>
                         {couverture.map((z) => (
-                            <li key={z.id} className={styles.zone}>
+                            <span key={z.id} className={styles.zone}>
                                 <PastilleCouleur
                                     hex={hexDeCouleur(z.couleur)}
                                 />
@@ -55,20 +76,24 @@ export function AlertesTableauDeBord({ alertes }: AlertesTableauDeBordProps) {
                                         ? `couverte jusqu'au ${formaterJourCourt(z.couverteJusquau)}`
                                         : 'plus aucun créneau'}
                                 </span>
-                            </li>
+                            </span>
                         ))}
-                    </ul>
-                </div>
+                    </span>
+                </button>
             )}
 
             {aCloturer > 0 && (
-                <div className={styles.alerte}>
+                <button
+                    type="button"
+                    className={styles.alerte}
+                    onClick={onOuvrirACloturer}
+                >
                     <ClipboardCheck className={styles.icone} aria-hidden />
                     <span className={styles.titre}>
                         Interventions à clôturer
                     </span>
                     <span className={styles.nombre}>{aCloturer}</span>
-                </div>
+                </button>
             )}
         </section>
     );

@@ -27,10 +27,17 @@ const chargerCompteurs = () => adminInterventionsService.getCompteurs();
  * Onglets de la supervision (US-01 « Consulter les interventions par onglet
  * 2.0 ») : l'onglet courant, sa page, les filtres de « Toutes » et les
  * compteurs. Le tri, les filtres et la pagination sont faits par l'API.
+ *
+ * @param ongletInitial onglet sélectionné à l'ouverture : Conflits par
+ *   défaut (RG2), À clôturer quand on vient de cette alerte du tableau de
+ *   bord (« Ouvrir la page de traitement d'une alerte 2.0 », RG7)
  */
-export function useAdminInterventions() {
-    // Conflits est sélectionné à l'ouverture (RG2)
-    const [onglet, setOngletState] = useState<OngletInterventions>('conflits');
+export function useAdminInterventions(
+    ongletInitial: OngletInterventions = 'conflits',
+) {
+    // Lu au premier rendu seulement : ensuite, l'onglet suit les clics
+    const [onglet, setOngletState] =
+        useState<OngletInterventions>(ongletInitial);
     const [filtres, setFiltresState] = useState<FiltresInterventions>({});
     const [page, setPage] = useState(1);
 

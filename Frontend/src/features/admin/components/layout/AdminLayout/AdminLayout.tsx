@@ -11,6 +11,7 @@ import { AdminAffectationsSection } from '../../affectations/AdminAffectationsSe
 import { AdminPlanningSection } from '../../planning/AdminPlanningSection/AdminPlanningSection';
 import { AdminInterventionsSection } from '../../interventions/AdminInterventionsSection/AdminInterventionsSection';
 import { useAdminUsers } from '../../../hooks/useAdminUsers';
+import type { OngletInterventions } from '../../../types/adminIntervention.types';
 import type {
     AdminUser,
     CreateUserPayload,
@@ -27,6 +28,23 @@ export function AdminLayout() {
     const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
     const [deletingUser, setDeletingUser] = useState<AdminUser | null>(null);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    // Onglet d'arrivée de la section Interventions : Conflits, sauf quand on
+    // vient d'une alerte du tableau de bord (« Ouvrir la page de traitement
+    // d'une alerte 2.0 », RG3, RG7)
+    const [ongletInterventions, setOngletInterventions] =
+        useState<OngletInterventions>('conflits');
+
+    // Menu latéral : la section s'ouvre dans son état par défaut
+    const changerSection = (section: AdminSection) => {
+        setOngletInterventions('conflits');
+        setActiveSection(section);
+    };
+
+    // Clic sur l'alerte des conflits ou des interventions à clôturer
+    const ouvrirInterventions = (onglet: OngletInterventions) => {
+        setOngletInterventions(onglet);
+        setActiveSection('interventions');
+    };
 
     // Source de vérité unique — partagée entre la table et les dialogs
     const {
@@ -77,11 +95,16 @@ export function AdminLayout() {
         <div className={styles.layout}>
             <AdminSidebar
                 activeSection={activeSection}
-                onSectionChange={setActiveSection}
+                onSectionChange={changerSection}
             />
             <main className={styles.content}>
                 {activeSection === 'dashboard' ? (
-                    <AdminDashboardSection />
+                    <AdminDashboardSection
+                        onOuvrirInterventions={ouvrirInterventions}
+                        // RG5 : la page Planning s'ouvre sur son affichage
+                        // par défaut, aujourd'hui
+                        onOuvrirPlanning={() => setActiveSection('planning')}
+                    />
                 ) : activeSection === 'utilisateurs' ? (
                     <UsersTable
                         users={users}
@@ -108,7 +131,9 @@ export function AdminLayout() {
                 ) : activeSection === 'forfaits' ? (
                     <AdminForfaitsSection />
                 ) : activeSection === 'interventions' ? (
-                    <AdminInterventionsSection />
+                    <AdminInterventionsSection
+                        ongletInitial={ongletInterventions}
+                    />
                 ) : (
                     <p className={styles.placeholder}>
                         Section « {activeSection} » — à venir

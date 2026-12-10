@@ -1,6 +1,7 @@
 import { CalendarCheck, MapPin, Wrench } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { AdminStats } from '../../../types/dashboard.types';
+import type { OngletInterventions } from '../../../types/adminIntervention.types';
 import { useAdminDashboard } from '../../../hooks/useAdminDashboard';
 import { AlertesTableauDeBord } from '../AlertesTableauDeBord/AlertesTableauDeBord';
 import styles from './AdminDashboardSection.module.scss';
@@ -33,12 +34,22 @@ const STAT_CARDS: {
     },
 ];
 
+interface AdminDashboardSectionProps {
+    // Clic sur une alerte : la page où elle se traite (« Ouvrir la page de
+    // traitement d'une alerte 2.0 »)
+    onOuvrirInterventions: (onglet: OngletInterventions) => void;
+    onOuvrirPlanning: () => void;
+}
+
 /**
  * Tableau de bord de l'admin : les alertes en tête (RG2), puis les chiffres
  * clés. La section est remontée à chaque fois que l'admin y revient : les
  * données sont donc relues à chaque affichage (RG11).
  */
-export function AdminDashboardSection() {
+export function AdminDashboardSection({
+    onOuvrirInterventions,
+    onOuvrirPlanning,
+}: AdminDashboardSectionProps) {
     const { stats, isLoading, error } = useAdminDashboard();
 
     return (
@@ -49,7 +60,16 @@ export function AdminDashboardSection() {
 
             {/* Pas d'alerte pendant le chargement : « Rien à traiter »
                 ne doit pas s'afficher avant d'avoir la réponse */}
-            {stats && <AlertesTableauDeBord alertes={stats.alertes} />}
+            {stats && (
+                <AlertesTableauDeBord
+                    alertes={stats.alertes}
+                    onOuvrirConflits={() => onOuvrirInterventions('conflits')}
+                    onOuvrirCouverture={onOuvrirPlanning}
+                    onOuvrirACloturer={() =>
+                        onOuvrirInterventions('a-cloturer')
+                    }
+                />
+            )}
 
             <div className={styles.grid}>
                 {STAT_CARDS.map(({ key, label, Icon, colorClass }) => (
