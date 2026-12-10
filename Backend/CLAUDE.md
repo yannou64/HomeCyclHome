@@ -243,7 +243,11 @@ signalement (`MettreInterventionEnConflitUseCase`, qui écrit aussi par
 supervision** : `CONDITION_ONGLET` (`intervention/repositories/interventions.prisma.repository.ts`)
 définit une seule fois le contenu de *Conflits*, *Planifiés* et *À clôturer* ; les
 listes et les compteurs le lisent. L'alerte du tableau de bord le réutilise, sans
-redéfinir « en conflit » ni « à clôturer ». **Fiche d'une intervention** :
+redéfinir « en conflit » ni « à clôturer ». **Tableau de bord** :
+`GetAdminStatsUseCase` reprend `GetCompteursInterventionsUseCase` (exporté par
+`InterventionModule`) et `derniersCreneaux()` (`PLANNING_REPO`, exporté par
+`PlanningModule`) ; il ne redéfinit aucun compteur ni la dernière couverture.
+**Fiche d'une intervention** :
 `findFicheIntervention` (repository des interventions) est la seule lecture
 d'une fiche, partagée par l'admin et le technicien ; chaque use case n'en
 renvoie que ce que son rôle voit. **Contrôle du paiement et clôture** :
