@@ -1,4 +1,5 @@
 import {
+    blocsAVenir,
     blocsPossibles,
     nombreDeCreneaux,
     type CreneauPlanifie,
@@ -170,5 +171,53 @@ describe('US-02 Calculer et proposer les horaires disponibles 2.0', () => {
         const blocs = blocsPossibles(suite('08:00', '12:00'), ZONE, 30);
         expect(blocs.length).toBeGreaterThan(0);
         expect(blocs.every((b) => b.jour === jourTravail(b.debut))).toBe(true);
+    });
+});
+
+// Critères de l'US-02 de « (Admin) Créer une intervention pour un client 2.0 »
+// qui portent sur la règle pure : le bloc entier, déplacement compris, doit
+// être à venir (RG6). Le reste de l'US est testé avec son use case
+// (get-horaires-creation.use-case.spec.ts).
+describe('US-02 Choisir un horaire pour le client 2.0', () => {
+    // Heures de début (Paris) des blocs encore à venir à l'instant donné
+    const debutsAVenir = (creneaux: CreneauPlanifie[], maintenant: string) => {
+        const [h, m] = maintenant.split(':').map(Number);
+        return blocsAVenir(
+            blocsPossibles(creneaux, ZONE, 60),
+            instantDuJour(JOUR, h * 60 + m),
+        ).map((b) =>
+            b.debut.toLocaleTimeString('fr-FR', {
+                timeZone: 'Europe/Paris',
+                hour: '2-digit',
+                minute: '2-digit',
+            }),
+        );
+    };
+
+    it('CA02 — ne garde que les blocs entiers à venir, déplacement aller compris [RG6]', () => {
+        // À 9h10, le bloc de 9h30 aurait son déplacement à 9h00, déjà
+        // commencé : le premier bloc à venir commence à 10h00 (déplacement
+        // 9h30). Un déplacement qui commence à l'instant même est à venir.
+        expect(debutsAVenir(suite('08:00', '12:00'), '09:10')[0]).toBe('10:00');
+        expect(debutsAVenir(suite('08:00', '12:00'), '09:30')[0]).toBe('10:00');
+    });
+
+    it('CA04 — ne réutilise pas un déplacement déjà posé et déjà commencé [RG6]', () => {
+        // Une intervention de 8h30 à 9h00 a posé ses déplacements à 8h00 et
+        // à 9h00. À 9h10, le déplacement de 9h00 est commencé : le bloc de
+        // 9h30, qui le réutiliserait, n'est pas proposé.
+        const creneaux = avecStatut(suite('08:00', '12:00'), {
+            '08:00': 'Deplacement',
+            '08:30': 'InterventionReservee',
+            '09:00': 'Deplacement',
+        });
+        const tous = blocsPossibles(creneaux, ZONE, 60);
+        expect(tous[0].deplacementAvant).toEqual({
+            creneauId: `${TECH}-09:00`,
+            reutilise: true,
+        });
+
+        expect(debutsAVenir(creneaux, '09:10')).not.toContain('09:30');
+        expect(debutsAVenir(creneaux, '09:10')[0]).toBe('10:00');
     });
 });

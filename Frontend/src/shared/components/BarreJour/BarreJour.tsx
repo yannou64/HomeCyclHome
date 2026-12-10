@@ -4,8 +4,8 @@ import styles from './BarreJour.module.scss';
 
 interface BarreJourProps {
     jour: string; // AAAA-MM-JJ affiché
-    min: string; // premier jour permis (lendemain, fourni par le serveur)
-    max: string; // dernier jour permis (30ᵉ jour, fourni par le serveur)
+    min: string; // premier jour permis, fourni par le serveur
+    max: string; // dernier jour permis (30ᵉ jour), fourni par le serveur
     onChange: (jour: string) => void;
 }
 
@@ -26,8 +26,11 @@ function nomDuJour(jour: string): string {
 
 /**
  * Navigation jour par jour du calendrier (mobile d'abord : un jour à la fois).
- * Bloquée avant le lendemain et après le 30ᵉ jour (CA04) : les bornes viennent
- * du serveur, la barre ne calcule aucune date limite elle-même.
+ * Bloquée hors de la période : avant le lendemain pour le client (CA04 de
+ * « Choisir un horaire et voir la plage occupée »), avant aujourd'hui pour
+ * l'admin (CA05 de « Choisir un horaire pour le client »), et après le 30ᵉ
+ * jour. Les bornes viennent du serveur, la barre ne calcule aucune date
+ * limite elle-même.
  */
 export function BarreJour({ jour, min, max, onChange }: BarreJourProps) {
     const dateInputRef = useRef<HTMLInputElement>(null);
@@ -51,6 +54,7 @@ export function BarreJour({ jour, min, max, onChange }: BarreJourProps) {
     return (
         <div className={styles.barre}>
             <button
+                type="button"
                 className={styles.navButton}
                 onClick={() => onChange(decalerJour(jour, -1))}
                 disabled={jour <= min}
@@ -60,7 +64,11 @@ export function BarreJour({ jour, min, max, onChange }: BarreJourProps) {
             </button>
 
             {/* Bouton central : date + jour, ouvre le sélecteur au clic */}
-            <button className={styles.dateTrigger} onClick={ouvrirSelecteur}>
+            <button
+                type="button"
+                className={styles.dateTrigger}
+                onClick={ouvrirSelecteur}
+            >
                 <span className={styles.dateText}>{dateAffichee(jour)}</span>
                 <span className={styles.dateSeparator}> · </span>
                 <span className={styles.dayName}>{nomDuJour(jour)}</span>
@@ -80,6 +88,7 @@ export function BarreJour({ jour, min, max, onChange }: BarreJourProps) {
             />
 
             <button
+                type="button"
                 className={styles.navButton}
                 onClick={() => onChange(decalerJour(jour, 1))}
                 disabled={jour >= max}

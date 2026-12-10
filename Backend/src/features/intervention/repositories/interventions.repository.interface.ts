@@ -7,6 +7,8 @@ import type { EtatIntervention } from '../../../shared/domain/transitions-interv
 import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
 import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
 import type { ZoneInterventionTechnicienResponseDto } from '../dto/output/technicien-interventions-response.dto';
+import type { ClientCreationResponseDto } from '../dto/output/client-creation-response.dto';
+import type { DonneesClientCreationResponseDto } from '../dto/output/donnees-client-creation-response.dto';
 
 // Jeton d'injection : l'interface disparaît à la compilation, Nest
 // retrouve l'implémentation par ce nom (voir le module).
@@ -92,6 +94,14 @@ export type ReservationBloc = {
     adresse: { adresseId: string } | { nouvelle: NouvelleAdresse };
     creneauxIntervention: string[]; // à passer Intervention réservée
     deplacements: string[]; // les deux déplacements, posés ou à poser
+    // Création par l'admin (RG13 de « Créer une intervention pour un
+    // client ») : entrées déjà formatées, écrites dans la même transaction,
+    // dans le commentaire partagé de la nouvelle intervention et, depuis un
+    // conflit, dans celui de l'ancienne
+    traces?: {
+        nouvelle: string;
+        ancienne?: { interventionId: string; entree: string };
+    };
 };
 
 export type ResultatReservation =
@@ -221,7 +231,42 @@ export type InterventionTechnicien = {
     nbPhotos: number; // photos jointes par le client
 };
 
+/**
+ * Intervention en conflit telle que la lit le préremplissage de la création
+ * par l'admin (RG3) : les ids bruts, que le use case revérifie un par un.
+ */
+export type InterventionAReprendre = {
+    statut: StatutIntervention;
+    clientId: string;
+    adresseId: string;
+    cycleId: string;
+    forfaitId: string; // le forfait du prix figé
+    commentaireClient: string | null;
+    datePrevue: Date;
+};
+
 export interface IInterventionsRepository {
+    // --- Création par l'admin pour un client ---
+    /**
+     * Clients actifs (rôle client) dont le nom, le prénom, l'e-mail ou le téléphone
+     * contient `recherche`, casse ignorée ; au plus `limite` (RG2).
+     */
+    rechercherClients(
+        recherche: string,
+        limite: number,
+    ): Promise<ClientCreationResponseDto[]>;
+    /** Un client actif, ou null (inexistant, inactif ou autre rôle). */
+    trouverClientCreation(
+        clientId: string,
+    ): Promise<ClientCreationResponseDto | null>;
+    /** Le client, ses adresses (liens valides) et ses cycles, ou null (RG4). */
+    trouverDonneesClient(
+        clientId: string,
+    ): Promise<DonneesClientCreationResponseDto | null>;
+    trouverInterventionAReprendre(
+        interventionId: string,
+    ): Promise<InterventionAReprendre | null>;
+
     // --- Confirmation ---
     listerPlanifieesDuClient(
         clientId: string,

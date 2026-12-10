@@ -87,3 +87,15 @@
     color: $color-error;
     font-size: $font-size-label;
 }
+
+// Rappel après une création depuis cette intervention en conflit (« Pensez
+// à l'annuler ») : un avertissement, couleurs d'avertissement
+.rappel {
+    align-self: flex-start;
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-md;
+    background-color: $color-warning-bg;
+    color: $color-warning;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+}

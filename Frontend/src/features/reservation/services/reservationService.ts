@@ -1,7 +1,7 @@
 import { apiClient } from '../../../shared/services/apiClient';
 import type { ZoneInfo } from '../../../app/providers/reservationContext/types/reservation.types';
 import type { Forfait } from '../types/forfait.types';
-import type { HorairesDisponibles } from '../types/horaire.types';
+import type { HorairesDisponibles } from '../../../shared/types/horaire.types';
 
 export const reservationService = {
     async checkZone(latitude: number, longitude: number): Promise<ZoneInfo> {

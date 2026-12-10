@@ -26,6 +26,12 @@ import { DeclarerInterventionRealiseeUseCase } from './use-cases/declarer-interv
 import { MettreInterventionEnConflitUseCase } from './use-cases/mettre-intervention-en-conflit.use-case';
 import { ControlerPaiementInterventionUseCase } from './use-cases/controler-paiement-intervention.use-case';
 import { RouvrirInterventionUseCase } from './use-cases/rouvrir-intervention.use-case';
+import { RechercherClientsCreationUseCase } from './use-cases/rechercher-clients-creation.use-case';
+import { GetDonneesClientCreationUseCase } from './use-cases/get-donnees-client-creation.use-case';
+import { GetPreremplissageCreationUseCase } from './use-cases/get-preremplissage-creation.use-case';
+import { VerifierDemandeCreationUseCase } from './use-cases/verifier-demande-creation.use-case';
+import { GetHorairesCreationUseCase } from './use-cases/get-horaires-creation.use-case';
+import { CreerInterventionPourClientUseCase } from './use-cases/creer-intervention-pour-client.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
@@ -65,6 +71,12 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         MettreInterventionEnConflitUseCase,
         ControlerPaiementInterventionUseCase,
         RouvrirInterventionUseCase,
+        RechercherClientsCreationUseCase,
+        GetDonneesClientCreationUseCase,
+        GetPreremplissageCreationUseCase,
+        VerifierDemandeCreationUseCase,
+        GetHorairesCreationUseCase,
+        CreerInterventionPourClientUseCase,
     ],
 })
 export class InterventionModule {}

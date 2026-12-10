@@ -114,6 +114,26 @@ export function blocsPossibles(
     return blocs.sort((a, b) => a.debut.getTime() - b.debut.getTime());
 }
 
+/**
+ * Les blocs encore entiers à venir à l'instant `maintenant` : leur
+ * déplacement aller ne doit pas avoir commencé (RG6 de « (Admin) Créer une
+ * intervention pour un client 2.0 »). Un déplacement déjà posé et commencé
+ * n'est donc pas réutilisé. Le déplacement aller est toujours le créneau
+ * juste avant l'intervention : il commence 30 min avant elle. Un déplacement
+ * qui commence à l'instant même est encore à venir.
+ *
+ * Sert à l'admin, qui peut réserver le jour même ; le client réserve à partir
+ * du lendemain, ses blocs sont tous à venir.
+ */
+export function blocsAVenir(
+    blocs: BlocPossible[],
+    maintenant: Date,
+): BlocPossible[] {
+    return blocs.filter(
+        (b) => b.debut.getTime() - DUREE_CRENEAU_MS >= maintenant.getTime(),
+    );
+}
+
 function peutServirDeDeplacement(c: CreneauPlanifie): boolean {
     return c.statut === 'Libre' || c.statut === 'Deplacement';
 }

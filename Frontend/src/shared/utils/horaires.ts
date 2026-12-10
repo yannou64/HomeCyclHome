@@ -1,5 +1,6 @@
 // Fonctions pures du calendrier des horaires (US-03 « Choisir un horaire et
-// voir la plage occupée 2.0 »). Aucune règle métier ici : la période, la fin
+// voir la plage occupée 2.0 », repris par la création d'une intervention par
+// l'admin). Aucune règle métier ici : la période, la fin
 // arrondie et la liste des horaires viennent du serveur (US-02). On ne fait
 // que de l'affichage : regrouper par jour, découper une plage en demi-heures,
 // formater.

@@ -1,0 +1,89 @@
+@use '../../../../../app/styles/index' as *;
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}
+
+.titre {
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+}
+
+.liste {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+// Libellé de lecture : taille du texte, distingué par sa couleur (choix de
+// Yannick du 07/12/2026)
+.ligne {
+    display: flex;
+    gap: $spacing-sm;
+}
+
+.libelle {
+    min-width: 8rem;
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+.valeur {
+    font-size: $font-size-body;
+    color: $color-text-primary;
+}
+
+.error {
+    color: $color-error;
+    font-size: $font-size-label;
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: $spacing-xs;
+}
+
+// Étape précédente : lien texte souligné sous le bouton principal
+.retour {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-label;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        color: $color-text-primary;
+    }
+}
+
+// Bouton principal des formulaires admin (recopié de ModeleFormActions)
+.boutonPrincipal {
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-myOrange;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
