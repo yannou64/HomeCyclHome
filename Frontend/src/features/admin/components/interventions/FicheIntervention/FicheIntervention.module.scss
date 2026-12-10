@@ -30,37 +30,6 @@
     }
 }
 
-// Titre à gauche, statut et actions à droite (à la ligne si la place manque)
-.entete {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: $spacing-sm;
-}
-
-.titre {
-    font-size: $font-size-h1;
-    font-weight: $font-bold;
-}
-
-// Le nom du client, en couleur d'accent (wireframe)
-.client {
-    color: $color-myOrange;
-}
-
-.quand {
-    margin-top: 4px;
-    color: $color-text-label;
-}
-
-.statut {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: $spacing-xs;
-}
-
 // Dernier bloc : paiement en haut, commentaire dessous sur toute la
 // largeur. Grille à zones nommées : les éléments de FicheBlocPaiement et
 // FicheCommentaire (display: contents) y prennent leur zone. Mobile : tout
@@ -74,6 +43,7 @@
         'montants'
         'titreC'
         'entrees'
+        'photosT'
         'label'
         'saisie'
         'envoi'
@@ -97,6 +67,7 @@
             'dates    montants'
             'titreC   titreC'
             'entrees  entrees'
+            'photosT  photosT'
             'label    label'
             'saisie   saisie'
             'envoi    envoi'
@@ -115,40 +86,4 @@
 .error {
     color: $color-error;
     font-size: $font-size-label;
-}
-
-// Badge de statut : mêmes couleurs que la liste (RG6, Frontend/CLAUDE.md)
-.badge {
-    display: inline-block;
-    padding: 4px $spacing-sm;
-    border-radius: $radius-full;
-    font-size: $font-size-body;
-    font-weight: $font-semibold;
-    white-space: nowrap;
-}
-
-.badgeEnConflit {
-    background: rgba($color-danger, 0.1);
-    color: $color-danger;
-}
-
-.badgePlanifiee {
-    background: $color-myLightGreen;
-    color: $color-text-primary;
-    border: 1px solid $color-border;
-}
-
-.badgeRealisee {
-    background: $color-warning-bg;
-    color: $color-warning;
-}
-
-.badgeRealiseeCloturee {
-    background: $color-myGreen;
-    color: $color-text-primary;
-}
-
-.badgeAnnulee {
-    background: rgba($color-text-label, 0.12);
-    color: $color-text-label;
 }

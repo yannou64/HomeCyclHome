@@ -173,11 +173,23 @@ function zoneColoree(
 }
 
 // Ce que les quatre blocs de la fiche lisent (RG10), en une requête
+// Les photos d'une fiche jointes dans un contexte (client ou technicien),
+// dans l'ordre où elles ont été jointes
+function photosDuContexte(
+    photos: { id: string; url_s3: string; contexte: string }[],
+    contexte: 'client' | 'technicien',
+): { id: string; url: string }[] {
+    return photos
+        .filter((p) => p.contexte === contexte)
+        .map((p) => ({ id: p.id, url: p.url_s3 }));
+}
+
 const SELECT_FICHE = {
     id: true,
     statut: true,
     date_prevue: true,
     date_cloture: true,
+    date_creation: true,
     duree_minutes_snapshot: true,
     commentaire_client: true,
     commentaire_technicien: true,
@@ -934,6 +946,8 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             statut: i.statut,
             cloturee: i.date_cloture !== null,
             dateCloture: i.date_cloture?.toISOString() ?? null,
+            // RG10 : la date de réservation, sous le titre (écart W1)
+            dateReservation: i.date_creation.toISOString(),
             dateDebut: i.date_prevue.toISOString(),
             dureeMinutes: i.duree_minutes_snapshot,
             client: i.client,
@@ -945,9 +959,10 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             },
             commentaireClient: i.commentaire_client,
             // Les photos du client seulement, pas celles du technicien
-            photosClient: i.photos
-                .filter((p) => p.contexte === 'client')
-                .map((p) => ({ id: p.id, url: p.url_s3 })),
+            photosClient: photosDuContexte(i.photos, 'client'),
+            // RG10 : celles du technicien, près du commentaire partagé,
+            // dans une liste à part (écart W2)
+            photosTechnicien: photosDuContexte(i.photos, 'technicien'),
             planning: {
                 zone: zoneColoree(i.creneaux),
                 adresse: {

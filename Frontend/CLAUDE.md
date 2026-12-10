@@ -150,7 +150,7 @@ composant.
   `admin/utils/interventionStatut.ts` (`statutAffiche`, `libelleStatut`).
   Recopiées dans les modules qui les affichent (`composes` impossible entre
   fichiers) : `AdminInterventionsList`, `AdminInterventionsSection`,
-  `FicheIntervention`.
+  `FicheEntete`.
 
 **Constantes d'affichage partagées :** une correspondance utilisée à plusieurs
 endroits (couleur de zone → code hexadécimal…) vit dans un seul fichier de `shared/`.

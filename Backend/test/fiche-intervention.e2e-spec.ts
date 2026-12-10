@@ -33,6 +33,7 @@ type Fiche = {
     cycle: { marque: string; type: string };
     commentaireClient: string | null;
     photosClient: { id: string; url: string }[];
+    photosTechnicien: { id: string; url: string }[];
     planning: {
         plusDeCreneau: boolean;
         journee: { date: string; creneaux: Creneau[] } | null;
@@ -361,5 +362,24 @@ describe("US-02 Consulter la fiche d'une intervention 2.0", () => {
                 }
             ).dateCloture,
         ).toBeNull();
+    });
+
+    it('CA20 — les photos jointes par le technicien sont renvoyées, séparées de celles du client [RG10]', async () => {
+        const i = await creerIntervention(t.prisma, { statut: 'Realisee' });
+        // Créées l'une après l'autre : la fiche les rend dans cet ordre
+        const photoClient = await creerPhoto(t.prisma, i.id, 'client');
+        const tech1 = await creerPhoto(t.prisma, i.id, 'technicien');
+        const tech2 = await creerPhoto(t.prisma, i.id, 'technicien');
+
+        const f = (await fiche(i.id).expect(200)).body as Fiche;
+
+        // Chaque photo dans sa liste, et seulement dans la sienne
+        expect(f.photosTechnicien).toEqual([
+            { id: tech1.id, url: tech1.url },
+            { id: tech2.id, url: tech2.url },
+        ]);
+        expect(f.photosClient).toEqual([
+            { id: photoClient.id, url: photoClient.url },
+        ]);
     });
 });

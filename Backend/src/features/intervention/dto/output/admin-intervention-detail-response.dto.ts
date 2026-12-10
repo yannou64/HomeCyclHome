@@ -166,6 +166,10 @@ export class AdminInterventionDetailResponseDto {
     @ApiProperty({ type: String, nullable: true })
     dateCloture!: string | null;
 
+    // RG10 : la date de réservation, sous le titre (écart W1)
+    @ApiProperty({ description: 'Date de création de l’intervention' })
+    dateReservation!: string;
+
     @ApiProperty()
     dateDebut!: string;
 
@@ -187,6 +191,11 @@ export class AdminInterventionDetailResponseDto {
 
     @ApiProperty({ type: () => [PhotoFicheDto] })
     photosClient!: PhotoFicheDto[];
+
+    // RG10 : les photos jointes par le technicien, séparées de celles du
+    // client (écart W2)
+    @ApiProperty({ type: () => [PhotoFicheDto] })
+    photosTechnicien!: PhotoFicheDto[];
 
     // --- Planning ---
     @ApiProperty({ type: () => PlanningFicheDto })

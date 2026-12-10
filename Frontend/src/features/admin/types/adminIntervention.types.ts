@@ -120,6 +120,7 @@ export type AdminInterventionDetail = {
     statut: InterventionStatut;
     cloturee: boolean;
     dateCloture: string | null; // instant ; null tant que non clôturée (RG10)
+    dateReservation: string; // instant de la réservation (RG10, écart W1)
     dateDebut: string;
     dureeMinutes: number;
     // Bloc client
@@ -128,6 +129,8 @@ export type AdminInterventionDetail = {
     cycle: { libelle: string; marque: string; type: string };
     commentaireClient: string | null;
     photosClient: { id: string; url: string }[];
+    // Jointes par le technicien, affichées près du commentaire (écart W2)
+    photosTechnicien: { id: string; url: string }[];
     // Bloc planning
     planning: {
         // Couleur et état : le nom s'affiche par couleurAffichee (écart W4)
