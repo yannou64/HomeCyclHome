@@ -29,12 +29,21 @@ const ONGLETS: {
     { valeur: 'toutes', libelle: 'Toutes' },
 ];
 
+interface AdminInterventionsSectionProps {
+    // Onglet ouvert à l'arrivée : Conflits par défaut, ou celui de l'alerte
+    // cliquée sur le tableau de bord (« Ouvrir la page de traitement d'une
+    // alerte 2.0 », RG3, RG7)
+    ongletInitial?: OngletInterventions;
+}
+
 /**
  * Supervision des interventions (US-01 « Consulter les interventions par
  * onglet 2.0 ») : quatre onglets avec leurs compteurs, la liste de l'onglet
  * courant, et les filtres pour « Toutes ».
  */
-export function AdminInterventionsSection() {
+export function AdminInterventionsSection({
+    ongletInitial,
+}: AdminInterventionsSectionProps) {
     const {
         interventions,
         meta,
@@ -47,7 +56,7 @@ export function AdminInterventionsSection() {
         setFiltres,
         setPage,
         recharger,
-    } = useAdminInterventions();
+    } = useAdminInterventions(ongletInitial);
 
     // Fiche ouverte (US-02) : null = la liste. Même navigation que la page
     // d'un technicien dans la section Planning : un état, pas une route

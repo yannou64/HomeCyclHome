@@ -40,5 +40,8 @@ import { UpdateModelePlanificationUseCase } from './use-cases/update-modele-plan
         GetJourneeTechnicienUseCase,
         GetInterventionsTechnicienUseCase,
     ],
+    // La dernière couverture des zones, lue aussi par le tableau de bord de
+    // l'admin (« Consulter les alertes du tableau de bord 2.0 », RG10)
+    exports: [PLANNING_REPO],
 })
 export class PlanningModule {}

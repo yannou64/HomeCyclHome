@@ -1,0 +1,80 @@
+@use '../../../../../app/styles/index' as *;
+
+// Mise en forme provisoire, reprise des cartes des chiffres clés : la forme
+// définitive des alertes est un choix de Yannick
+.alertes {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    margin-bottom: $spacing-lg;
+}
+
+.alerte {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: $spacing-sm;
+    padding: $spacing-md $spacing-lg;
+    background: #fff;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+    // Remise à zéro du style natif du bouton : l'alerte garde l'aspect
+    // d'une carte, cliquable en entier
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $color-myBrown;
+    }
+}
+
+.icone {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: $color-myBrown;
+}
+
+.titre {
+    font-size: $font-size-body;
+    font-weight: $font-bold;
+    color: $color-text-primary;
+}
+
+.nombre {
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+    color: $color-text-primary;
+}
+
+// La liste des zones passe sous le titre, sur toute la largeur
+.zones {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.zone {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    font-size: $font-size-body;
+}
+
+.nomZone {
+    color: $color-text-primary;
+}
+
+.etat {
+    color: $color-text-label;
+}
+
+.rien {
+    margin-bottom: $spacing-lg;
+    font-size: $font-size-body;
+    color: $color-text-label;
+}

@@ -11,7 +11,7 @@ import { Roles } from '../../../shared/decorators/roles.decorator';
 import { GetAdminStatsUseCase } from '../use-cases/get-admin-stats.use-case';
 import { AdminStatsResponseDto } from '../dto/output/admin-stats-response.dto';
 
-@ApiTags('Administration — Utilisateurs')
+@ApiTags('Administration — Tableau de bord')
 @ApiCookieAuth('access_token')
 @Controller('admin/stats')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -21,10 +21,10 @@ export class AdminStatsController {
 
     @ApiOperation({
         summary:
-            'Tableau de bord administrateur — KPIs globaux (interventions, zones actives, techniciens affectés)',
+            "Tableau de bord administrateur — alertes (conflits, couverture qui s'épuise, à clôturer) et chiffres clés, recalculés à chaque appel",
     })
     @ApiOkResponse({
-        description: 'KPIs du tableau de bord',
+        description: 'Alertes et chiffres clés du tableau de bord',
         type: AdminStatsResponseDto,
     })
     @Get()

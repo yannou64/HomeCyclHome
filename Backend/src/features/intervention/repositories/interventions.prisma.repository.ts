@@ -65,7 +65,7 @@ function zoneDe(creneaux: { zone: { id: string; nom_zone: string } }[]) {
 // --- Supervision par l'admin (US-01 « Consulter les interventions par onglet 2.0 ») ---
 
 // Contenu de chaque onglet (RG3). Seule définition : les listes ET les
-// compteurs la lisent, et l'alerte du tableau de bord la reprendra.
+// compteurs la lisent, et l'alerte du tableau de bord la reprend.
 const CONDITION_ONGLET = {
     conflits: { statut: 'EnConflit' },
     planifies: { statut: 'Planifiee' },
