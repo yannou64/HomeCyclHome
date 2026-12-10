@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { usePreparationIntervention } from '../../../hooks/usePreparationIntervention';
 import type {
     ClientCreation,
+    DemandeVerifiee,
     PreremplissageCreation,
 } from '../../../types/creationIntervention.types';
 import { RechercheClient } from '../RechercheClient/RechercheClient';
@@ -16,6 +17,10 @@ interface PreparationFormProps {
     // Valeurs reprises d'un conflit (RG3), ou null : formulaire vide (CA05)
     preremplissage: PreremplissageCreation | null;
     onAnnuler: () => void;
+    // La demande est vérifiée par le serveur : l'horaire peut s'ouvrir
+    onDemandeVerifiee: (demande: DemandeVerifiee) => void;
+    // La demande a changé après sa vérification : l'horaire se referme
+    onDemandeModifiee: () => void;
 }
 
 /**
@@ -27,6 +32,8 @@ interface PreparationFormProps {
 export function PreparationForm({
     preremplissage,
     onAnnuler,
+    onDemandeVerifiee,
+    onDemandeModifiee,
 }: PreparationFormProps) {
     // Depuis un conflit, le client n'est pas modifiable (CA03)
     const clientVerrouille = preremplissage !== null;
@@ -40,8 +47,6 @@ export function PreparationForm({
         forfaitId: preremplissage?.forfaitId ?? '',
         commentaire: preremplissage?.commentaireClient ?? '',
     }));
-    // Demande vérifiée par le serveur : l'étape de l'horaire peut s'ouvrir
-    const [verifiee, setVerifiee] = useState(false);
 
     const p = usePreparationIntervention(client?.id ?? null);
 
@@ -49,13 +54,13 @@ export function PreparationForm({
     const choisirClient = (c: ClientCreation | null) => {
         setClient(c);
         setValeurs((v) => ({ ...v, adresseId: '', cycleId: '' }));
-        setVerifiee(false);
+        onDemandeModifiee();
         p.effacerErreurVerification();
     };
     // Toute modification de la demande impose de la revérifier
     const modifierValeurs = (v: ValeursDemande) => {
         setValeurs(v);
-        setVerifiee(false);
+        onDemandeModifiee();
         p.effacerErreurVerification();
     };
 
@@ -70,13 +75,15 @@ export function PreparationForm({
     const passerALHoraire = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!complet) return;
-        const ok = await p.verifier({
+        const demande = {
             clientId: client.id,
             adresseId: valeurs.adresseId,
             cycleId: valeurs.cycleId,
             forfaitId: valeurs.forfaitId,
-        });
-        setVerifiee(ok);
+        };
+        if (await p.verifier(demande)) {
+            onDemandeVerifiee({ ...demande, commentaire: valeurs.commentaire });
+        }
     };
 
     return (
@@ -114,12 +121,6 @@ export function PreparationForm({
             {p.erreurVerification && (
                 <p className={styles.error} role="alert">
                     {p.erreurVerification}
-                </p>
-            )}
-            {verifiee && (
-                <p className={styles.info}>
-                    Demande vérifiée. Le choix de l’horaire est livré avec
-                    l’US-02.
                 </p>
             )}
 

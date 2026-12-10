@@ -30,6 +30,7 @@ import { RechercherClientsCreationUseCase } from './use-cases/rechercher-clients
 import { GetDonneesClientCreationUseCase } from './use-cases/get-donnees-client-creation.use-case';
 import { GetPreremplissageCreationUseCase } from './use-cases/get-preremplissage-creation.use-case';
 import { VerifierDemandeCreationUseCase } from './use-cases/verifier-demande-creation.use-case';
+import { GetHorairesCreationUseCase } from './use-cases/get-horaires-creation.use-case';
 import { StorageModule } from '../../shared/storage/storage.module';
 import { EmailModule } from '../email/email.module';
 import { INTERVENTIONS_REPO } from './repositories/interventions.repository.interface';
@@ -73,6 +74,7 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetDonneesClientCreationUseCase,
         GetPreremplissageCreationUseCase,
         VerifierDemandeCreationUseCase,
+        GetHorairesCreationUseCase,
     ],
 })
 export class InterventionModule {}

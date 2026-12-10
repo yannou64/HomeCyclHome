@@ -51,6 +51,9 @@ import { VerifierDemandeCreationDto } from '../dto/input/verifier-demande-creati
 import { ClientCreationResponseDto } from '../dto/output/client-creation-response.dto';
 import { DonneesClientCreationResponseDto } from '../dto/output/donnees-client-creation-response.dto';
 import { PreremplissageCreationResponseDto } from '../dto/output/preremplissage-creation-response.dto';
+import { GetHorairesCreationUseCase } from '../use-cases/get-horaires-creation.use-case';
+import { GetHorairesCreationQueryDto } from '../dto/input/get-horaires-creation-query.dto';
+import { HorairesDisponiblesResponseDto } from '../dto/output/horaires-disponibles-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
 // interventions 2.0 ») : session ET rôle admin, toutes les interventions sans
@@ -75,6 +78,7 @@ export class AdminInterventionsController {
         private readonly getDonneesClientUseCase: GetDonneesClientCreationUseCase,
         private readonly getPreremplissageUseCase: GetPreremplissageCreationUseCase,
         private readonly verifierDemandeUseCase: VerifierDemandeCreationUseCase,
+        private readonly getHorairesCreationUseCase: GetHorairesCreationUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -114,6 +118,16 @@ export class AdminInterventionsController {
         @Body() dto: VerifierDemandeCreationDto,
     ): Promise<void> {
         await this.verifierDemandeUseCase.execute(dto);
+    }
+
+    // US-02 : horaires d'aujourd'hui au 30ᵉ jour, sans technicien
+    @ApiOkResponse({
+        description: 'Période et heures de début possibles',
+        type: HorairesDisponiblesResponseDto,
+    })
+    @Get('creation/horaires')
+    getHorairesCreation(@Query() query: GetHorairesCreationQueryDto) {
+        return this.getHorairesCreationUseCase.execute(query);
     }
 
     // Déclarée AVANT ':id' : sinon Nest lirait « compteurs » comme un id

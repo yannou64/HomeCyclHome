@@ -201,7 +201,7 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
   (« Confirmer l'annulation »), le bouton de renoncement s'appelle « Retour »,
   pour ne pas afficher deux « Annuler ».
 - Références : `admin/components/planning/ModeleForm` (retour et
-  annuler), `reservation/components/CalendrierHoraires` (étape précédente).
+  annuler), `reservation/components/CreneauSelector` (étape précédente).
 
 **Confirmer depuis un dialogue** — une action lancée depuis un dialogue (annuler,
 confirmer) se confirme **dans ce même dialogue**, jamais dans un second dialogue
@@ -325,7 +325,7 @@ incohérence entre maquette, wireframe du vault et design system.
   Référence : `technicien/utils/formatInterventionTechnicien`.
   `intervention/utils/formatIntervention` (client) sera corrigé quand on le touche.
   Exception assumée : le calendrier du tunnel de réservation
-  (`reservation/utils/horaires`) suit le fuseau du navigateur, comme la grille
+  (`shared/utils/horaires`, `shared/components/CalendrierHoraires`, partagé avec la création par l'admin) suit le fuseau du navigateur, comme la grille
   FullCalendar qu'il accompagne ; corriger l'heure seule désaccorderait la
   grille et le récapitulatif. Passage à Europe/Paris en attente (note *Écarts*
   du vault, 10/12/2026).

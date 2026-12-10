@@ -1,0 +1,63 @@
+@use '../../../../../app/styles/index' as *;
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}
+
+.titre {
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+}
+
+.info {
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+.error {
+    color: $color-error;
+    font-size: $font-size-label;
+}
+
+.recapitulatif {
+    font-size: $font-size-body;
+    color: $color-text-label;
+
+    strong {
+        color: $color-text-primary;
+        font-weight: $font-semibold;
+    }
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+// Bouton principal des formulaires admin (recopié de ModeleFormActions,
+// `composes` impossible entre deux fichiers)
+.boutonPrincipal {
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-myOrange;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

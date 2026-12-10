@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useAsyncData } from '../../../shared/hooks/useAsyncData';
 import { reservationService } from '../services/reservationService';
-import type { HorairesDisponibles } from '../types/horaire.types';
+import type { HorairesDisponibles } from '../../../shared/types/horaire.types';
 
 // Donnée par défaut avant la première réponse : aucune période, aucun horaire
 const AUCUN: HorairesDisponibles = {

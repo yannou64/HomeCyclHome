@@ -194,8 +194,14 @@ code une fois, dans `shared/domain/`, et se teste seul. **Calcul des blocs** :
 `shared/domain/blocs.ts` — `nombreDeCreneaux(duree)` (arrondi au multiple de 30
 supérieur), `finArrondie`, `blocsPossibles(creneaux, zoneId, duree)` (blocs
 déplacement + N créneaux + déplacement, avec les ids à réserver et les déplacements
-réutilisés). Utilisé par la réservation et par la création d'une intervention par
-l'admin ; ses tests couvrent CA05 à CA13 de l'US-02 de *Réserver*. **Un horaire
+réutilisés), `blocsAVenir(blocs, maintenant)` (bloc entier à venir, déplacement
+aller compris, pour l'admin qui réserve le jour même). Utilisé par la réservation
+et par la création d'une intervention par l'admin ; ses tests couvrent CA05 à CA13
+de l'US-02 de *Réserver*. **Demande de création par l'admin** (client, adresse et
+cycle du client, forfait réservable, zone déduite de l'adresse) :
+`controlerDemandeCreation`, exportée par
+`intervention/use-cases/verifier-demande-creation.use-case.ts` avec
+`forfaitReservable` ; lue par la vérification, les horaires et la confirmation. **Un horaire
 par heure** : `shared/domain/horaires.ts` — `unHoraireParHeure(blocs, creneaux)`
 garde, pour chaque heure de début, le bloc du technicien le moins chargé du jour ;
 à égalité, le premier dans l'ordre des créneaux (le repository les trie par heure

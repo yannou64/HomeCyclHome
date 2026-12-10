@@ -61,3 +61,7 @@ export type DemandeCreationPayload = {
     cycleId: string;
     forfaitId: string;
 };
+
+// La demande vérifiée par le serveur, avec le commentaire saisi : ce que
+// l'horaire, puis la confirmation, reprennent
+export type DemandeVerifiee = DemandeCreationPayload & { commentaire: string };

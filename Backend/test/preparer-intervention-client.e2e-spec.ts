@@ -112,6 +112,10 @@ describe('US-01 Préparer une intervention pour un client 2.0', () => {
                     .post(VERIFICATION)
                     .send(demande)
                     .set('Cookie', cookies),
+                request(serveur)
+                    .get('/api/admin/interventions/creation/horaires')
+                    .query(demande)
+                    .set('Cookie', cookies),
             ]);
             for (const r of reponses) expect(r.status).toBe(403);
         }

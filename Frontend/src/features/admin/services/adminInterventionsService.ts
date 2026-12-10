@@ -19,6 +19,7 @@ import type {
     ForfaitCreation,
     PreremplissageCreation,
 } from '../types/creationIntervention.types';
+import type { HorairesDisponibles } from '../../../shared/types/horaire.types';
 
 export const adminInterventionsService = {
     // Une page d'un onglet (20 par page, fixé par l'API)
@@ -138,6 +139,17 @@ export const adminInterventionsService = {
     // tarifés), une seule définition côté serveur
     async getForfaitsProposables(): Promise<ForfaitCreation[]> {
         const r = await apiClient.get<ForfaitCreation[]>('/forfaits');
+        return r.data;
+    },
+
+    // Horaires d'aujourd'hui au 30ᵉ jour pour la demande, sans technicien
+    async getHorairesCreation(
+        demande: DemandeCreationPayload,
+    ): Promise<HorairesDisponibles> {
+        const r = await apiClient.get<HorairesDisponibles>(
+            '/admin/interventions/creation/horaires',
+            { params: demande },
+        );
         return r.data;
     },
 
