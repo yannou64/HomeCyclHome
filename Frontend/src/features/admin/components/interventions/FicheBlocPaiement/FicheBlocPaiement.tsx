@@ -5,6 +5,10 @@ interface FicheBlocPaiementProps {
     fiche: AdminInterventionDetail;
 }
 
+// Jour de Paris d'un instant, « 03/11/2026 »
+const dateFr = (instant: string) =>
+    new Date(instant).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
+
 const euros = new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency: 'EUR',
@@ -15,7 +19,8 @@ const euros = new Intl.NumberFormat('fr-FR', {
  * de paiement, puis le prix de la prestation et le montant encaissé dans un
  * encadré, qui passe en avertissement avec ⚠ quand ils diffèrent (RG5,
  * décidé par l'API : ecartMontant). Tout est vide tant que rien n'est
- * déclaré. Lecture seule.
+ * déclaré. Pour une Réalisée, la date de clôture (« — » tant qu'elle
+ * n'est pas clôturée). Lecture seule.
  */
 export function FicheBlocPaiement({ fiche }: FicheBlocPaiementProps) {
     const { paiement, ecartMontant } = fiche;
@@ -28,17 +33,22 @@ export function FicheBlocPaiement({ fiche }: FicheBlocPaiementProps) {
 
             <dl className={`${styles.champs} ${styles.dates}`}>
                 <dt>Date d&apos;encaissement</dt>
-                <dd>
-                    {paiement
-                        ? new Date(
-                              paiement.dateEncaissement,
-                          ).toLocaleDateString('fr-FR', {
-                              timeZone: 'Europe/Paris',
-                          })
-                        : '—'}
-                </dd>
+                <dd>{paiement ? dateFr(paiement.dateEncaissement) : '—'}</dd>
                 <dt>Mode de paiement</dt>
                 <dd>{paiement?.modePaiement ?? '—'}</dd>
+                {/* RG10 (CA19) : la date de clôture, en lecture seule ;
+                    seulement pour une Réalisée, la seule qui se clôture
+                    (CA02 de « Clôturer une intervention 2.0 ») */}
+                {fiche.statut === 'Realisee' && (
+                    <>
+                        <dt>Date de clôture</dt>
+                        <dd>
+                            {fiche.dateCloture
+                                ? dateFr(fiche.dateCloture)
+                                : '—'}
+                        </dd>
+                    </>
+                )}
             </dl>
 
             {/* À droite des dates, de la largeur de la journée du technicien

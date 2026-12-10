@@ -150,7 +150,7 @@ composant.
   `admin/utils/interventionStatut.ts` (`statutAffiche`, `libelleStatut`).
   Recopiées dans les modules qui les affichent (`composes` impossible entre
   fichiers) : `AdminInterventionsList`, `AdminInterventionsSection`,
-  `FicheIntervention`.
+  `FicheEntete`.
 
 **Constantes d'affichage partagées :** une correspondance utilisée à plusieurs
 endroits (couleur de zone → code hexadécimal…) vit dans un seul fichier de `shared/`.
@@ -324,6 +324,11 @@ incohérence entre maquette, wireframe du vault et design system.
   `timeZone: 'Europe/Paris'` (le fuseau d'exploitation), jamais par `getHours()`.
   Référence : `technicien/utils/formatInterventionTechnicien`.
   `intervention/utils/formatIntervention` (client) sera corrigé quand on le touche.
+  Exception assumée : le calendrier du tunnel de réservation
+  (`reservation/utils/horaires`) suit le fuseau du navigateur, comme la grille
+  FullCalendar qu'il accompagne ; corriger l'heure seule désaccorderait la
+  grille et le récapitulatif. Passage à Europe/Paris en attente (note *Écarts*
+  du vault, 10/12/2026).
 
 ---
 

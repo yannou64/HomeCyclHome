@@ -161,6 +161,15 @@ export class AdminInterventionDetailResponseDto {
     @ApiProperty({ description: 'Vrai si la date de clôture est renseignée' })
     cloturee!: boolean;
 
+    // RG10 : la date de clôture, affichée dans le bloc paiement (écart du
+    // 07/12/2026) ; null tant que l'intervention n'est pas clôturée
+    @ApiProperty({ type: String, nullable: true })
+    dateCloture!: string | null;
+
+    // RG10 : la date de réservation, sous le titre (écart W1)
+    @ApiProperty({ description: 'Date de création de l’intervention' })
+    dateReservation!: string;
+
     @ApiProperty()
     dateDebut!: string;
 
@@ -182,6 +191,11 @@ export class AdminInterventionDetailResponseDto {
 
     @ApiProperty({ type: () => [PhotoFicheDto] })
     photosClient!: PhotoFicheDto[];
+
+    // RG10 : les photos jointes par le technicien, séparées de celles du
+    // client (écart W2)
+    @ApiProperty({ type: () => [PhotoFicheDto] })
+    photosTechnicien!: PhotoFicheDto[];
 
     // --- Planning ---
     @ApiProperty({ type: () => PlanningFicheDto })

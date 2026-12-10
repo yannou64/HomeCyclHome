@@ -11,12 +11,17 @@ interface FicheActionsProps {
 
 // Actions dont le cas d'utilisation est livré ; les autres restent
 // désactivées (écart du 07/12/2026)
-const ACTIONS_LIVREES: ActionFiche[] = ['modifier-statut'];
+const ACTIONS_LIVREES: ActionFiche[] = [
+    'modifier-statut',
+    'cloturer',
+    'decocher-cloture',
+];
 
 const LIBELLES: Record<ActionFiche, string> = {
     'modifier-statut': 'Modifier le statut',
     'creer-intervention': 'Créer une nouvelle intervention',
-    cloturer: 'Clôturer',
+    // Corriger le paiement et clôturer (choix de Yannick du 09/12/2026)
+    cloturer: 'Contrôler le paiement',
     'decocher-cloture': 'Décocher la clôture',
 };
 
@@ -24,7 +29,8 @@ const LIBELLES: Record<ActionFiche, string> = {
  * Actions de la fiche (RG12) : seulement celles que l'API permet pour ce
  * statut ; aucune pour une annulée. Chacune ouvre un autre cas d'utilisation
  * de l'épique : désactivées (« Disponible prochainement ») tant qu'il n'est
- * pas livré (écart du 07/12/2026). « Modifier le statut » est livré.
+ * pas livré (écart du 07/12/2026). « Modifier le statut », « Contrôler le
+ * paiement » et « Décocher la clôture » sont livrés.
  */
 export function FicheActions({
     actions,

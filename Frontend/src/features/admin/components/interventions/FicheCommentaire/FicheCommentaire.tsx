@@ -3,6 +3,7 @@ import styles from './FicheCommentaire.module.scss';
 
 interface FicheCommentaireProps {
     commentaire: string | null; // le champ partagé, en entier
+    photosTechnicien: { id: string; url: string }[]; // RG10, écart W2
     onAjouter: (texte: string) => Promise<boolean>; // true : ajout réussi
     isEnvoi: boolean;
     erreur: string | null;
@@ -12,10 +13,13 @@ interface FicheCommentaireProps {
  * Commentaire partagé de la fiche (RG10, RG14) : le champ en entier, une
  * entrée par ligne, la plus récente en tête (l'API le renvoie déjà dans cet
  * ordre), puis l'ajout d'un commentaire par l'admin. On ne peut qu'ajouter :
- * aucun bouton ne modifie ni n'efface le texte existant.
+ * aucun bouton ne modifie ni n'efface le texte existant. Sous le texte, les
+ * photos jointes par le technicien (RG10, écart W2, CA20), séparées de
+ * celles du client, qui restent dans le bloc client.
  */
 export function FicheCommentaire({
     commentaire,
+    photosTechnicien,
     onAjouter,
     isEnvoi,
     erreur,
@@ -46,6 +50,32 @@ export function FicheCommentaire({
                 </ul>
             ) : (
                 <p className={styles.vide}>Aucun commentaire.</p>
+            )}
+
+            {/* Rien à montrer sans photo : la zone de la grille reste vide */}
+            {photosTechnicien.length > 0 && (
+                <div className={styles.photosTechnicien}>
+                    <p className={styles.labelPhotos}>Photos du technicien</p>
+                    <ul className={styles.photos}>
+                        {photosTechnicien.map((p) => (
+                            <li key={p.id}>
+                                {/* Ouvre la photo en grand dans un nouvel
+                                    onglet, comme celles du client */}
+                                <a
+                                    href={p.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <img
+                                        src={p.url}
+                                        alt="Photo jointe par le technicien"
+                                        className={styles.photo}
+                                    />
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             )}
 
             {/* Le formulaire est lui aussi transparent pour la grille ; il

@@ -39,21 +39,25 @@ export class GetAdminInterventionDetailUseCase {
                     fiche.statut === 'Annulee' ||
                     fiche.planning.journee === null,
             },
-            ecartMontant: ecartDeMontant(fiche),
+            // RG5 : aucun paiement déclaré, pas d'écart
+            ecartMontant: fiche.paiement
+                ? ecartDeMontant(fiche.paiement.montantEncaisse, fiche.prixFige)
+                : false,
             actions: actionsPermises(fiche),
         };
     }
 }
 
-// RG5 : le montant encaissé diffère du prix figé. Aucun paiement déclaré :
-// pas d'écart. Comparaison au centime, en entiers : 59 et 59,00 sont égaux,
-// et les arrondis des nombres à virgule ne créent pas de faux écart.
-function ecartDeMontant(fiche: FicheIntervention): boolean {
-    if (!fiche.paiement) return false;
+/**
+ * Le montant encaissé diffère du prix figé : RG5 de « Superviser » (le
+ * marqueur de la fiche) et RG8 de « Contrôler le paiement et clôturer » (la
+ * justification exigée à la clôture, calculée sur le montant corrigé).
+ * Comparaison au centime, en entiers : 59 et 59,00 sont égaux, et les
+ * arrondis des nombres à virgule ne créent pas de faux écart.
+ */
+export function ecartDeMontant(montant: number, prixFige: number): boolean {
     const centimes = (euros: number) => Math.round(euros * 100);
-    return (
-        centimes(fiche.paiement.montantEncaisse) !== centimes(fiche.prixFige)
-    );
+    return centimes(montant) !== centimes(prixFige);
 }
 
 // RG12 : les seules actions permises par le statut. L'ajout d'un commentaire

@@ -16,6 +16,8 @@ import type {
     SortDuBloc,
     TransitionAAppliquer,
     SaisiePaiementLue,
+    EtatControle,
+    ControleAEnregistrer,
     InterventionTechnicien,
     EtatDeclaration,
 } from './interventions.repository.interface';
@@ -171,11 +173,23 @@ function zoneColoree(
 }
 
 // Ce que les quatre blocs de la fiche lisent (RG10), en une requête
+// Les photos d'une fiche jointes dans un contexte (client ou technicien),
+// dans l'ordre où elles ont été jointes
+function photosDuContexte(
+    photos: { id: string; url_s3: string; contexte: string }[],
+    contexte: 'client' | 'technicien',
+): { id: string; url: string }[] {
+    return photos
+        .filter((p) => p.contexte === contexte)
+        .map((p) => ({ id: p.id, url: p.url_s3 }));
+}
+
 const SELECT_FICHE = {
     id: true,
     statut: true,
     date_prevue: true,
     date_cloture: true,
+    date_creation: true,
     duree_minutes_snapshot: true,
     commentaire_client: true,
     commentaire_technicien: true,
@@ -931,6 +945,9 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             id: i.id,
             statut: i.statut,
             cloturee: i.date_cloture !== null,
+            dateCloture: i.date_cloture?.toISOString() ?? null,
+            // RG10 : la date de réservation, sous le titre (écart W1)
+            dateReservation: i.date_creation.toISOString(),
             dateDebut: i.date_prevue.toISOString(),
             dureeMinutes: i.duree_minutes_snapshot,
             client: i.client,
@@ -942,9 +959,10 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             },
             commentaireClient: i.commentaire_client,
             // Les photos du client seulement, pas celles du technicien
-            photosClient: i.photos
-                .filter((p) => p.contexte === 'client')
-                .map((p) => ({ id: p.id, url: p.url_s3 })),
+            photosClient: photosDuContexte(i.photos, 'client'),
+            // RG10 : celles du technicien, près du commentaire partagé,
+            // dans une liste à part (écart W2)
+            photosTechnicien: photosDuContexte(i.photos, 'technicien'),
             planning: {
                 zone: zoneColoree(i.creneaux),
                 adresse: {
@@ -1167,6 +1185,160 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                   }
                 : null,
         };
+    }
+
+    async trouverEtatControle(id: string): Promise<EtatControle | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id },
+            select: {
+                statut: true,
+                date_cloture: true,
+                historique_prix: { select: { montant: true } },
+                paiement: {
+                    select: {
+                        montant_total: true,
+                        mode_paiement: true,
+                        date_paiement: true,
+                    },
+                },
+            },
+        });
+        if (!i) return null;
+        return {
+            statut: i.statut,
+            cloturee: i.date_cloture !== null,
+            prixFige: Number(i.historique_prix.montant),
+            paiement: i.paiement
+                ? {
+                      montant: Number(i.paiement.montant_total),
+                      mode: i.paiement.mode_paiement,
+                      date: i.paiement.date_paiement,
+                  }
+                : null,
+        };
+    }
+
+    async enregistrerControle(
+        d: ControleAEnregistrer,
+    ): Promise<{ ok: boolean }> {
+        try {
+            // Tout ou rien (RG8, RG13) : paiement, clôture et commentaire
+            await this.prisma.$transaction(async (tx) => {
+                // 1. Écriture conditionnelle sur l'intervention : encore
+                //    Réalisée et non clôturée (RG3, RG5). Elle pose la date
+                //    de clôture si la case est cochée (RG7) ; sinon date_maj
+                //    est écrite pour que la ligne soit réellement modifiée.
+                //    Dans les deux cas la ligne reste verrouillée jusqu'à la
+                //    fin de la transaction : une transition ou un autre
+                //    contrôle simultané attend, puis ne la trouve plus.
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: {
+                            id: d.interventionId,
+                            statut: 'Realisee',
+                            date_cloture: null,
+                        },
+                        data: d.cloture
+                            ? { date_cloture: d.cloture }
+                            : { date_maj: new Date() },
+                    }),
+                );
+
+                // 2. Le paiement n'est remplacé que s'il vaut encore celui
+                //    que le serveur a lu : un autre admin a pu le corriger
+                //    entre la lecture et l'écriture (RG13). Un seul paiement
+                //    par intervention (clé unique) : remplacé, jamais doublé.
+                //    Inchangé (clôture seule) : rien à écrire.
+                const champs = d.paiement && {
+                    montant_total: d.paiement.montant,
+                    mode_paiement: d.paiement.mode,
+                    date_paiement: d.paiement.date,
+                };
+                if (champs && d.paiementLu) {
+                    exigerLignesModifiees(
+                        await tx.paiement.updateMany({
+                            where: {
+                                intervention_id: d.interventionId,
+                                montant_total: d.paiementLu.montant,
+                                mode_paiement: d.paiementLu.mode,
+                                date_paiement: d.paiementLu.date,
+                            },
+                            data: champs,
+                        }),
+                    );
+                } else if (champs) {
+                    // Aucun paiement lu (une Réalisée en a toujours un,
+                    // RG5 de « Modifier le statut ») : s'il en est apparu
+                    // un entre-temps, la clé unique refuse le second
+                    await tx.paiement.create({
+                        data: { intervention_id: d.interventionId, ...champs },
+                    });
+                }
+
+                // 3. Trace en tête du commentaire partagé (RG6, RG8, RG12)
+                exigerLignesModifiees({
+                    count: await ajouterAuCommentaire(
+                        tx,
+                        d.interventionId,
+                        d.entreeCommentaire,
+                    ),
+                });
+            });
+            return { ok: true };
+        } catch (err) {
+            // L'état a changé entre la lecture et l'écriture
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            // Clé unique : un paiement est apparu entre-temps (P2002)
+            if (
+                err instanceof Prisma.PrismaClientKnownRequestError &&
+                err.code === 'P2002'
+            ) {
+                return { ok: false };
+            }
+            throw err;
+        }
+    }
+
+    async retirerCloture(d: {
+        interventionId: string;
+        entreeCommentaire: string;
+    }): Promise<{ ok: boolean }> {
+        try {
+            // Tout ou rien (RG13) : date de clôture et commentaire
+            await this.prisma.$transaction(async (tx) => {
+                // 1. Écriture conditionnelle : la date n'est vidée que si
+                //    l'intervention est encore Réalisée et clôturée (RG11).
+                //    De deux décochages simultanés, le second attend le
+                //    verrou de la ligne, puis ne la trouve plus clôturée :
+                //    0 ligne, refusé (RG13).
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: {
+                            id: d.interventionId,
+                            statut: 'Realisee',
+                            date_cloture: { not: null },
+                        },
+                        data: { date_cloture: null },
+                    }),
+                );
+
+                // 2. Trace en tête du commentaire partagé (RG12). Le texte
+                //    déjà écrit, justification comprise, n'est jamais
+                //    réécrit (RG8)
+                exigerLignesModifiees({
+                    count: await ajouterAuCommentaire(
+                        tx,
+                        d.interventionId,
+                        d.entreeCommentaire,
+                    ),
+                });
+            });
+            return { ok: true };
+        } catch (err) {
+            // Non clôturée, ou déjà rouverte entre-temps
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
+            throw err;
+        }
     }
 
     /**

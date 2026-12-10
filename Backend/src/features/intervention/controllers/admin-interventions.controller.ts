@@ -1,7 +1,10 @@
 import {
     Body,
     Controller,
+    Delete,
     Get,
+    HttpCode,
+    HttpStatus,
     Param,
     Patch,
     Post,
@@ -11,6 +14,7 @@ import {
 import {
     ApiCookieAuth,
     ApiCreatedResponse,
+    ApiNoContentResponse,
     ApiOkResponse,
     ApiTags,
 } from '@nestjs/swagger';
@@ -33,6 +37,10 @@ import { ModifierStatutInterventionUseCase } from '../use-cases/modifier-statut-
 import { ModifierStatutInterventionDto } from '../dto/input/modifier-statut-intervention.dto';
 import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.dto';
 import { GetSaisiePaiementUseCase } from '../use-cases/get-saisie-paiement.use-case';
+import { ControlerPaiementInterventionUseCase } from '../use-cases/controler-paiement-intervention.use-case';
+import { RouvrirInterventionUseCase } from '../use-cases/rouvrir-intervention.use-case';
+import { ControlerPaiementInterventionDto } from '../dto/input/controler-paiement-intervention.dto';
+import { ControlePaiementResponseDto } from '../dto/output/controle-paiement-response.dto';
 import { SaisiePaiementResponseDto } from '../dto/output/saisie-paiement-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
@@ -52,6 +60,8 @@ export class AdminInterventionsController {
         private readonly getStatutsPermisUseCase: GetStatutsPermisUseCase,
         private readonly modifierStatutUseCase: ModifierStatutInterventionUseCase,
         private readonly getSaisiePaiementUseCase: GetSaisiePaiementUseCase,
+        private readonly controlerPaiementUseCase: ControlerPaiementInterventionUseCase,
+        private readonly rouvrirUseCase: RouvrirInterventionUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -115,6 +125,30 @@ export class AdminInterventionsController {
         @Body() dto: ModifierStatutInterventionDto,
     ) {
         return this.modifierStatutUseCase.execute(id, dto);
+    }
+
+    // « Contrôler le paiement et clôturer » : un « Enregistrer » du bloc
+    // paiement (200) ; 409 si l'intervention n'est pas corrigeable ou a
+    // changé entre-temps (RG5, RG13)
+    @ApiOkResponse({
+        description: 'Paiement contrôlé',
+        type: ControlePaiementResponseDto,
+    })
+    @Patch(':id/controle')
+    controlerPaiement(
+        @Param('id') id: string,
+        @Body() dto: ControlerPaiementInterventionDto,
+    ) {
+        return this.controlerPaiementUseCase.execute(id, dto);
+    }
+
+    // « Contrôler le paiement et clôturer », US-03 : décocher la clôture
+    // (204) ; 409 si l'intervention n'est pas, ou plus, clôturée (RG11, RG13)
+    @ApiNoContentResponse({ description: 'Clôture retirée' })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Delete(':id/cloture')
+    async rouvrir(@Param('id') id: string): Promise<void> {
+        await this.rouvrirUseCase.execute(id);
     }
 
     // Ajout au commentaire partagé (RG14) : 201, le commentaire à jour

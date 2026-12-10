@@ -112,3 +112,34 @@
         cursor: not-allowed;
     }
 }
+
+// Photos du technicien, sous le commentaire (RG10, écart W2). Mêmes
+// vignettes que les photos du client, recopiées de FicheBlocClient :
+// `composes` ne fonctionne pas d'un fichier SCSS à l'autre avec Vite
+.photosTechnicien {
+    grid-area: photosT;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.labelPhotos {
+    color: $color-text-label;
+}
+
+.photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.photo {
+    width: 5rem;
+    height: 5rem;
+    object-fit: cover;
+    border-radius: $radius-md;
+    border: 1px solid $color-border;
+}

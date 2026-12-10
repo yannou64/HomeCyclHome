@@ -1,30 +1,18 @@
 import { useState } from 'react';
 import { useFicheIntervention } from '../../../hooks/useFicheIntervention';
-import {
-    libelleStatut,
-    statutAffiche,
-} from '../../../utils/interventionStatut';
-import { formaterJour } from '../../../utils/jourCalendrier';
-import { FicheActions } from '../FicheActions/FicheActions';
+import { statutAffiche } from '../../../utils/interventionStatut';
+import { FicheEntete } from '../FicheEntete/FicheEntete';
 import { FicheBlocClient } from '../FicheBlocClient/FicheBlocClient';
 import { FicheBlocPaiement } from '../FicheBlocPaiement/FicheBlocPaiement';
 import { FicheBlocPlanning } from '../FicheBlocPlanning/FicheBlocPlanning';
 import { FicheCommentaire } from '../FicheCommentaire/FicheCommentaire';
 import { ModifierStatutDialog } from '../ModifierStatutDialog/ModifierStatutDialog';
+import { FicheCloture } from '../FicheCloture/FicheCloture';
 import styles from './FicheIntervention.module.scss';
 
 interface FicheInterventionProps {
     interventionId: string;
     onRetour: () => void;
-}
-
-// Heure de début à Paris, « 08:30 »
-function heureAParis(instant: string): string {
-    return new Date(instant).toLocaleTimeString('fr-FR', {
-        timeZone: 'Europe/Paris',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
 }
 
 /**
@@ -71,35 +59,15 @@ export function FicheIntervention({
 
             {fiche && (
                 <>
-                    <header className={styles.entete}>
-                        <div>
-                            <h2 className={styles.titre}>
-                                Intervention pour{' '}
-                                <span className={styles.client}>
-                                    {fiche.client.prenom} {fiche.client.nom}
-                                </span>
-                            </h2>
-                            <p className={styles.quand}>
-                                {formaterJour(f.jour)} à{' '}
-                                {heureAParis(fiche.dateDebut)} ·{' '}
-                                {fiche.dureeMinutes} min
-                            </p>
-                        </div>
-                        <div className={styles.statut}>
-                            <span
-                                className={`${styles.badge} ${styles[`badge${statutAffiche(fiche)}`]}`}
-                            >
-                                {libelleStatut(statutAffiche(fiche))}
-                            </span>
-                            <FicheActions
-                                actions={actionsEntete ?? []}
-                                onAction={(a) =>
-                                    a === 'modifier-statut' &&
-                                    setModifierStatutOuvert(true)
-                                }
-                            />
-                        </div>
-                    </header>
+                    <FicheEntete
+                        fiche={fiche}
+                        jour={f.jour}
+                        actions={actionsEntete ?? []}
+                        onAction={(a) =>
+                            a === 'modifier-statut' &&
+                            setModifierStatutOuvert(true)
+                        }
+                    />
 
                     <FicheBlocClient fiche={fiche} />
 
@@ -119,14 +87,17 @@ export function FicheIntervention({
                         <FicheBlocPaiement fiche={fiche} />
                         <FicheCommentaire
                             commentaire={fiche.commentairePartage}
+                            photosTechnicien={fiche.photosTechnicien}
                             onAjouter={f.ajouterCommentaire}
                             isEnvoi={f.isEnvoi}
                             erreur={f.erreurEnvoi}
                         />
                         <div className={styles.cloture}>
-                            <FicheActions
+                            <FicheCloture
+                                interventionId={fiche.id}
+                                prixFige={fiche.prixFige}
                                 actions={actionsCloture ?? []}
-                                secondaire
+                                onRecharger={f.recharger}
                             />
                         </div>
                     </section>

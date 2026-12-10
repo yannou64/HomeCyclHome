@@ -106,9 +106,7 @@ export class ModifierStatutInterventionUseCase {
 /**
  * RG5 : le paiement d'un passage en Réalisée. Montant et mode ont déjà été
  * contrôlés par le DTO (forme, montant ≥ 0, mode connu) ; restent la
- * présence du paiement et sa date d'encaissement, obligatoire et jamais
- * future. Les jours se comparent à Paris, jamais en UTC : à 0h30 à Paris,
- * la date du jour est acceptée même si l'UTC dit encore la veille.
+ * présence du paiement et sa date d'encaissement.
  */
 function paiementValide(
     dto: ModifierStatutInterventionDto,
@@ -122,18 +120,34 @@ function paiementValide(
             code: 'PAIEMENT_OBLIGATOIRE',
         });
     }
+    return {
+        montant: p.montant,
+        mode: p.mode,
+        date: dateEncaissementValide(p.dateEncaissement, maintenant),
+    };
+}
+
+/**
+ * La date d'encaissement d'un paiement saisi par l'admin : obligatoire et
+ * jamais future. Partagée par le passage en Réalisée (RG5 de « Modifier le
+ * statut ») et la correction du paiement (RG4 de « Contrôler le paiement et
+ * clôturer », « les mêmes validations qu'à la déclaration »).
+ *
+ * Les jours se comparent à Paris, jamais en UTC : à 0h30 à Paris, la date du
+ * jour est acceptée même si l'UTC dit encore la veille. Renvoie l'instant à
+ * enregistrer : le jour saisi, à minuit heure de Paris.
+ */
+export function dateEncaissementValide(
+    jour: string | undefined,
+    maintenant: Date,
+): Date {
     // Deux jours AAAA-MM-JJ se comparent comme des textes
-    if (!p.dateEncaissement || p.dateEncaissement > aujourdHui(maintenant)) {
+    if (!jour || jour > aujourdHui(maintenant)) {
         throw new BadRequestException({
             message:
                 "La date d'encaissement est obligatoire et ne peut pas être future.",
             code: 'DATE_ENCAISSEMENT',
         });
     }
-    return {
-        montant: p.montant,
-        mode: p.mode,
-        // Le jour saisi, enregistré à minuit heure de Paris
-        date: instantDuJour(p.dateEncaissement, 0),
-    };
+    return instantDuJour(jour, 0);
 }
