@@ -33,6 +33,12 @@ export function formaterJour(jour: string): string {
     return `${j}/${mois}/${annee}`;
 }
 
+/** 'AAAA-MM-JJ' → 'JJ/MM', sans l'année (« couverte jusqu'au 10/11 »). */
+export function formaterJourCourt(jour: string): string {
+    const [, mois, j] = jour.split('-');
+    return `${j}/${mois}`;
+}
+
 /**
  * Jour de Paris d'un instant renvoyé par l'API (ISO, en UTC), au format
  * 'AAAA-MM-JJ'. Affichage seulement : une intervention à 0h30 à Paris le 1er

@@ -1,10 +1,14 @@
 import { CalendarCheck, MapPin, Wrench } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { AdminStats } from '../../../types/dashboard.types';
 import { useAdminDashboard } from '../../../hooks/useAdminDashboard';
+import { AlertesTableauDeBord } from '../AlertesTableauDeBord/AlertesTableauDeBord';
 import styles from './AdminDashboardSection.module.scss';
 
+// Les trois chiffres clés, sous les alertes (« Consulter les alertes du
+// tableau de bord 2.0 », RG9) ; « Zones couvertes » devient « Zones actives »
 const STAT_CARDS: {
-    key: 'interventionsPlanifiees' | 'zonesCouvertes' | 'nombreTechniciens';
+    key: keyof AdminStats['chiffres'];
     label: string;
     Icon: LucideIcon;
     colorClass: string;
@@ -16,19 +20,24 @@ const STAT_CARDS: {
         colorClass: 'colorBrown',
     },
     {
-        key: 'zonesCouvertes',
-        label: 'Zones couvertes',
+        key: 'zonesActives',
+        label: 'Zones actives',
         Icon: MapPin,
         colorClass: 'colorViolet',
     },
     {
-        key: 'nombreTechniciens',
+        key: 'techniciensActifs',
         label: 'Techniciens actifs',
         Icon: Wrench,
         colorClass: 'colorYellow',
     },
 ];
 
+/**
+ * Tableau de bord de l'admin : les alertes en tête (RG2), puis les chiffres
+ * clés. La section est remontée à chaque fois que l'admin y revient : les
+ * données sont donc relues à chaque affichage (RG11).
+ */
 export function AdminDashboardSection() {
     const { stats, isLoading, error } = useAdminDashboard();
 
@@ -37,6 +46,10 @@ export function AdminDashboardSection() {
             <h1 className={styles.title}>Tableau de bord</h1>
 
             {error && <p className={styles.error}>{error}</p>}
+
+            {/* Pas d'alerte pendant le chargement : « Rien à traiter »
+                ne doit pas s'afficher avant d'avoir la réponse */}
+            {stats && <AlertesTableauDeBord alertes={stats.alertes} />}
 
             <div className={styles.grid}>
                 {STAT_CARDS.map(({ key, label, Icon, colorClass }) => (
@@ -48,7 +61,7 @@ export function AdminDashboardSection() {
                         <span
                             className={`${styles.value} ${styles[colorClass]}`}
                         >
-                            {isLoading ? '—' : (stats?.[key] ?? 0)}
+                            {isLoading ? '—' : (stats?.chiffres[key] ?? 0)}
                         </span>
                         <span className={styles.label}>{label}</span>
                     </div>
