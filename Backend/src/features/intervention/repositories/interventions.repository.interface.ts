@@ -94,6 +94,14 @@ export type ReservationBloc = {
     adresse: { adresseId: string } | { nouvelle: NouvelleAdresse };
     creneauxIntervention: string[]; // à passer Intervention réservée
     deplacements: string[]; // les deux déplacements, posés ou à poser
+    // Création par l'admin (RG13 de « Créer une intervention pour un
+    // client ») : entrées déjà formatées, écrites dans la même transaction,
+    // dans le commentaire partagé de la nouvelle intervention et, depuis un
+    // conflit, dans celui de l'ancienne
+    traces?: {
+        nouvelle: string;
+        ancienne?: { interventionId: string; entree: string };
+    };
 };
 
 export type ResultatReservation =

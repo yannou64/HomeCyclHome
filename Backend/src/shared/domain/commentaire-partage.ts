@@ -48,3 +48,13 @@ function horodatage(instant: Date): string {
         parties.find((p) => p.type === type)?.value ?? '';
     return `${valeur('day')}/${valeur('month')}/${valeur('year')} ${valeur('hour')}:${valeur('minute')}`;
 }
+
+/**
+ * « 02/06/2026 à 08:30 » : la date et l'heure d'un instant, dans le fuseau
+ * d'exploitation, pour le texte d'une entrée (« nouvelle intervention créée
+ * pour le … »). Même format que l'horodatage des entrées.
+ */
+export function dateEtHeure(instant: Date): string {
+    const [date, heure] = horodatage(instant).split(' ');
+    return `${date} à ${heure}`;
+}

@@ -64,4 +64,29 @@ export type DemandeCreationPayload = {
 
 // La demande vérifiée par le serveur, avec le commentaire saisi : ce que
 // l'horaire, puis la confirmation, reprennent
-export type DemandeVerifiee = DemandeCreationPayload & { commentaire: string };
+// Les libellés servent au récapitulatif de la confirmation.
+export type DemandeVerifiee = DemandeCreationPayload & {
+    commentaire: string;
+    libelles: {
+        client: string;
+        adresse: string;
+        cycle: string;
+        forfait: string;
+    };
+};
+
+// Corps de la confirmation (US-03) : la demande, l'horaire et, depuis un
+// conflit, l'intervention d'origine. Jamais le technicien : il est recalculé.
+export type CreerInterventionPourClientPayload = DemandeCreationPayload & {
+    debut: string; // ISO 8601
+    commentaire?: string;
+    interventionEnConflitId?: string;
+};
+
+// Intervention créée
+export type InterventionCreee = {
+    id: string;
+    statut: 'Planifiee';
+    debut: string;
+    fin: string;
+};

@@ -705,6 +705,25 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                         d.deplacements.length,
                     );
 
+                    // Création par l'admin : les traces, dans la même
+                    // transaction (séquence de l'US-03, étape 15). Aucun lien
+                    // en base entre les deux interventions : seul le texte
+                    // les relie.
+                    if (d.traces) {
+                        await ajouterAuCommentaire(
+                            tx,
+                            intervention.id,
+                            d.traces.nouvelle,
+                        );
+                        if (d.traces.ancienne) {
+                            await ajouterAuCommentaire(
+                                tx,
+                                d.traces.ancienne.interventionId,
+                                d.traces.ancienne.entree,
+                            );
+                        }
+                    }
+
                     return intervention.id;
                 },
             );

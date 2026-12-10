@@ -54,6 +54,9 @@ import { PreremplissageCreationResponseDto } from '../dto/output/preremplissage-
 import { GetHorairesCreationUseCase } from '../use-cases/get-horaires-creation.use-case';
 import { GetHorairesCreationQueryDto } from '../dto/input/get-horaires-creation-query.dto';
 import { HorairesDisponiblesResponseDto } from '../dto/output/horaires-disponibles-response.dto';
+import { CreerInterventionPourClientUseCase } from '../use-cases/creer-intervention-pour-client.use-case';
+import { CreerInterventionPourClientDto } from '../dto/input/creer-intervention-pour-client.dto';
+import { InterventionReserveeResponseDto } from '../dto/output/intervention-reservee-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
 // interventions 2.0 ») : session ET rôle admin, toutes les interventions sans
@@ -79,6 +82,7 @@ export class AdminInterventionsController {
         private readonly getPreremplissageUseCase: GetPreremplissageCreationUseCase,
         private readonly verifierDemandeUseCase: VerifierDemandeCreationUseCase,
         private readonly getHorairesCreationUseCase: GetHorairesCreationUseCase,
+        private readonly creerPourClientUseCase: CreerInterventionPourClientUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -128,6 +132,17 @@ export class AdminInterventionsController {
     @Get('creation/horaires')
     getHorairesCreation(@Query() query: GetHorairesCreationQueryDto) {
         return this.getHorairesCreationUseCase.execute(query);
+    }
+
+    // US-03 : confirme l'intervention (201) ; 409 « Cet horaire n'est plus
+    // disponible » (code HORAIRE_INDISPONIBLE) ou chevauchement
+    @ApiCreatedResponse({
+        description: 'Intervention créée, Planifiée',
+        type: InterventionReserveeResponseDto,
+    })
+    @Post()
+    creerPourClient(@Body() dto: CreerInterventionPourClientDto) {
+        return this.creerPourClientUseCase.execute(dto);
     }
 
     // Déclarée AVANT ':id' : sinon Nest lirait « compteurs » comme un id

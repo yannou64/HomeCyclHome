@@ -14,9 +14,11 @@ import type {
 } from '../types/adminIntervention.types';
 import type {
     ClientCreation,
+    CreerInterventionPourClientPayload,
     DemandeCreationPayload,
     DonneesClientCreation,
     ForfaitCreation,
+    InterventionCreee,
     PreremplissageCreation,
 } from '../types/creationIntervention.types';
 import type { HorairesDisponibles } from '../../../shared/types/horaire.types';
@@ -149,6 +151,18 @@ export const adminInterventionsService = {
         const r = await apiClient.get<HorairesDisponibles>(
             '/admin/interventions/creation/horaires',
             { params: demande },
+        );
+        return r.data;
+    },
+
+    // Confirme l'intervention (201) ; 409 avec le code HORAIRE_INDISPONIBLE
+    // si l'horaire a été pris entre-temps
+    async creerPourClient(
+        payload: CreerInterventionPourClientPayload,
+    ): Promise<InterventionCreee> {
+        const r = await apiClient.post<InterventionCreee>(
+            '/admin/interventions',
+            payload,
         );
         return r.data;
     },

@@ -11,6 +11,7 @@ import {
     ChoixDemande,
     type ValeursDemande,
 } from '../ChoixDemande/ChoixDemande';
+import { libellesDemande } from '../../../utils/libellesCreation';
 import styles from './PreparationForm.module.scss';
 
 interface PreparationFormProps {
@@ -82,7 +83,17 @@ export function PreparationForm({
             forfaitId: valeurs.forfaitId,
         };
         if (await p.verifier(demande)) {
-            onDemandeVerifiee({ ...demande, commentaire: valeurs.commentaire });
+            onDemandeVerifiee({
+                ...demande,
+                commentaire: valeurs.commentaire,
+                // Lus dans les listes affichées, pour le récapitulatif
+                libelles: libellesDemande(
+                    client,
+                    p.donnees,
+                    p.forfaits,
+                    valeurs,
+                ),
+            });
         }
     };
 

@@ -59,6 +59,10 @@ export function AdminInterventionsSection() {
     const [creation, setCreation] = useState<{
         depuisId: string | null;
     } | null>(null);
+    // Après une création (RG15) : le rappel sur la fiche de l'intervention
+    // en conflit, ou la confirmation au-dessus des onglets
+    const [rappelFiche, setRappelFiche] = useState<string | null>(null);
+    const [confirmation, setConfirmation] = useState<string | null>(null);
     const { zones, techniciens, loadError } = useAdminInterventionFilters();
 
     // Radix renvoie la valeur en texte : on retrouve l'onglet correspondant
@@ -79,6 +83,22 @@ export function AdminInterventionsSection() {
                     setCreation(null);
                     setFicheId(creation.depuisId);
                 }}
+                onCree={() => {
+                    setCreation(null);
+                    if (creation.depuisId) {
+                        // Retour sur la fiche de l'ancienne, restée En
+                        // conflit : l'admin l'annule lui-même (CA18)
+                        setFicheId(creation.depuisId);
+                        setRappelFiche(
+                            "Nouvelle intervention créée. Pensez à l'annuler.",
+                        );
+                    } else {
+                        // Retour à l'onglet Interventions, relu
+                        setFicheId(null);
+                        setConfirmation('L’intervention est créée.');
+                        recharger();
+                    }
+                }}
             />
         );
     }
@@ -95,11 +115,16 @@ export function AdminInterventionsSection() {
                 // compteurs)
                 onRetour={() => {
                     setFicheId(null);
+                    setRappelFiche(null);
                     recharger();
                 }}
+                rappel={rappelFiche}
                 // « Créer une nouvelle intervention » d'une intervention en
                 // conflit : le formulaire prérempli (RG3)
-                onCreerIntervention={() => setCreation({ depuisId: ficheId })}
+                onCreerIntervention={() => {
+                    setRappelFiche(null);
+                    setCreation({ depuisId: ficheId });
+                }}
             />
         );
     }
@@ -113,11 +138,20 @@ export function AdminInterventionsSection() {
                 <button
                     type="button"
                     className={styles.boutonCreer}
-                    onClick={() => setCreation({ depuisId: null })}
+                    onClick={() => {
+                        setConfirmation(null);
+                        setCreation({ depuisId: null });
+                    }}
                 >
                     Créer une intervention
                 </button>
             </div>
+
+            {confirmation && (
+                <p className={styles.confirmation} role="status">
+                    {confirmation}
+                </p>
+            )}
 
             <Tabs
                 value={onglet}

@@ -201,7 +201,13 @@ de l'US-02 de *Réserver*. **Demande de création par l'admin** (client, adresse
 cycle du client, forfait réservable, zone déduite de l'adresse) :
 `controlerDemandeCreation`, exportée par
 `intervention/use-cases/verifier-demande-creation.use-case.ts` avec
-`forfaitReservable` ; lue par la vérification, les horaires et la confirmation. **Un horaire
+`forfaitReservable` ; lue par la vérification, les horaires et la confirmation.
+La confirmation par l'admin écrit par `reserverBloc`, la transaction de la
+réservation du client, dont le champ `traces` ajoute les entrées du commentaire
+partagé (nouvelle et ancienne intervention) ; elle reprend `chevauche`,
+`horaireIndisponible` et `envoyerConfirmationAuMieux` (e-mail au mieux, échec
+écrit dans le commentaire partagé), exportés par
+`intervention/use-cases/confirmer-reservation.use-case.ts`. **Un horaire
 par heure** : `shared/domain/horaires.ts` — `unHoraireParHeure(blocs, creneaux)`
 garde, pour chaque heure de début, le bloc du technicien le moins chargé du jour ;
 à égalité, le premier dans l'ordre des créneaux (le repository les trie par heure

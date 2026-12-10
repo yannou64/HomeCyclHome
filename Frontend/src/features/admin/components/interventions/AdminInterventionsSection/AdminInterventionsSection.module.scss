@@ -106,3 +106,15 @@
     background: $color-warning-bg;
     color: $color-warning;
 }
+
+// Action réussie (« L'intervention est créée. ») : aucun jeton « succès »
+// dans le design system ; texte mocha sur le vert menthe (référence :
+// PlanificationForm, classe .confirmation)
+.confirmation {
+    align-self: flex-start;
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-md;
+    background-color: $color-myGreen;
+    color: $color-text-primary;
+    font-size: $font-size-label;
+}

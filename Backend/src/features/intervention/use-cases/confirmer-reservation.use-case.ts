@@ -159,8 +159,9 @@ export class ConfirmerReservationUseCase {
         // est passé avant, la transaction est annulée (CA09, CA17)
         if (!resultat.ok) throw horaireIndisponible();
 
-        // --- 4. E-mail, au mieux (RG25) ---
-        await this.envoyerConfirmation(
+        // --- 4. E-mail, au mieux (RG25, CA19, CA20) ---
+        await envoyerConfirmationAuMieux(
+            { repo: this.repo, email: this.email, logger: this.logger },
             clientId,
             resultat.interventionId,
             debut,
@@ -238,48 +239,64 @@ export class ConfirmerReservationUseCase {
             point,
         };
     }
+}
 
-    // RG25 : l'échec de l'e-mail ne remet pas la réservation en cause (CA19),
-    // mais il est écrit dans le commentaire partagé, visible par l'admin (CA20)
-    private async envoyerConfirmation(
-        clientId: string,
-        interventionId: string,
-        debut: Date,
-        fin: Date,
-    ): Promise<void> {
+/** Ce dont l'envoi de l'e-mail de confirmation a besoin. */
+export type DependancesConfirmation = {
+    repo: Pick<
+        IInterventionsRepository,
+        'trouverClient' | 'ajouterCommentaireSysteme'
+    >;
+    email: Pick<EmailService, 'sendInterventionConfirmationEmail'>;
+    logger: Logger;
+};
+
+/**
+ * Envoie l'e-mail de confirmation au client, au mieux. Son échec ne remet
+ * pas l'intervention en cause (RG25 de « Réserver », RG14 de « Créer une
+ * intervention pour un client ») : il est écrit dans le commentaire partagé,
+ * visible par l'admin. Partagée par la réservation et la création par
+ * l'admin.
+ */
+export async function envoyerConfirmationAuMieux(
+    { repo, email, logger }: DependancesConfirmation,
+    clientId: string,
+    interventionId: string,
+    debut: Date,
+    fin: Date,
+): Promise<void> {
+    try {
+        const client = await repo.trouverClient(clientId);
+        if (!client) throw new Error('Client introuvable pour l’e-mail.');
+        await email.sendInterventionConfirmationEmail(
+            client.email,
+            client.prenom,
+            debut,
+            fin,
+        );
+    } catch (err) {
+        logger.warn(
+            `E-mail de confirmation non envoyé (intervention ${interventionId}) : ${String(err)}`,
+        );
         try {
-            const client = await this.repo.trouverClient(clientId);
-            if (!client) throw new Error('Client introuvable pour l’e-mail.');
-            await this.email.sendInterventionConfirmationEmail(
-                client.email,
-                client.prenom,
-                debut,
-                fin,
+            await repo.ajouterCommentaireSysteme(
+                interventionId,
+                entreeCommentaire(
+                    new Date(),
+                    'Système',
+                    'Échec de l’envoi de l’e-mail de confirmation au client.',
+                ),
             );
-        } catch (err) {
-            this.logger.warn(
-                `E-mail de confirmation non envoyé (intervention ${interventionId}) : ${String(err)}`,
+        } catch (errCommentaire) {
+            // L'intervention est enregistrée : on ne la fait pas échouer
+            logger.error(
+                `Échec du signalement dans le commentaire partagé : ${String(errCommentaire)}`,
             );
-            try {
-                await this.repo.ajouterCommentaireSysteme(
-                    interventionId,
-                    entreeCommentaire(
-                        new Date(),
-                        'Système',
-                        'Échec de l’envoi de l’e-mail de confirmation au client.',
-                    ),
-                );
-            } catch (errCommentaire) {
-                // La réservation est enregistrée : on ne la fait pas échouer
-                this.logger.error(
-                    `Échec du signalement dans le commentaire partagé : ${String(errCommentaire)}`,
-                );
-            }
         }
     }
 }
 
-function horaireIndisponible(): ConflictException {
+export function horaireIndisponible(): ConflictException {
     return new ConflictException({
         message: HORAIRE_INDISPONIBLE,
         code: 'HORAIRE_INDISPONIBLE',
@@ -290,8 +307,9 @@ function horaireIndisponible(): ConflictException {
  * RG20, précisée par l'écart du 26/11/2026 : on compare les plages
  * d'intervention seules (début → fin arrondie, sans les déplacements), en
  * chevauchement strict. Deux interventions qui se touchent sont acceptées.
+ * Reprise par la création d'une intervention par l'admin (RG9).
  */
-function chevauche(
+export function chevauche(
     debut: Date,
     fin: Date,
     autre: InterventionPlanifiee,

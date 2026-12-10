@@ -1,8 +1,8 @@
 import type {
-    AdresseClientCreation,
     DonneesClientCreation,
     ForfaitCreation,
 } from '../../../types/creationIntervention.types';
+import { libelleAdresse, libelleCycle } from '../../../utils/libellesCreation';
 import styles from './ChoixDemande.module.scss';
 
 // Ce que l'admin choisit pour le client : '' = rien de choisi
@@ -20,9 +20,6 @@ interface ChoixDemandeProps {
     onChange: (valeurs: ValeursDemande) => void;
     disabled?: boolean;
 }
-
-const libelleAdresse = (a: AdresseClientCreation) =>
-    `${a.titre ? `${a.titre} — ` : ''}${a.numero ? `${a.numero} ` : ''}${a.rue}, ${a.codePostal} ${a.ville}`;
 
 /**
  * Adresse, cycle et forfait de la demande, puis un commentaire facultatif.
@@ -85,7 +82,7 @@ export function ChoixDemande({
                     <option value="">Choisir un cycle</option>
                     {cycles.map((c) => (
                         <option key={c.id} value={c.id}>
-                            {c.libelle} ({c.marque} {c.type})
+                            {libelleCycle(c)}
                         </option>
                     ))}
                 </select>

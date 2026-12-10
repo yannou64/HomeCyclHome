@@ -15,6 +15,9 @@ interface FicheInterventionProps {
     onRetour: () => void;
     // « Créer une nouvelle intervention » (intervention en conflit)
     onCreerIntervention: () => void;
+    // Rappel affiché en tête, après la création d'une nouvelle intervention
+    // depuis celle-ci (RG15 de « Créer une intervention pour un client »)
+    rappel?: string | null;
 }
 
 /**
@@ -27,6 +30,7 @@ export function FicheIntervention({
     interventionId,
     onRetour,
     onCreerIntervention,
+    rappel,
 }: FicheInterventionProps) {
     const f = useFicheIntervention(interventionId);
     const fiche = f.fiche;
@@ -50,6 +54,12 @@ export function FicheIntervention({
             <button type="button" className={styles.retour} onClick={onRetour}>
                 ← Retour
             </button>
+
+            {rappel && (
+                <p className={styles.rappel} role="status">
+                    {rappel}
+                </p>
+            )}
 
             {f.error && (
                 <p className={styles.error} role="alert">
