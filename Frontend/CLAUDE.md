@@ -324,6 +324,11 @@ incohérence entre maquette, wireframe du vault et design system.
   `timeZone: 'Europe/Paris'` (le fuseau d'exploitation), jamais par `getHours()`.
   Référence : `technicien/utils/formatInterventionTechnicien`.
   `intervention/utils/formatIntervention` (client) sera corrigé quand on le touche.
+  Exception assumée : le calendrier du tunnel de réservation
+  (`reservation/utils/horaires`) suit le fuseau du navigateur, comme la grille
+  FullCalendar qu'il accompagne ; corriger l'heure seule désaccorderait la
+  grille et le récapitulatif. Passage à Europe/Paris en attente (note *Écarts*
+  du vault, 10/12/2026).
 
 ---
 

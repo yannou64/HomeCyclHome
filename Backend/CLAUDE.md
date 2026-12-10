@@ -234,7 +234,12 @@ listes et les compteurs le lisent. L'alerte du tableau de bord le réutilise, sa
 redéfinir « en conflit » ni « à clôturer ». **Fiche d'une intervention** :
 `findFicheIntervention` (repository des interventions) est la seule lecture
 d'une fiche, partagée par l'admin et le technicien ; chaque use case n'en
-renvoie que ce que son rôle voit.
+renvoie que ce que son rôle voit. **Contrôle du paiement et clôture** :
+`ControlerPaiementInterventionUseCase` écrit par `enregistrerControle`
+(correction et clôture d'un même *Enregistrer*) ; la date d'encaissement se
+valide par `dateEncaissementValide` (`modifier-statut-intervention.use-case.ts`)
+et l'écart au prix figé par `ecartDeMontant`
+(`get-admin-intervention-detail.use-case.ts`), jamais redéfinis.
 
 **Verrou de période.** Une transaction qui supprime ou remplace un ensemble de
 lignes que d'autres requêtes peuvent modifier en même temps (les créneaux d'une

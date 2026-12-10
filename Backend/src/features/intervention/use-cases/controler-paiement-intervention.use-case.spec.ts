@@ -116,6 +116,24 @@ describe('US-01 Contrôler et corriger le paiement 2.0', () => {
         expect(repo.enregistrerControle).not.toHaveBeenCalled();
     });
 
+    it('CA19 — une correction sur une intervention Planifiée ou Annulée est refusée [RG5]', async () => {
+        // Planifiée : pas encore de paiement. Annulée : peut en garder un
+        // (En conflit → Annulée est permis). Les deux sont refusées pareil.
+        const etats = [
+            etatLu({ statut: 'Planifiee', paiement: null }),
+            etatLu({ statut: 'Annulee' }),
+        ];
+        for (const etat of etats) {
+            repo.trouverEtatControle.mockResolvedValue(etat);
+
+            const err = await erreurDe(correction({ montant: 45 }));
+
+            expect(err).toBeInstanceOf(ConflictException);
+            expect(codeDe(err)).toBe('PAIEMENT_NON_MODIFIABLE');
+        }
+        expect(repo.enregistrerControle).not.toHaveBeenCalled();
+    });
+
     it('CA09 — une date d’encaissement absente ou future, au jour de Paris, est refusée [RG4]', async () => {
         // Absente, puis le 12/03 : demain à Paris (il y est 0h30 le 11/03)
         for (const dateEncaissement of [undefined, '2027-03-12']) {
