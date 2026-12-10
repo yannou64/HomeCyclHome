@@ -371,7 +371,7 @@ En CI, le job `test-backend` fournit une base PostgreSQL jetable et les variable
 |---|---|
 | `creerApplicationDeTest()` | Démarre `AppModule` avec `configurerApplication` (même configuration que `main.ts`) ; `EmailService` et `StorageService` remplacés par des `jest.fn()` consultables (`t.email`, `t.stockage`) ; expose `t.prisma` pour préparer et vérifier la base |
 | `viderLaBase(prisma)` | `TRUNCATE … CASCADE` de toutes les tables sauf `_prisma_migrations` ; à appeler en `beforeEach` |
-| `creerUtilisateur(prisma, role)` | Utilisateur actif, email unique, mot de passe `MOT_DE_PASSE_DE_TEST` |
+| `creerUtilisateur(prisma, role, options?)` | Utilisateur actif, email unique, mot de passe `MOT_DE_PASSE_DE_TEST` ; options `nom`, `prenom`, `email`, `telephone` pour un test de recherche |
 | `seConnecter(app, utilisateur)` | Connexion par la vraie route `/api/auth/login`, renvoie les cookies à passer en `.set('Cookie', cookies)` |
 | `creerIntervention(prisma, options?)` | Intervention avec tout ce qu'elle exige (client, technicien, cycle, adresse liée, forfait, prix) ; options `statut`, `clientId`, `technicienId` pour réutiliser un utilisateur déjà connecté, `datePrevue`, `dureeMinutes`, `commentaireClient`, `commentaireTechnicien` |
 | `creerPhoto(prisma, interventionId, contexte?)` | Photo jointe directement en base, contexte `client` par défaut ; renvoie `id` et `url` |

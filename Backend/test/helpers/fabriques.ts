@@ -21,6 +21,14 @@ export type UtilisateurDeTest = {
     role: UserRole;
 };
 
+/** Options de creerUtilisateur : identité choisie pour un test de recherche. */
+export type OptionsUtilisateur = {
+    nom?: string; // 'Test' par défaut
+    prenom?: string; // le rôle par défaut
+    email?: string; // unique par défaut (le rôle et un UUID)
+    telephone?: string; // '0600000000' par défaut
+};
+
 /**
  * Crée un utilisateur actif directement en base, prêt à se connecter.
  * L'email est unique à chaque appel : plusieurs utilisateurs peuvent coexister
@@ -29,16 +37,17 @@ export type UtilisateurDeTest = {
 export async function creerUtilisateur(
     prisma: PrismaService,
     role: UserRole = 'client',
+    options: OptionsUtilisateur = {},
 ): Promise<UtilisateurDeTest> {
-    const email = `${role}-${randomUUID()}@homecyclhome.test`;
+    const email = options.email ?? `${role}-${randomUUID()}@homecyclhome.test`;
     // Coût 4 (le minimum) : un hash rapide suffit pour un test
     const password_hash = await bcrypt.hash(MOT_DE_PASSE_DE_TEST, 4);
     const utilisateur = await prisma.utilisateur.create({
         data: {
-            nom: 'Test',
-            prenom: role,
+            nom: options.nom ?? 'Test',
+            prenom: options.prenom ?? role,
             email,
-            telephone: '0600000000',
+            telephone: options.telephone ?? '0600000000',
             role,
             password_hash,
             is_actif: true,
@@ -133,6 +142,7 @@ export async function creerIntervention(
     technicienId: string;
     cycleId: string;
     adresseId: string;
+    forfaitId: string;
 }> {
     const suffixe = randomUUID();
     const clientId =
@@ -174,6 +184,7 @@ export async function creerIntervention(
         technicienId,
         cycleId: cycle.id,
         adresseId,
+        forfaitId: forfait.id,
     };
 }
 

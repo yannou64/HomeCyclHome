@@ -9,6 +9,7 @@ import { useAdminInterventionFilters } from '../../../hooks/useAdminIntervention
 import { AdminInterventionsList } from '../AdminInterventionsList/AdminInterventionsList';
 import { AdminInterventionsFilterBar } from '../AdminInterventionsFilterBar/AdminInterventionsFilterBar';
 import { FicheIntervention } from '../FicheIntervention/FicheIntervention';
+import { CreationIntervention } from '../CreationIntervention/CreationIntervention';
 import type {
     CompteursInterventions,
     OngletInterventions,
@@ -51,6 +52,13 @@ export function AdminInterventionsSection() {
     // Fiche ouverte (US-02) : null = la liste. Même navigation que la page
     // d'un technicien dans la section Planning : un état, pas une route
     const [ficheId, setFicheId] = useState<string | null>(null);
+    // Création d'une intervention pour un client (« (Admin) Créer une
+    // intervention pour un client 2.0 ») : null = pas de création en cours ;
+    // `depuisId` = l'intervention en conflit d'où elle part, ou null depuis
+    // cet onglet. Même navigation par état que la fiche.
+    const [creation, setCreation] = useState<{
+        depuisId: string | null;
+    } | null>(null);
     const { zones, techniciens, loadError } = useAdminInterventionFilters();
 
     // Radix renvoie la valeur en texte : on retrouve l'onglet correspondant
@@ -59,6 +67,21 @@ export function AdminInterventionsSection() {
         const choisi = ONGLETS.find((o) => o.valeur === valeur);
         if (choisi) setOnglet(choisi.valeur);
     };
+
+    if (creation) {
+        return (
+            <CreationIntervention
+                key={creation.depuisId ?? 'nouvelle'}
+                depuisId={creation.depuisId}
+                // « ← Retour » et « Annuler » : vers l'écran parent, la fiche
+                // d'origine ou la liste
+                onRetour={() => {
+                    setCreation(null);
+                    setFicheId(creation.depuisId);
+                }}
+            />
+        );
+    }
 
     if (ficheId) {
         return (
@@ -74,13 +97,27 @@ export function AdminInterventionsSection() {
                     setFicheId(null);
                     recharger();
                 }}
+                // « Créer une nouvelle intervention » d'une intervention en
+                // conflit : le formulaire prérempli (RG3)
+                onCreerIntervention={() => setCreation({ depuisId: ficheId })}
             />
         );
     }
 
     return (
         <div className={styles.wrapper}>
-            <h2 className={styles.title}>Interventions</h2>
+            {/* Titre à gauche, « Créer une intervention » à droite, au-dessus
+                des onglets (choix de Yannick du 10/12/2026) */}
+            <div className={styles.entete}>
+                <h2 className={styles.title}>Interventions</h2>
+                <button
+                    type="button"
+                    className={styles.boutonCreer}
+                    onClick={() => setCreation({ depuisId: null })}
+                >
+                    Créer une intervention
+                </button>
+            </div>
 
             <Tabs
                 value={onglet}

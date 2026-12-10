@@ -20,6 +20,7 @@ import type {
     ControleAEnregistrer,
     InterventionTechnicien,
     EtatDeclaration,
+    InterventionAReprendre,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -36,6 +37,8 @@ import type { AdminInterventionListItemResponseDto } from '../dto/output/admin-i
 import type { FicheIntervention } from '../dto/output/admin-intervention-detail-response.dto';
 import type { CompteursInterventionsResponseDto } from '../dto/output/compteurs-interventions-response.dto';
 import type { OngletInterventions } from '../dto/input/get-admin-interventions-query.dto';
+import type { ClientCreationResponseDto } from '../dto/output/client-creation-response.dto';
+import type { DonneesClientCreationResponseDto } from '../dto/output/donnees-client-creation-response.dto';
 import {
     ajouterJours,
     instantDuJour,
@@ -347,9 +350,147 @@ function versInterventionClient(
     };
 }
 
+// RG2 : un client qu'on peut choisir est un utilisateur de rôle client et
+// actif (e-mail confirmé, compte non désactivé), écart du 10/12/2026
+const CLIENT_ACTIF = {
+    role: 'client',
+    is_actif: true,
+} satisfies Prisma.UtilisateurWhereInput;
+
+// Identité d'un client renvoyée à l'admin qui lui crée une intervention
+const SELECT_CLIENT_CREATION = {
+    id: true,
+    prenom: true,
+    nom: true,
+    email: true,
+    telephone: true,
+} satisfies Prisma.UtilisateurSelect;
+
 @Injectable()
 export class InterventionsPrismaRepository implements IInterventionsRepository {
     constructor(private readonly prisma: PrismaService) {}
+
+    // --- Création par l'admin pour un client ---
+
+    async rechercherClients(
+        recherche: string,
+        limite: number,
+    ): Promise<ClientCreationResponseDto[]> {
+        // RG2 : un fragment du nom, du prénom ou de l'e-mail (casse ignorée),
+        // ou du téléphone ; seulement des utilisateurs de rôle client (CA09)
+        const contient = { contains: recherche, mode: 'insensitive' as const };
+        return this.prisma.utilisateur.findMany({
+            where: {
+                // Seuls les clients actifs (écart du 10/12/2026)
+                ...CLIENT_ACTIF,
+                OR: [
+                    { nom: contient },
+                    { prenom: contient },
+                    { email: contient },
+                    { telephone: { contains: recherche } },
+                ],
+            },
+            orderBy: [{ nom: 'asc' }, { prenom: 'asc' }],
+            take: limite,
+            select: SELECT_CLIENT_CREATION,
+        });
+    }
+
+    async trouverClientCreation(
+        clientId: string,
+    ): Promise<ClientCreationResponseDto | null> {
+        return this.prisma.utilisateur.findFirst({
+            where: { id: clientId, ...CLIENT_ACTIF },
+            select: SELECT_CLIENT_CREATION,
+        });
+    }
+
+    async trouverDonneesClient(
+        clientId: string,
+    ): Promise<DonneesClientCreationResponseDto | null> {
+        const client = await this.prisma.utilisateur.findFirst({
+            where: { id: clientId, ...CLIENT_ACTIF },
+            select: {
+                ...SELECT_CLIENT_CREATION,
+                // RG4 : une adresse est au client tant que son lien est valide ;
+                // l'adresse principale en tête
+                adresses: {
+                    where: { is_valide: true },
+                    orderBy: [
+                        { adresse_principal: 'desc' },
+                        { date_creation: 'asc' },
+                    ],
+                    select: {
+                        titre_description: true,
+                        adresse: {
+                            select: {
+                                id: true,
+                                numero: true,
+                                rue: true,
+                                code_postal: true,
+                                ville: true,
+                            },
+                        },
+                    },
+                },
+                cycles: {
+                    orderBy: { date_creation: 'asc' },
+                    select: {
+                        id: true,
+                        libelle: true,
+                        marque: { select: { libelle: true } },
+                        type_cycle: { select: { libelle: true } },
+                    },
+                },
+            },
+        });
+        if (!client) return null;
+        const { adresses, cycles, ...identite } = client;
+        return {
+            client: identite,
+            adresses: adresses.map((l) => ({
+                id: l.adresse.id,
+                titre: l.titre_description,
+                numero: l.adresse.numero,
+                rue: l.adresse.rue,
+                codePostal: l.adresse.code_postal,
+                ville: l.adresse.ville,
+            })),
+            cycles: cycles.map((c) => ({
+                id: c.id,
+                libelle: c.libelle,
+                marque: c.marque.libelle,
+                type: c.type_cycle.libelle,
+            })),
+        };
+    }
+
+    async trouverInterventionAReprendre(
+        interventionId: string,
+    ): Promise<InterventionAReprendre | null> {
+        const i = await this.prisma.intervention.findUnique({
+            where: { id: interventionId },
+            select: {
+                statut: true,
+                client_id: true,
+                adresse_id: true,
+                cycle_id: true,
+                commentaire_client: true,
+                date_prevue: true,
+                historique_prix: { select: { forfait_id: true } },
+            },
+        });
+        if (!i) return null;
+        return {
+            statut: i.statut,
+            clientId: i.client_id,
+            adresseId: i.adresse_id,
+            cycleId: i.cycle_id,
+            forfaitId: i.historique_prix.forfait_id,
+            commentaireClient: i.commentaire_client,
+            datePrevue: i.date_prevue,
+        };
+    }
 
     // --- Confirmation ---
 

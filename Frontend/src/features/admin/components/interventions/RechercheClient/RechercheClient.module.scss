@@ -1,0 +1,85 @@
+@use '../../../../../app/styles/index' as *;
+
+// Même apparence que les champs des formulaires admin (ZoneChoix)
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+}
+
+.label {
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.input {
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    background: white;
+    width: 100%;
+    outline: none;
+
+    &:focus {
+        border-color: $color-myOrange;
+    }
+}
+
+.aide {
+    font-size: $font-size-body;
+    color: $color-text-label;
+}
+
+.error {
+    color: $color-error;
+    font-size: $font-size-label;
+}
+
+.resultats {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    overflow: hidden;
+}
+
+// Un résultat : toute la ligne est cliquable
+.resultat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: $spacing-xs $spacing-sm;
+    border: none;
+    border-bottom: 1px solid $color-border;
+    background: white;
+    font-family: $font-primary;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background-color: $color-myLightGreen;
+    }
+}
+
+li:last-child .resultat {
+    border-bottom: none;
+}
+
+.nom {
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+}
+
+.contact {
+    font-size: $font-size-label;
+    color: $color-text-label;
+}

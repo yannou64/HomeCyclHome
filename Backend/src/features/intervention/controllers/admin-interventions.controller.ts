@@ -42,6 +42,15 @@ import { RouvrirInterventionUseCase } from '../use-cases/rouvrir-intervention.us
 import { ControlerPaiementInterventionDto } from '../dto/input/controler-paiement-intervention.dto';
 import { ControlePaiementResponseDto } from '../dto/output/controle-paiement-response.dto';
 import { SaisiePaiementResponseDto } from '../dto/output/saisie-paiement-response.dto';
+import { RechercherClientsCreationUseCase } from '../use-cases/rechercher-clients-creation.use-case';
+import { GetDonneesClientCreationUseCase } from '../use-cases/get-donnees-client-creation.use-case';
+import { GetPreremplissageCreationUseCase } from '../use-cases/get-preremplissage-creation.use-case';
+import { VerifierDemandeCreationUseCase } from '../use-cases/verifier-demande-creation.use-case';
+import { RechercherClientsCreationQueryDto } from '../dto/input/rechercher-clients-creation-query.dto';
+import { VerifierDemandeCreationDto } from '../dto/input/verifier-demande-creation.dto';
+import { ClientCreationResponseDto } from '../dto/output/client-creation-response.dto';
+import { DonneesClientCreationResponseDto } from '../dto/output/donnees-client-creation-response.dto';
+import { PreremplissageCreationResponseDto } from '../dto/output/preremplissage-creation-response.dto';
 
 // Supervision des interventions (cas d'utilisation « (Admin) Superviser les
 // interventions 2.0 ») : session ET rôle admin, toutes les interventions sans
@@ -62,6 +71,10 @@ export class AdminInterventionsController {
         private readonly getSaisiePaiementUseCase: GetSaisiePaiementUseCase,
         private readonly controlerPaiementUseCase: ControlerPaiementInterventionUseCase,
         private readonly rouvrirUseCase: RouvrirInterventionUseCase,
+        private readonly rechercherClientsUseCase: RechercherClientsCreationUseCase,
+        private readonly getDonneesClientUseCase: GetDonneesClientCreationUseCase,
+        private readonly getPreremplissageUseCase: GetPreremplissageCreationUseCase,
+        private readonly verifierDemandeUseCase: VerifierDemandeCreationUseCase,
     ) {}
 
     @ApiOkResponse({
@@ -71,6 +84,36 @@ export class AdminInterventionsController {
     @Get()
     getAll(@Query() query: GetAdminInterventionsQueryDto) {
         return this.getAllUseCase.execute(query);
+    }
+
+    // « (Admin) Créer une intervention pour un client 2.0 », US-01 : routes
+    // de préparation, déclarées AVANT ':id' (« creation » n'est pas un id)
+    @ApiOkResponse({
+        description: 'Clients trouvés (10 au plus), liste vide si aucun',
+        type: [ClientCreationResponseDto],
+    })
+    @Get('creation/clients')
+    rechercherClients(@Query() query: RechercherClientsCreationQueryDto) {
+        return this.rechercherClientsUseCase.execute(query.recherche);
+    }
+
+    @ApiOkResponse({
+        description: 'Le client, ses adresses et ses cycles',
+        type: DonneesClientCreationResponseDto,
+    })
+    @Get('creation/clients/:clientId')
+    getDonneesClient(@Param('clientId') clientId: string) {
+        return this.getDonneesClientUseCase.execute(clientId);
+    }
+
+    // 204 si la demande est valide ; 400 ou 404 avec le motif du refus
+    @ApiNoContentResponse({ description: 'Demande valide' })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Post('creation/verification')
+    async verifierDemande(
+        @Body() dto: VerifierDemandeCreationDto,
+    ): Promise<void> {
+        await this.verifierDemandeUseCase.execute(dto);
     }
 
     // Déclarée AVANT ':id' : sinon Nest lirait « compteurs » comme un id
@@ -101,6 +144,17 @@ export class AdminInterventionsController {
     @Get(':id/statuts-permis')
     getStatutsPermis(@Param('id') id: string) {
         return this.getStatutsPermisUseCase.execute(id);
+    }
+
+    // Création pour un client, US-01 : le formulaire prérempli depuis une
+    // intervention en conflit (409 si elle n'est pas en conflit)
+    @ApiOkResponse({
+        description: 'Valeurs préremplies, null si devenues invalides',
+        type: PreremplissageCreationResponseDto,
+    })
+    @Get(':id/preremplissage')
+    getPreremplissage(@Param('id') id: string) {
+        return this.getPreremplissageUseCase.execute(id);
     }
 
     // US-02 : valeurs préremplies du paiement d'un passage en Réalisée

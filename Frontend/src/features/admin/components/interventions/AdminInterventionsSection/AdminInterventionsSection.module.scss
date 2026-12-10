@@ -10,6 +10,31 @@
     padding: $spacing-lg;
 }
 
+// Titre et bouton de création sur une ligne
+.entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: $spacing-sm;
+}
+
+// Bouton principal (orange), comme ceux des formulaires admin
+.boutonCreer {
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-myOrange;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:hover {
+        opacity: 0.9;
+    }
+}
+
 .title {
     font-family: $font-primary;
     font-size: $font-size-h1;

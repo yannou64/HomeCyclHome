@@ -12,6 +12,13 @@ import type {
     SaisiePaiement,
     StatutsPermis,
 } from '../types/adminIntervention.types';
+import type {
+    ClientCreation,
+    DemandeCreationPayload,
+    DonneesClientCreation,
+    ForfaitCreation,
+    PreremplissageCreation,
+} from '../types/creationIntervention.types';
 
 export const adminInterventionsService = {
     // Une page d'un onglet (20 par page, fixé par l'API)
@@ -97,5 +104,48 @@ export const adminInterventionsService = {
     // Décocher la clôture (US-03) : 204, sans corps
     async rouvrir(id: string): Promise<void> {
         await apiClient.delete(`/admin/interventions/${id}/cloture`);
+    },
+
+    // --- « Créer une intervention pour un client » ---
+
+    // Clients actifs dont le nom, le prénom, l'e-mail ou le téléphone
+    // contient `recherche` (2 caractères minimum, revérifié par l'API)
+    async rechercherClients(recherche: string): Promise<ClientCreation[]> {
+        const r = await apiClient.get<ClientCreation[]>(
+            '/admin/interventions/creation/clients',
+            { params: { recherche } },
+        );
+        return r.data;
+    },
+
+    // Le client choisi, ses adresses et ses cycles
+    async getDonneesClient(clientId: string): Promise<DonneesClientCreation> {
+        const r = await apiClient.get<DonneesClientCreation>(
+            `/admin/interventions/creation/clients/${clientId}`,
+        );
+        return r.data;
+    },
+
+    // Formulaire prérempli depuis une intervention en conflit
+    async getPreremplissage(id: string): Promise<PreremplissageCreation> {
+        const r = await apiClient.get<PreremplissageCreation>(
+            `/admin/interventions/${id}/preremplissage`,
+        );
+        return r.data;
+    },
+
+    // Forfaits proposables : la liste du tunnel de réservation (actifs et
+    // tarifés), une seule définition côté serveur
+    async getForfaitsProposables(): Promise<ForfaitCreation[]> {
+        const r = await apiClient.get<ForfaitCreation[]>('/forfaits');
+        return r.data;
+    },
+
+    // Vérifie la demande avant l'horaire : 204, ou le motif du refus
+    async verifierDemande(payload: DemandeCreationPayload): Promise<void> {
+        await apiClient.post(
+            '/admin/interventions/creation/verification',
+            payload,
+        );
     },
 };
