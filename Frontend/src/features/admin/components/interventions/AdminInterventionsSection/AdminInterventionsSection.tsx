@@ -86,14 +86,14 @@ export function AdminInterventionsSection() {
                 onCree={() => {
                     setCreation(null);
                     if (creation.depuisId) {
-                        // Retour sur la fiche de l'ancienne, restée En
-                        // conflit : l'admin l'annule lui-même (CA18)
+                        // CA20 : retour sur la fiche de l'ancienne, restée
+                        // En conflit (CA18), avec le rappel de l'annuler
                         setFicheId(creation.depuisId);
                         setRappelFiche(
                             "Nouvelle intervention créée. Pensez à l'annuler.",
                         );
                     } else {
-                        // Retour à l'onglet Interventions, relu
+                        // CA20 : sinon, retour à l'onglet Interventions, relu
                         setFicheId(null);
                         setConfirmation('L’intervention est créée.');
                         recharger();
