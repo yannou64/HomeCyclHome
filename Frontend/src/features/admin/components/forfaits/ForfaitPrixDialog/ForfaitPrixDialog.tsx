@@ -6,6 +6,7 @@ import {
     DialogTitle,
 } from '../../../../../shared/components/ui/dialog';
 import type { Forfait } from '../../../types/forfaits.types';
+import { jourAParis } from '../../../utils/jourCalendrier';
 import styles from './ForfaitPrixDialog.module.scss';
 
 interface ForfaitPrixDialogProps {
@@ -18,7 +19,12 @@ interface ForfaitPrixDialogProps {
     item: Forfait | null;
 }
 
-const today = () => new Date().toISOString().split('T')[0];
+// Date proposée par défaut : aujourd'hui, **à Paris** (fuseau d'exploitation).
+// `toISOString()` donne le jour en UTC : entre minuit et 1h (2h en été), heure
+// de Paris, il proposait encore la veille. On convertit donc l'instant présent
+// en jour de Paris avec l'utilitaire partagé `jourAParis` ('AAAA-MM-JJ', le
+// format attendu par <input type="date">).
+const today = () => jourAParis(new Date().toISOString());
 
 export function ForfaitPrixDialog({
     isOpen,
