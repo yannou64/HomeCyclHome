@@ -106,25 +106,26 @@ export function CalendrierHoraires({
                     Aucun horaire disponible ce jour.
                 </p>
             ) : (
-                <div className={styles.calendarScrollArea}>
-                    {/* key : la grille repart sur le jour choisi */}
-                    <FullCalendar
-                        key={jour}
-                        plugins={[timeGridPlugin, interactionPlugin]}
-                        initialView="timeGridDay"
-                        initialDate={jour}
-                        locale={frLocale}
-                        headerToolbar={false}
-                        allDaySlot={false}
-                        slotMinTime="07:00:00"
-                        slotMaxTime="20:00:00"
-                        events={events}
-                        eventClick={choisir}
-                        // Blocs vides : l'heure se lit sur l'axe de gauche
-                        eventContent={() => <span />}
-                        height="auto"
-                    />
-                </div>
+                // Journée entière, sans défilement interne (recette du
+                // 11/12/2026) : height="auto" donne à la grille la hauteur de
+                // tous ses créneaux ; c'est la page qui défile si besoin.
+                // key : la grille repart sur le jour choisi
+                <FullCalendar
+                    key={jour}
+                    plugins={[timeGridPlugin, interactionPlugin]}
+                    initialView="timeGridDay"
+                    initialDate={jour}
+                    locale={frLocale}
+                    headerToolbar={false}
+                    allDaySlot={false}
+                    slotMinTime="07:00:00"
+                    slotMaxTime="20:00:00"
+                    events={events}
+                    eventClick={choisir}
+                    // Blocs vides : l'heure se lit sur l'axe de gauche
+                    eventContent={() => <span />}
+                    height="auto"
+                />
             )}
         </div>
     );

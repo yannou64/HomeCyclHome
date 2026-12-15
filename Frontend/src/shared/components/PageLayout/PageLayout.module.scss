@@ -49,6 +49,27 @@
     padding: $spacing-md $spacing-sm;
 }
 
+// ── Avertissement à la place du logo (mobile) ────────────────────────────────
+// Quand l'avertissement a un contenu, il remplace le logo : il remonte sur le
+// bas de la photo, comme le logo, et l'accueil garde la même hauteur.
+// :has() et :empty restent à l'intérieur de ce module (pas de couplage avec
+// les classes d'un autre composant).
+.avertissement {
+    width: 100%;
+    max-width: $largeur-etape;
+    margin-top: -8rem;
+    position: relative;
+    z-index: 1; // au-dessus de la photo
+
+    &:empty {
+        display: none; // l'avertissement n'a rien affiché
+    }
+}
+
+.contentSection:has(.avertissement:not(:empty)) .mobileHero {
+    display: none;
+}
+
 // ── Section basse : carousel + dégradé depuis le vert menthe ─────────────────
 .bottomSection {
     height: 130px;
@@ -75,19 +96,6 @@
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NO CONTENT SCROLL — étapes avec leur propre scroll interne (ex: créneau)
-// Désactive overflow-y sur contentSection pour éviter le double scroll desktop
-// ─────────────────────────────────────────────────────────────────────────────
-
-.noContentScroll {
-    @include desktop {
-        .contentSection {
-            overflow-y: visible;
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // MODE COMPACT — toutes les étapes sauf l'accueil
 // Mobile  : cache photo, logo et carousel → focus sur l'action
 // Desktop : garde la colonne photo/logo, cache uniquement le carousel
@@ -102,6 +110,11 @@
     }
     .bottomSection {
         display: none;
+    }
+
+    // Pas de photo au-dessus : l'avertissement ne remonte pas
+    .avertissement {
+        margin-top: 0;
     }
 
     @include desktop {
@@ -149,9 +162,18 @@
     }
 
     // En mode compact : contenu aligné en haut — les pages fonctionnelles scrollent
-    // depuis le haut sans que justify-content:center coupe le dessus
+    // depuis le haut sans que justify-content:center coupe le dessus.
+    // Padding du haut réduit : la card d'une étape a déjà le sien, et une
+    // étape doit tenir dans la hauteur sans défiler (recette du 11/12/2026)
     .compact .contentSection {
         justify-content: flex-start;
+        padding: $spacing-md $spacing-lg;
+    }
+
+    // L'avertissement se place au-dessus du contenu, sans chevaucher la photo
+    .avertissement {
+        margin-top: 0;
+        position: static;
     }
 
     // Colonne droite, ligne haute : contenu de la page

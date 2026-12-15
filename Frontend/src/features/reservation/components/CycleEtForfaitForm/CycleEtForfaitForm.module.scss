@@ -1,20 +1,12 @@
 @use '../../../../app/styles/index' as *;
 
-.container {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-md;
+// La card, le titre et les boutons de l'étape viennent d'EtapeTunnel
+// (shared/components). Restent ici le contenu propre à l'étape.
 
-    @include desktop {
-        padding-top: $spacing-lg;
-    }
-}
-
-.sectionTitle {
-    font-size: $font-size-h2;
-    font-weight: $font-semibold;
-    color: $color-text-primary;
-    margin: 0;
+// Le formulaire ne crée pas de boîte : la card d'EtapeTunnel devient l'enfant
+// direct de la colonne de la page, qui l'étire sur la hauteur disponible
+.form {
+    display: contents;
 }
 
 .forfaitSection {
@@ -29,28 +21,6 @@
     color: $color-text-label;
 }
 
-.actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $spacing-xs;
-}
-
-.backButton {
-    background: none;
-    border: none;
-    color: $color-text-label;
-    font-size: $font-size-body;
-    font-family: $font-primary;
-    cursor: pointer;
-    padding: $spacing-xs 0;
-    text-decoration: underline;
-
-    &:hover {
-        color: $color-text-primary;
-    }
-}
-
 .loadingText,
 .errorText {
     font-size: $font-size-body;
@@ -60,5 +30,5 @@
 }
 
 .errorText {
-    color: #c0392b;
+    color: $color-error;
 }

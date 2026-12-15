@@ -1,0 +1,48 @@
+@use '../../../app/styles/index' as *;
+
+// Card commune des étapes : fond blanc (contraste sur le vert menthe de la
+// page, choix de Yannick du 15/12/2026), même padding sur les quatre côtés
+.etape {
+    flex: 1; // occupe la hauteur disponible de la colonne qui la contient
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    width: 100%;
+    max-width: $largeur-etape;
+    padding: $spacing-md;
+    background-color: white;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+}
+
+.titre {
+    @include titre-etape;
+}
+
+.contenu {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+}
+
+// Bouton principal pleine largeur, secondaires dessous, groupe en bas de la
+// card (règle « Boutons d'un écran mobile », appliquée à la card)
+.actions {
+    @include actions-ecran;
+}
+
+// Étape précédente : lien texte souligné, couleur des libellés
+.retour {
+    padding: $spacing-xs 0;
+    background: none;
+    border: none;
+    color: $color-text-label;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover {
+        color: $color-text-primary;
+    }
+}

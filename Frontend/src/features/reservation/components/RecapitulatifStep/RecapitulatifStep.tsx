@@ -9,6 +9,7 @@ import {
 import { useCreateIntervention } from '../../hooks/useCreateIntervention';
 import { CommentaireEtPhotosForm } from '../CommentaireEtPhotosForm/CommentaireEtPhotosForm';
 import { CTAButton } from '../../../../shared/components/CTAButton/CTAButton';
+import { EtapeTunnel } from '../../../../shared/components/EtapeTunnel/EtapeTunnel';
 import styles from './RecapitulatifStep.module.scss';
 
 type ConfirmationData = {
@@ -94,12 +95,22 @@ export function RecapitulatifStep() {
             commentaire: commentaireSaisi,
             photoUrls,
         } = confirmationData;
+        // Fin du tunnel : même gabarit que les étapes (titre à la même place,
+        // bouton en bas de la card)
         return (
-            <div className={styles.successContainer}>
-                <div className={styles.successIcon}>✓</div>
-                <h2 className={styles.successTitle}>
-                    Intervention confirmée !
-                </h2>
+            <EtapeTunnel
+                titre="Intervention confirmée !"
+                actions={
+                    <CTAButton
+                        onClick={() => {
+                            reset();
+                            navigate('/');
+                        }}
+                    >
+                        Retour à l'accueil
+                    </CTAButton>
+                }
+            >
                 <p className={styles.successText}>
                     Votre demande a bien été enregistrée. Un email de
                     confirmation vous a été envoyé.
@@ -167,16 +178,7 @@ export function RecapitulatifStep() {
                         </div>
                     </div>
                 )}
-
-                <CTAButton
-                    onClick={() => {
-                        reset();
-                        navigate('/');
-                    }}
-                >
-                    Retour à l'accueil
-                </CTAButton>
-            </div>
+            </EtapeTunnel>
         );
     }
 
@@ -190,9 +192,17 @@ export function RecapitulatifStep() {
     const cycleLabel = `${adresse.source === 'saved' ? '' : ''}${cycle.marqueLibelle} — ${cycle.typeCycleLibelle}`;
 
     return (
-        <div className={styles.container}>
-            <h2 className={styles.title}>Récapitulatif de votre réservation</h2>
-
+        <EtapeTunnel
+            titre="Récapitulatif de votre réservation"
+            actions={
+                <CTAButton onClick={handleSubmit} disabled={isLoading}>
+                    {isLoading
+                        ? 'Validation en cours…'
+                        : "Valider l'intervention"}
+                </CTAButton>
+            }
+            onRetour={() => goToStep('creneau')}
+        >
             <div className={styles.recap}>
                 <div className={styles.recapRow}>
                     <span className={styles.recapLabel}>Adresse</span>
@@ -258,20 +268,6 @@ export function RecapitulatifStep() {
                     )}
                 </div>
             )}
-
-            <div className={styles.actions}>
-                <CTAButton onClick={handleSubmit} disabled={isLoading}>
-                    {isLoading
-                        ? 'Validation en cours…'
-                        : "Valider l'intervention"}
-                </CTAButton>
-                <button
-                    className={styles.backButton}
-                    onClick={() => goToStep('creneau')}
-                >
-                    Retour
-                </button>
-            </div>
-        </div>
+        </EtapeTunnel>
     );
 }

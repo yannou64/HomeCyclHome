@@ -1,20 +1,7 @@
 @use '../../../../app/styles/index' as *;
 
-.container {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-md;
-    padding: $spacing-md $spacing-sm;
-    max-width: 560px;
-    width: 100%; // ancre la largeur pour que les children % aient une référence fixe
-    margin: 0 auto;
-}
-
-.title {
-    font-size: $font-size-h1;
-    font-weight: $font-bold;
-    color: $color-text-primary;
-}
+// La card, le titre et les boutons de l'étape (et de l'écran de succès)
+// viennent d'EtapeTunnel (shared/components). Restent ici le contenu.
 
 // ── Recap ──────────────────────────────────────────────────────────────────────
 
@@ -98,22 +85,14 @@
 
 .errorText {
     font-size: $font-size-body;
-    color: #c0392b;
-    background-color: #fdecea;
-    border: 1px solid #f5c6cb;
-    border-radius: 6px;
+    color: $color-error;
+    background-color: rgba($color-error, 0.08);
+    border: 1px solid rgba($color-error, 0.3);
+    border-radius: $radius-sm;
     padding: $spacing-xs $spacing-sm;
 }
 
-// ── Actions ────────────────────────────────────────────────────────────────────
-
-.actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $spacing-xs;
-    margin-top: $spacing-xs;
-}
+// ── Boutons de l'erreur (autre horaire, mes interventions) ─────────────────
 
 .backButton {
     background: none;
@@ -131,36 +110,6 @@
 }
 
 // ── Succès ─────────────────────────────────────────────────────────────────────
-
-.successContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $spacing-md;
-    padding: $spacing-xl $spacing-sm;
-    text-align: center;
-    max-width: 480px;
-    margin: 0 auto;
-}
-
-.successIcon {
-    width: 64px;
-    height: 64px;
-    background-color: $color-myOrange;
-    color: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2rem;
-    font-weight: $font-bold;
-}
-
-.successTitle {
-    font-size: $font-size-h1;
-    font-weight: $font-bold;
-    color: $color-text-primary;
-}
 
 .successText {
     font-size: $font-size-body;

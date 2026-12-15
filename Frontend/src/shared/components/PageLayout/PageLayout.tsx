@@ -22,18 +22,23 @@ interface PageLayoutProps {
     children: React.ReactNode;
     leftContent?: React.ReactNode;
     compact?: boolean;
-    noContentScroll?: boolean;
+    /**
+     * Avertissement en tête du contenu. Sur mobile, quand il s'affiche, il
+     * prend la place du logo (leftContent) pour que l'accueil tienne dans la
+     * hauteur de l'écran ; sur desktop, il se place au-dessus du contenu.
+     */
+    avertissement?: React.ReactNode;
 }
 
 export function PageLayout({
     children,
     leftContent,
     compact = true,
-    noContentScroll = false,
+    avertissement,
 }: PageLayoutProps) {
     return (
         <div
-            className={`${styles.pageLayout} ${compact ? styles.compact : ''} ${noContentScroll ? styles.noContentScroll : ''}`}
+            className={`${styles.pageLayout} ${compact ? styles.compact : ''}`}
         >
             {/* ── Section HAUTE ─────────────────────────────────────────────
                 Mobile  : image Lyon + dégradé vers le vert menthe (bas)
@@ -60,6 +65,12 @@ export function PageLayout({
             <main className={styles.contentSection}>
                 {leftContent && (
                     <div className={styles.mobileHero}>{leftContent}</div>
+                )}
+                {/* Le composant d'avertissement peut ne rien afficher (il
+                    décide lui-même) : le SCSS masque alors ce conteneur vide
+                    (:empty) et ne cache le logo que s'il a un contenu (:has) */}
+                {avertissement && (
+                    <div className={styles.avertissement}>{avertissement}</div>
                 )}
                 {children}
             </main>

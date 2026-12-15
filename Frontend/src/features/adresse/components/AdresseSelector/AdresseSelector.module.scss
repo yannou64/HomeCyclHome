@@ -1,10 +1,14 @@
 @use '../../../../app/styles/index' as *;
 
-// Surcharge uniquement la largeur du Card partagé : 75% pour aligner
-// la carte avec la largeur du logo dans le hero de l'accueil.
+// Règle « Formulaire court en card » : sur mobile, la largeur de l'écran
+// moins la marge de la page ; sur desktop, la largeur d'une étape du tunnel.
+// Même padding sur les quatre côtés (la Card partagée a 8 px sur les côtés).
 // !important nécessaire — l'ordre d'injection des CSS Modules n'est pas garanti.
 .card {
-    width: 75% !important;
+    width: 100% !important;
+    max-width: $largeur-etape;
+    padding: $spacing-md !important;
+    gap: $spacing-sm !important;
 }
 
 // display: contents — le <form> disparaît visuellement, ses enfants deviennent
@@ -14,10 +18,15 @@
     display: contents;
 }
 
-.label {
-    font-size: $font-size-label;
-    font-weight: $font-medium;
-    color: $color-text-label;
+// Titre de la card, qui sert aussi de libellé au champ (voir le TSX)
+.titre {
+    @include titre-etape;
+}
+
+// Espace fixe entre le dernier champ et le bouton (règle « Formulaire court
+// en card ») : il s'ajoute au gap de la card
+.cta {
+    margin-top: $spacing-xs;
 }
 
 .input,
@@ -67,6 +76,6 @@
 
 .error {
     font-size: $font-size-label;
-    color: #c0392b;
+    color: $color-error;
     margin: 0;
 }

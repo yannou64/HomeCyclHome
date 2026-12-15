@@ -84,7 +84,13 @@ export default function Home() {
             <PageLayout
                 leftContent={<HeroBrand />}
                 compact={currentStep !== 'adresse' || pendingData !== null}
-                noContentScroll={currentStep === 'creneau'}
+                // Entrée du tunnel : avertissement de la limite (US-01). Il ne
+                // s'affiche que si la limite est atteinte ; sur mobile, il
+                // prend alors la place du logo
+                avertissement={
+                    currentStep === 'adresse' &&
+                    !pendingData && <AvertissementLimite />
+                }
             >
                 {pendingData ? (
                     <RestoreCard
@@ -94,14 +100,7 @@ export default function Home() {
                     />
                 ) : (
                     <>
-                        {/* Entrée du tunnel : avertissement de la limite
-                            (US-01), au-dessus de l'adresse */}
-                        {currentStep === 'adresse' && (
-                            <>
-                                <AvertissementLimite />
-                                <AdresseSelector />
-                            </>
-                        )}
+                        {currentStep === 'adresse' && <AdresseSelector />}
                         {currentStep === 'cycle' && <CycleEtForfaitForm />}
                         {currentStep === 'creneau' && <CreneauSelector />}
                         {currentStep === 'auth' && !isAuthenticated && (

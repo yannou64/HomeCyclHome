@@ -115,3 +115,19 @@ $hauteur-bouton-compact: 48px;
         width: 100%;
     }
 }
+
+// ─── Étapes d'un tunnel (règles « Étapes d'un tunnel » et « Formulaire court
+// en card » de Frontend/CLAUDE.md) ──────────────────────────────────────────
+
+// Largeur maximale d'une étape : card, calendrier, récapitulatif
+$largeur-etape: 560px;
+
+// Titre d'une étape : le même partout dans le tunnel (EtapeTunnel), et pour
+// le titre de la card d'adresse de l'accueil, qui est la première étape
+@mixin titre-etape {
+    margin: 0;
+    font-family: $font-primary;
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+}

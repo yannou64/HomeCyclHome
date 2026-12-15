@@ -1,69 +1,9 @@
 @use '../../../../app/styles/index' as *;
 
 // La grille et la barre du jour vivent dans shared/components
-// (CalendrierHoraires, BarreJour). Restent ici le conteneur, le titre, les
-// actions de l'étape et les états chargement / erreur / aucun créneau.
-
-.container {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-md;
-    width: 100%;
-}
-
-.sectionTitle {
-    font-size: $font-size-h2;
-    font-weight: $font-semibold;
-    color: $color-text-primary;
-    margin: 0;
-}
-
-.actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $spacing-xs;
-    max-width: 560px;
-    margin: 0 auto;
-    width: 100%;
-}
-
-// Récapitulatif de l'horaire choisi, au-dessus du bouton principal
-.recapitulatif {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    margin: 0;
-    font-size: $font-size-body;
-    color: $color-text-label;
-
-    strong {
-        color: $color-text-primary;
-        font-weight: $font-semibold;
-    }
-}
-
-.ctaFullWidth {
-    width: 100%;
-}
-
-// Étape précédente du tunnel : lien texte souligné sous le bouton principal
-// (Frontend/CLAUDE.md, règles d'interface)
-.backButton {
-    background: none;
-    border: none;
-    color: $color-text-label;
-    font-size: $font-size-body;
-    font-family: $font-primary;
-    cursor: pointer;
-    padding: $spacing-xs 0;
-    text-decoration: underline;
-
-    &:hover {
-        color: $color-text-primary;
-    }
-}
+// (CalendrierHoraires, BarreJour) ; la card, le titre et les boutons de
+// l'étape dans EtapeTunnel. Restent ici les états chargement / erreur /
+// aucun créneau.
 
 .statusText {
     font-size: $font-size-body;

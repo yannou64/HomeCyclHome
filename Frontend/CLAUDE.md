@@ -202,7 +202,8 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
   (« Confirmer l'annulation »), le bouton de renoncement s'appelle « Retour »,
   pour ne pas afficher deux « Annuler ».
 - Références : `admin/components/planning/ModeleForm` (retour et
-  annuler), `reservation/components/CreneauSelector` (étape précédente).
+  annuler), `shared/components/EtapeTunnel` (étape précédente : prop
+  `onRetour`).
 
 **Confirmer depuis un dialogue** — une action lancée depuis un dialogue (annuler,
 confirmer) se confirme **dans ce même dialogue**, jamais dans un second dialogue
@@ -234,18 +235,25 @@ Référence : `technicien/components/ConfirmationDeclaration`.
 **Étapes d'un tunnel** (réservation du client, création d'une intervention par
 l'admin) — un **seul gabarit** : même titre d'étape (taille et position), même
 padding de card, card qui occupe la hauteur disponible, boutons **en bas de la
-card**, **une seule étape visible** à la fois. Référence : à venir (lot 2,
-composant partagé `shared/components/EtapeTunnel`).
+card**, **une seule étape visible** à la fois. Composant partagé
+`shared/components/EtapeTunnel` (`titre`, contenu, `actions`, `onRetour`) :
+card blanche (choix de Yannick du 15/12/2026), titre au mixin `titre-etape`,
+largeur `$largeur-etape`. Un formulaire l'enveloppe dans un `<Form>` en
+`display: contents`, pour que la card reste étirée par la colonne. Référence :
+`reservation/components/CycleEtForfaitForm`.
 
 **Sobriété des textes** — aucun texte d'explication ni de récapitulatif quand
 l'interface montre déjà l'information (sélection, pastille, état). L'information
 passe par l'interface. Un texte exigé par un critère reste (par exemple
-l'avertissement « irréversible »).
+l'avertissement « irréversible »). Exemples : `reservation/components/AuthStep`
+(titre et boutons, sans texte), `reservation/components/AvertissementLimite`.
 
 **Formulaire court en card** (accueil, connexion) — sur mobile, la card prend la
 largeur de l'écran moins sa marge ; un espace fixe sépare le dernier champ du
-bouton ; le libellé du champ principal est bien visible. Référence : à venir
-(lot 2, adresse de l'accueil).
+bouton ; le libellé du champ principal devient le **titre de la card**
+(mixin `titre-etape`, un `<label>` dans le `<h2>`), exception à la règle des
+libellés de 12 px (choix de Yannick du 15/12/2026). Référence :
+`adresse/components/AdresseSelector`.
 
 ---
 

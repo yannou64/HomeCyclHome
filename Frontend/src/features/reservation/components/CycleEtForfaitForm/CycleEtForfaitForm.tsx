@@ -8,6 +8,7 @@ import type {
 import { CycleSelector } from '../../../cycle/components/CycleSelector/CycleSelector';
 import { ForfaitSelector } from '../../../forfait/components/ForfaitSelector/ForfaitSelector';
 import { CTAButton } from '../../../../shared/components/CTAButton/CTAButton';
+import { EtapeTunnel } from '../../../../shared/components/EtapeTunnel/EtapeTunnel';
 import { Form } from '../../../../shared/components/Form/Form';
 import { useReferentiel } from '../../../cycle/hooks/useReferentiel';
 import { useForfaits } from '../../hooks/useForfaits';
@@ -50,45 +51,41 @@ export function CycleEtForfaitForm() {
         return <p className={styles.loadingText}>Chargement...</p>;
     }
 
+    // Le <Form> est en « display: contents » : il garde la soumission (bouton
+    // submit, touche Entrée) sans créer de boîte, pour que la card de
+    // l'étape remplisse la hauteur (voir EtapeTunnel).
     return (
-        <Form className={styles.container} onSubmit={handleSubmit}>
-            <h2 className={styles.sectionTitle}>
-                Votre vélo et votre prestation
-            </h2>
+        <Form className={styles.form} onSubmit={handleSubmit}>
+            <EtapeTunnel
+                titre="Votre vélo et votre prestation"
+                actions={
+                    <CTAButton type="submit" disabled={!canSubmit}>
+                        Choisir un créneau
+                    </CTAButton>
+                }
+                onRetour={() => goToStep('adresse')}
+            >
+                <CycleSelector
+                    typesCycles={typesCycles}
+                    marques={marques}
+                    userCycles={isAuthenticated ? cycles : undefined}
+                    onChange={setSelectedCycle}
+                />
 
-            <CycleSelector
-                typesCycles={typesCycles}
-                marques={marques}
-                userCycles={isAuthenticated ? cycles : undefined}
-                onChange={setSelectedCycle}
-            />
-
-            <div className={styles.forfaitSection}>
-                <span className={styles.forfaitLabel}>
-                    Choisissez votre forfait
-                </span>
-                {forfaitsError ? (
-                    <p className={styles.errorText}>{forfaitsError}</p>
-                ) : (
-                    <ForfaitSelector
-                        forfaits={forfaits}
-                        onChange={setSelectedForfait}
-                    />
-                )}
-            </div>
-
-            <div className={styles.actions}>
-                <CTAButton type="submit" disabled={!canSubmit}>
-                    Choisir un créneau
-                </CTAButton>
-                <button
-                    type="button"
-                    className={styles.backButton}
-                    onClick={() => goToStep('adresse')}
-                >
-                    Retour
-                </button>
-            </div>
+                <div className={styles.forfaitSection}>
+                    <span className={styles.forfaitLabel}>
+                        Choisissez votre forfait
+                    </span>
+                    {forfaitsError ? (
+                        <p className={styles.errorText}>{forfaitsError}</p>
+                    ) : (
+                        <ForfaitSelector
+                            forfaits={forfaits}
+                            onChange={setSelectedForfait}
+                        />
+                    )}
+                </div>
+            </EtapeTunnel>
         </Form>
     );
 }

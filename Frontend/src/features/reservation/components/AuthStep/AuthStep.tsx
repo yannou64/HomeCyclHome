@@ -1,8 +1,15 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useReservation } from '../../../../app/providers/reservationContext/useReservation';
+import { CTAButton } from '../../../../shared/components/CTAButton/CTAButton';
+import { EtapeTunnel } from '../../../../shared/components/EtapeTunnel/EtapeTunnel';
 import styles from './AuthStep.module.scss';
 
+/**
+ * Étape de connexion du tunnel, pour un client non connecté. Le titre et les
+ * deux boutons suffisent : plus de texte d'explication (règle « Sobriété des
+ * textes »). Les boutons sont en bas de la card, comme aux autres étapes.
+ */
 export function AuthStep() {
     const { savePendingToStorage, goToStep } = useReservation();
     const navigate = useNavigate();
@@ -14,34 +21,23 @@ export function AuthStep() {
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
-        <div className={styles.container}>
-            <h2 className={styles.title}>Connectez-vous pour finaliser</h2>
-            <p className={styles.description}>
-                Votre réservation est presque prête. Connectez-vous ou créez un
-                compte pour valider votre intervention.
-            </p>
-
-            <div className={styles.actions}>
-                <button
-                    className={styles.btnPrimary}
-                    onClick={() => navigate('/login')}
-                >
-                    Se connecter
-                </button>
-                <button
-                    className={styles.btnSecondary}
-                    onClick={() => navigate('/inscription')}
-                >
-                    Créer un compte
-                </button>
-            </div>
-
-            <button
-                className={styles.backLink}
-                onClick={() => goToStep('creneau')}
-            >
-                Retour
-            </button>
-        </div>
+        <EtapeTunnel
+            titre="Connectez-vous pour finaliser"
+            actions={
+                <>
+                    <CTAButton onClick={() => navigate('/login')}>
+                        Se connecter
+                    </CTAButton>
+                    <button
+                        type="button"
+                        className={styles.secondaire}
+                        onClick={() => navigate('/inscription')}
+                    >
+                        Créer un compte
+                    </button>
+                </>
+            }
+            onRetour={() => goToStep('creneau')}
+        />
     );
 }
