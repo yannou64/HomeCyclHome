@@ -131,3 +131,47 @@ $largeur-etape: 560px;
     font-weight: $font-semibold;
     color: $color-text-primary;
 }
+
+// ─── Boutons des formulaires de l'admin (desktop) ───────────────────────────
+// Repris de admin/components/planning/ModeleFormActions, qui garde sa copie
+// jusqu'à ce qu'on le touche. « Annuler » se place juste à gauche du principal.
+@mixin bouton-principal-admin {
+    padding: $spacing-xs $spacing-md;
+    border: none;
+    border-radius: $radius-md;
+    background-color: $color-myOrange;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: white;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        opacity: 0.9;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+@mixin bouton-secondaire-admin {
+    padding: $spacing-xs $spacing-md;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    background: white;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background-color: $color-myLightGreen;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

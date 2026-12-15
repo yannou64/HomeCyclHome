@@ -1,6 +1,7 @@
 import type { Horaire } from '../../../../../shared/types/horaire.types';
 import { formatRecapitulatif } from '../../../../../shared/utils/horaires';
 import type { DemandeVerifiee } from '../../../types/creationIntervention.types';
+import { EtapeTunnel } from '../../../../../shared/components/EtapeTunnel/EtapeTunnel';
 import styles from './RecapitulatifCreation.module.scss';
 
 interface RecapitulatifCreationProps {
@@ -10,6 +11,7 @@ interface RecapitulatifCreationProps {
     erreur: string | null; // refus du serveur, autre que l'horaire pris
     onConfirmer: () => void;
     onRetour: () => void; // étape précédente : le choix de l'horaire
+    onAnnuler: () => void; // quitter la création
 }
 
 /**
@@ -24,6 +26,7 @@ export function RecapitulatifCreation({
     erreur,
     onConfirmer,
     onRetour,
+    onAnnuler,
 }: RecapitulatifCreationProps) {
     const { libelles } = demande;
     const lignes: [string, string][] = [
@@ -38,8 +41,33 @@ export function RecapitulatifCreation({
     }
 
     return (
-        <section className={styles.section}>
-            <h3 className={styles.titre}>Récapitulatif</h3>
+        <EtapeTunnel
+            variante="admin"
+            titre="Récapitulatif de l’intervention"
+            // « ← Retour » en haut : le choix de l'horaire. Plus de lien
+            // « Retour » en bas, qui le doublait (recette du 11/12/2026)
+            onRetour={isEnvoi ? undefined : onRetour}
+            actions={
+                <>
+                    <button
+                        type="button"
+                        className={styles.boutonSecondaire}
+                        onClick={onAnnuler}
+                        disabled={isEnvoi}
+                    >
+                        Annuler
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.boutonPrincipal}
+                        onClick={onConfirmer}
+                        disabled={isEnvoi}
+                    >
+                        {isEnvoi ? 'Création…' : 'Confirmer l’intervention'}
+                    </button>
+                </>
+            }
+        >
             <dl className={styles.liste}>
                 {lignes.map(([libelle, valeur]) => (
                     <div key={libelle} className={styles.ligne}>
@@ -54,27 +82,6 @@ export function RecapitulatifCreation({
                     {erreur}
                 </p>
             )}
-
-            <div className={styles.actions}>
-                <button
-                    type="button"
-                    className={styles.boutonPrincipal}
-                    onClick={onConfirmer}
-                    disabled={isEnvoi}
-                >
-                    {isEnvoi ? 'Création…' : 'Confirmer l’intervention'}
-                </button>
-                {/* Étape précédente d'un tunnel : « Retour », lien texte sous
-                    le bouton principal (règles d'interface) */}
-                <button
-                    type="button"
-                    className={styles.retour}
-                    onClick={onRetour}
-                    disabled={isEnvoi}
-                >
-                    Retour
-                </button>
-            </div>
-        </section>
+        </EtapeTunnel>
     );
 }

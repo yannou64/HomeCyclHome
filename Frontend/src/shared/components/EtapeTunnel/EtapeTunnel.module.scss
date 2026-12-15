@@ -31,6 +31,43 @@
     @include actions-ecran;
 }
 
+// ── Variante admin (desktop) ─────────────────────────────────────────────────
+
+// La card prend toute la largeur de l'écran d'administration
+.admin {
+    max-width: none;
+}
+
+// Boutons en ligne, à droite : « Annuler » juste à gauche du principal,
+// séparés du contenu par un filet, comme les autres formulaires de l'admin
+.actionsLigne {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-xs;
+    margin-top: auto;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}
+
+// Étape précédente de l'admin : « ← Retour » en haut à gauche
+.retourHaut {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-label;
+    cursor: pointer;
+
+    &:hover {
+        color: $color-text-primary;
+        text-decoration: underline;
+    }
+}
+
+// ── Variante client ──────────────────────────────────────────────────────────
+
 // Étape précédente : lien texte souligné, couleur des libellés
 .retour {
     padding: $spacing-xs 0;

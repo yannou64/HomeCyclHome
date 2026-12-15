@@ -196,7 +196,7 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
 |---|---|---|
 | Quitter l'écran pour l'écran parent | « ← Retour » | Lien texte (couleur `$color-text-label`, souligné au survol), **en haut à gauche, au-dessus du titre**. Jamais de doublon en bas de l'écran |
 | Abandonner une saisie (formulaire, dialogue) | « Annuler » | Bouton secondaire, **en bas, juste à gauche** du bouton principal ; **dessous** sur un écran mobile (voir « Boutons d'un écran mobile ») |
-| Étape précédente d'un tunnel (réservation) | « Retour » | Lien texte souligné (`$color-text-label`), **sous** le bouton principal de l'étape (mobile d'abord) |
+| Étape précédente d'un tunnel | « Retour » | Réservation (mobile d'abord) : lien texte souligné (`$color-text-label`), **sous** le bouton principal de l'étape. Création par l'admin (desktop) : « ← Retour » **en haut à gauche** (à la première étape, il quitte l'écran ; choix de Yannick du 15/12/2026) |
 
 - Exception : quand l'action principale est elle-même une annulation
   (« Confirmer l'annulation »), le bouton de renoncement s'appelle « Retour »,
@@ -239,8 +239,12 @@ card**, **une seule étape visible** à la fois. Composant partagé
 `shared/components/EtapeTunnel` (`titre`, contenu, `actions`, `onRetour`) :
 card blanche (choix de Yannick du 15/12/2026), titre au mixin `titre-etape`,
 largeur `$largeur-etape`. Un formulaire l'enveloppe dans un `<Form>` en
-`display: contents`, pour que la card reste étirée par la colonne. Référence :
-`reservation/components/CycleEtForfaitForm`.
+`display: contents`, pour que la card reste étirée par la colonne. Variante
+`admin` (desktop) : card pleine largeur, boutons en ligne à droite (« Annuler »
+à gauche du principal), étape précédente en « ← Retour » en haut. Une étape
+qu'on peut revisiter sans perdre sa saisie reste montée mais cachée
+(`hidden`). Références : `reservation/components/CycleEtForfaitForm` (client),
+`admin/components/interventions/CreationIntervention` (admin).
 
 **Sobriété des textes** — aucun texte d'explication ni de récapitulatif quand
 l'interface montre déjà l'information (sélection, pastille, état). L'information

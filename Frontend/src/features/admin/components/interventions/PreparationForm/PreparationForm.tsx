@@ -12,11 +12,13 @@ import {
     type ValeursDemande,
 } from '../ChoixDemande/ChoixDemande';
 import { libellesDemande } from '../../../utils/libellesCreation';
+import { EtapeTunnel } from '../../../../../shared/components/EtapeTunnel/EtapeTunnel';
 import styles from './PreparationForm.module.scss';
 
 interface PreparationFormProps {
     // Valeurs reprises d'un conflit (RG3), ou null : formulaire vide (CA05)
     preremplissage: PreremplissageCreation | null;
+    // Quitter la création : « Annuler », et « ← Retour » à cette 1re étape
     onAnnuler: () => void;
     // La demande est vérifiée par le serveur : l'horaire peut s'ouvrir
     onDemandeVerifiee: (demande: DemandeVerifiee) => void;
@@ -28,7 +30,9 @@ interface PreparationFormProps {
  * Préparation de l'intervention (US-01 « Préparer une intervention pour un
  * client 2.0 ») : le client, puis l'adresse, le cycle, le forfait et le
  * commentaire. Les valeurs initiales sont lues une fois, au montage : le
- * parent ne rend ce formulaire qu'une fois le préremplissage chargé.
+ * parent ne rend ce formulaire qu'une fois le préremplissage chargé. Il le
+ * garde ensuite monté (caché) pendant les étapes suivantes : la saisie est
+ * conservée si l'admin revient à la demande.
  */
 export function PreparationForm({
     preremplissage,
@@ -97,63 +101,74 @@ export function PreparationForm({
         }
     };
 
+    // Le <form> est en « display: contents » : la card d'EtapeTunnel est
+    // l'enfant direct du parent, comme dans le tunnel du client
     return (
         <form onSubmit={passerALHoraire} className={styles.form}>
-            {client === null ? (
-                <RechercheClient onChoisir={choisirClient} />
-            ) : (
-                <ClientChoisi
-                    client={client}
-                    onChanger={
-                        clientVerrouille ? undefined : () => choisirClient(null)
-                    }
-                />
-            )}
+            <EtapeTunnel
+                variante="admin"
+                titre="Nouvelle intervention"
+                onRetour={onAnnuler}
+                actions={
+                    <>
+                        <button
+                            type="button"
+                            className={styles.boutonSecondaire}
+                            onClick={onAnnuler}
+                            disabled={p.isVerification}
+                        >
+                            Annuler
+                        </button>
+                        <button
+                            type="submit"
+                            className={styles.boutonPrincipal}
+                            disabled={!complet || p.isVerification}
+                        >
+                            {p.isVerification
+                                ? 'Vérification…'
+                                : 'Choisir l’horaire'}
+                        </button>
+                    </>
+                }
+            >
+                {client === null ? (
+                    <RechercheClient onChoisir={choisirClient} />
+                ) : (
+                    <ClientChoisi
+                        client={client}
+                        onChanger={
+                            clientVerrouille
+                                ? undefined
+                                : () => choisirClient(null)
+                        }
+                    />
+                )}
 
-            {p.erreurDonnees && (
-                <p className={styles.error}>{p.erreurDonnees}</p>
-            )}
-            {p.erreurForfaits && (
-                <p className={styles.error}>{p.erreurForfaits}</p>
-            )}
-            {client !== null && p.isChargementDonnees && !p.donnees && (
-                <p className={styles.info}>Chargement…</p>
-            )}
-            {p.donnees && (
-                <ChoixDemande
-                    donnees={p.donnees}
-                    forfaits={p.forfaits}
-                    valeurs={valeurs}
-                    onChange={modifierValeurs}
-                    disabled={p.isVerification}
-                />
-            )}
+                {p.erreurDonnees && (
+                    <p className={styles.error}>{p.erreurDonnees}</p>
+                )}
+                {p.erreurForfaits && (
+                    <p className={styles.error}>{p.erreurForfaits}</p>
+                )}
+                {client !== null && p.isChargementDonnees && !p.donnees && (
+                    <p className={styles.info}>Chargement…</p>
+                )}
+                {p.donnees && (
+                    <ChoixDemande
+                        donnees={p.donnees}
+                        forfaits={p.forfaits}
+                        valeurs={valeurs}
+                        onChange={modifierValeurs}
+                        disabled={p.isVerification}
+                    />
+                )}
 
-            {p.erreurVerification && (
-                <p className={styles.error} role="alert">
-                    {p.erreurVerification}
-                </p>
-            )}
-
-            {/* « Annuler » juste à gauche du bouton principal (règles
-                d'interface) */}
-            <div className={styles.actions}>
-                <button
-                    type="button"
-                    className={styles.boutonSecondaire}
-                    onClick={onAnnuler}
-                    disabled={p.isVerification}
-                >
-                    Annuler
-                </button>
-                <button
-                    type="submit"
-                    className={styles.boutonPrincipal}
-                    disabled={!complet || p.isVerification}
-                >
-                    {p.isVerification ? 'Vérification…' : 'Choisir l’horaire'}
-                </button>
-            </div>
+                {p.erreurVerification && (
+                    <p className={styles.error} role="alert">
+                        {p.erreurVerification}
+                    </p>
+                )}
+            </EtapeTunnel>
         </form>
     );
 }
