@@ -119,9 +119,13 @@ export function FormulairePaiement({
                 </p>
             )}
 
-            {/* « Annuler » abandonne la saisie : bouton secondaire, en bas,
-                juste à gauche du bouton principal (règles d'interface) */}
+            {/* Règle « Boutons d'un écran mobile » : le bouton principal en
+                premier, pleine largeur ; « Annuler » (abandonner la saisie)
+                dessous ; le groupe en bas de l'écran */}
             <div className={styles.actions}>
+                <CTAButton type="submit" isLoading={isVerifying}>
+                    Valider
+                </CTAButton>
                 <button
                     type="button"
                     className={styles.annuler}
@@ -130,9 +134,6 @@ export function FormulairePaiement({
                 >
                     Annuler
                 </button>
-                <CTAButton type="submit" isLoading={isVerifying}>
-                    Valider
-                </CTAButton>
             </div>
         </Form>
     );

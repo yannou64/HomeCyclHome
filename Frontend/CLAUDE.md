@@ -114,8 +114,10 @@ dur.**
 - jamais de style global dans un module (uniquement dans `global.scss`) ;
 - `composes` seulement à l'intérieur d'un même fichier : entre deux modules
   SCSS, Vite lit le fichier cible comme du CSS brut, sans le compiler, et le
-  build échoue. Entre deux modules, recopier la règle (exemple :
-  `admin/components/planning/EcranPlanification`).
+  build échoue. Entre deux modules, partager la règle par un mixin de
+  `app/styles/_mixins.scss` (`@include`) ; un style déjà recopié (exemple :
+  `admin/components/planning/EcranPlanification`) passe au mixin quand on le
+  touche.
 
 **Admin — shadcn/ui :** les écrans d'administration utilisent les composants de
 `shared/components/ui/` (`Dialog`, `Table`, `Tabs`, `Pagination`, `Button`). Ils
@@ -139,7 +141,6 @@ composant.
   `_variables.scss`, valeur choisie par Yannick. En attendant : fond
   `$color-myGreen`, texte `$color-text-primary` (référence :
   `admin/components/planning/PlanificationForm`, classe `.confirmation`).
-  `cycle/components/MesCycles` (`green` en dur) sera corrigé quand on le touche.
 - **Statut d'une intervention** (choix de Yannick du 07/12/2026), pour les badges
   et les compteurs d'onglet : *En conflit* `$color-danger` sur
   `rgba($color-danger, 0.1)` ; *Réalisée* (à clôturer) `$color-warning` sur
@@ -194,7 +195,7 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
 | Action | Libellé | Forme et place |
 |---|---|---|
 | Quitter l'écran pour l'écran parent | « ← Retour » | Lien texte (couleur `$color-text-label`, souligné au survol), **en haut à gauche, au-dessus du titre**. Jamais de doublon en bas de l'écran |
-| Abandonner une saisie (formulaire, dialogue) | « Annuler » | Bouton secondaire, **en bas, juste à gauche** du bouton principal |
+| Abandonner une saisie (formulaire, dialogue) | « Annuler » | Bouton secondaire, **en bas, juste à gauche** du bouton principal ; **dessous** sur un écran mobile (voir « Boutons d'un écran mobile ») |
 | Étape précédente d'un tunnel (réservation) | « Retour » | Lien texte souligné (`$color-text-label`), **sous** le bouton principal de l'étape (mobile d'abord) |
 
 - Exception : quand l'action principale est elle-même une annulation
@@ -206,7 +207,9 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
 **Confirmer depuis un dialogue** — une action lancée depuis un dialogue (annuler,
 confirmer) se confirme **dans ce même dialogue**, jamais dans un second dialogue
 empilé. La confirmation **remplace** le contenu du dialogue ; « Retour » rend le
-contenu d'avant. Référence : `intervention/components/AnnulationIntervention`.
+contenu d'avant. Référence : `intervention/components/AnnulationIntervention`,
+composant contrôlé : l'état `enConfirmation` vit dans le parent
+(`InterventionDetailDialog`), qui n'affiche plus que la confirmation.
 
 *Règles suivantes : recette du 11/12/2026, tri validé le 15/12/2026. Leur
 composant de référence est désigné quand le lot qui les applique est livré.*
@@ -214,13 +217,19 @@ composant de référence est désigné quand le lot qui les applique est livré.
 **Boutons d'un écran mobile** (une page, pas un dialogue) — le bouton principal
 prend **toute la largeur** ; les boutons secondaires sont **dessous**, pleine
 largeur aussi. Le groupe est **ancré en bas de l'écran**, séparé du contenu par
-un espace. Référence : à venir (lot 1, paiement du technicien).
+un espace. Mixins `actions-ecran` et `bouton-secondaire`
+(`app/styles/_mixins.scss`). L'ancrage suppose que chaque niveau, du cadre à
+l'écran, est une colonne flex en `flex: 1` (cadre en `min-height: 100dvh`).
+Référence : `technicien/components/FormulairePaiement` dans
+`technicien/components/EspaceTechnicien`.
 
 **Dialogue** — la croix de fermeture ne recouvre **jamais le titre** : l'en-tête
 lui réserve sa place, sur la ligne du titre (correction unique dans
 `shared/components/ui/dialog.tsx`). Les boutons sont **côte à côte, de même
 largeur**, séparés du message par un espace ; « Annuler » ou « Retour » à gauche
-du bouton principal. Référence : à venir (lot 1).
+du bouton principal. Le titre va toujours dans `DialogHeader` (c'est lui qui
+réserve la place de la croix). Mixins `actions-dialogue` et `bouton-secondaire`.
+Référence : `technicien/components/ConfirmationDeclaration`.
 
 **Étapes d'un tunnel** (réservation du client, création d'une intervention par
 l'admin) — un **seul gabarit** : même titre d'étape (taille et position), même

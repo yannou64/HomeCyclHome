@@ -160,6 +160,14 @@
     }
 }
 
+// Bouton secondaire pleine largeur : « Ajouter … » (en bas de la card) et
+// « Annuler » (sous le bouton principal du formulaire). Mixin partagé de
+// app/styles/_mixins.scss, comme les autres boutons secondaires du site.
+.secondaire {
+    @include bouton-secondaire;
+    width: 100%;
+}
+
 .deleteBtn {
     font-family: $font-primary;
     font-size: $font-size-body;
@@ -192,13 +200,6 @@
 .error {
     font-family: $font-primary;
     font-size: $font-size-label;
-    color: red;
-    text-align: center;
-}
-
-.success {
-    font-family: $font-primary;
-    font-size: $font-size-label;
-    color: green;
+    color: $color-error;
     text-align: center;
 }

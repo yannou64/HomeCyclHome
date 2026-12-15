@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -64,11 +65,30 @@ function ContenuDetail({
     onAnnulee: () => void;
 }) {
     const { detail, isLoading, error, reload } = useInterventionDetail(id);
+    // État remonté d'AnnulationIntervention : en confirmation, la vue de
+    // confirmation remplace tout le détail (règle « Confirmer depuis un
+    // dialogue »). Repart à false à chaque ouverture : le contenu du dialogue
+    // est démonté à la fermeture.
+    const [enConfirmation, setEnConfirmation] = useState(false);
 
     if (isLoading) return <p className={styles.message}>Chargement…</p>;
     if (error || !detail) {
         return <p className={styles.error}>{error ?? 'Introuvable.'}</p>;
     }
+
+    // Le bouton n'existe que si le serveur accepterait l'annulation (RG5) :
+    // une seule définition, réutilisée dans les deux vues
+    const annulation = detail.annulable && (
+        <AnnulationIntervention
+            interventionId={detail.id}
+            debut={detail.debut}
+            enConfirmation={enConfirmation}
+            onDemander={() => setEnConfirmation(true)}
+            onRetour={() => setEnConfirmation(false)}
+            onAnnulee={onAnnulee}
+        />
+    );
+    if (enConfirmation) return annulation;
 
     const lignes: [string, string][] = [
         ['Horaire', formatPlage(detail)],
@@ -84,13 +104,17 @@ function ContenuDetail({
                 <DialogTitle className={styles.title}>
                     Intervention du {formatDate(detail.debut)}
                 </DialogTitle>
+                {/* Le statut, sous le titre et aligné sur lui (centré sur
+                    mobile, à gauche ensuite) : la pastille est en ligne dans
+                    un paragraphe, qui suit l'alignement du texte de l'en-tête */}
+                <p className={styles.statutLigne}>
+                    <span
+                        className={`${styles.statut} ${detail.statut === 'AReconfirmer' ? styles.statutAReconfirmer : ''}`}
+                    >
+                        {STATUT_LABELS[detail.statut]}
+                    </span>
+                </p>
             </DialogHeader>
-
-            <span
-                className={`${styles.statut} ${detail.statut === 'AReconfirmer' ? styles.statutAReconfirmer : ''}`}
-            >
-                {STATUT_LABELS[detail.statut]}
-            </span>
 
             <dl className={styles.infos}>
                 {lignes.map(([label, valeur]) => (
@@ -141,15 +165,8 @@ function ContenuDetail({
                 )}
             </section>
 
-            {/* US-03 : le bouton n'existe que si le serveur accepterait
-                l'annulation (RG5) — jamais pour une intervention commencée */}
-            {detail.annulable && (
-                <AnnulationIntervention
-                    interventionId={detail.id}
-                    debut={detail.debut}
-                    onAnnulee={onAnnulee}
-                />
-            )}
+            {/* US-03 : jamais pour une intervention commencée (RG5) */}
+            {annulation}
             {/* RG5 : une Planifiée que le serveur refuse d'annuler a
                 forcément commencé (seul refus possible pour ce statut, voir
                 motifDeRefus côté backend). À la place du bouton, on invite

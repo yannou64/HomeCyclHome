@@ -127,10 +127,14 @@ export function ExplicationsAction({
                     </p>
                 )}
 
-                {/* « Retour » renonce (RG6) : bouton secondaire juste à
-                    gauche du bouton principal. Pas « Annuler » : l'action
-                    principale peut être une annulation (règles d'interface) */}
+                {/* Règle « Boutons d'un écran mobile » : le bouton principal
+                    en premier, « Retour » dessous. « Retour » renonce (RG6) ;
+                    pas « Annuler » : l'action principale peut être une
+                    annulation (règles d'interface) */}
                 <div className={styles.actions}>
+                    <CTAButton type="submit" isLoading={isLoading}>
+                        {libelles.bouton}
+                    </CTAButton>
                     <button
                         type="button"
                         className={styles.retour}
@@ -139,9 +143,6 @@ export function ExplicationsAction({
                     >
                         Retour
                     </button>
-                    <CTAButton type="submit" isLoading={isLoading}>
-                        {libelles.bouton}
-                    </CTAButton>
                 </div>
             </Form>
         </section>

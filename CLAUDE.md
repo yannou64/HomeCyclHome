@@ -150,8 +150,9 @@ proposer explicitement `/terminer-uc` — proposer, ne jamais le lancer soi-mêm
   pas une par petite modification. Avant d'en créer une, vérifier si la branche en
   cours couvre déjà le sujet. Y enchaîner plusieurs commits, chacun décrivant une
   action précise.
-- **Push et PR : Yannick seul.** Claude commite, mais ne pousse jamais et n'ouvre
-  jamais de PR ; il signale les commits prêts.
+- **Commit, push et PR : Yannick seul** (choix du 15/12/2026). Claude prépare le
+  travail, vérifie lint, format et build, et propose le message de commit ; il ne
+  commite pas, ne pousse jamais et n'ouvre jamais de PR.
 - **Flux :** branche de travail → PR → `dev` → PR → `main`. Imposé par GitHub : le
   ruleset « Protection dev et main » refuse sur ces deux branches tout push direct,
   tout force push et toute suppression, et n'accepte une PR que si les checks

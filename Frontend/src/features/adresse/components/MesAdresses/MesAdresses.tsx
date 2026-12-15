@@ -34,11 +34,11 @@ export function MesAdresses() {
     const [adressePrincipal, setAdressePrincipal] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
-    const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
-    // Clic sur une adresse ou sur « + » : on sélectionne ET on pré-remplit le
-    // formulaire dans le même gestionnaire d'événement (au lieu d'un useEffect
-    // qui observait selectedId et provoquait un second rendu).
+    // Clic sur une adresse ou sur « Ajouter une adresse » : on sélectionne ET
+    // on pré-remplit le formulaire dans le même gestionnaire d'événement (au
+    // lieu d'un useEffect qui observait selectedId et provoquait un second
+    // rendu).
     function selectAdresse(id: string | 'new') {
         setSelectedId(id);
         if (id === 'new') {
@@ -54,7 +54,14 @@ export function MesAdresses() {
             }
         }
         setFormError(null);
-        setFormSuccess(null);
+    }
+
+    // « Annuler » (règle « Abandonner une saisie ») : on referme le formulaire
+    // sans rien enregistrer. selectedId revient à null, ce qui fait réapparaître
+    // le bouton « Ajouter une adresse » en bas de la card.
+    function fermerFormulaire() {
+        setSelectedId(null);
+        setFormError(null);
     }
 
     async function handleCreate() {
@@ -66,7 +73,6 @@ export function MesAdresses() {
         }
 
         setFormError(null);
-        setFormSuccess(null);
         setIsSaving(true);
 
         try {
@@ -75,8 +81,8 @@ export function MesAdresses() {
                 titreDescription: titreDescription || undefined,
                 adressePrincipal,
             });
+            // Pas de message : la nouvelle puce suffit (sobriété des textes).
             setSelectedId(null);
-            setFormSuccess('Adresse ajoutée !');
         } catch (err: unknown) {
             setFormError(
                 getApiErrorMessage(
@@ -93,7 +99,6 @@ export function MesAdresses() {
         if (!selectedId || selectedId === 'new') return;
 
         setFormError(null);
-        setFormSuccess(null);
         setIsSaving(true);
 
         try {
@@ -133,7 +138,8 @@ export function MesAdresses() {
         <div className={styles.wrapper}>
             <h2 className={styles.title}>Mes Adresses</h2>
 
-            {/* Sélecteur — chips + bouton + */}
+            {/* Sélecteur d'adresses (l'ajout n'est plus une puce « + » : il a
+                son propre bouton en bas de la card) */}
             <div className={styles.chipRow}>
                 {adresses.map((adresse) => (
                     <button
@@ -152,14 +158,6 @@ export function MesAdresses() {
                         {chipLabel(adresse)}
                     </button>
                 ))}
-                <button
-                    type="button"
-                    className={`${styles.chip} ${isNew ? styles.chipActive : ''}`}
-                    onClick={() => selectAdresse('new')}
-                    aria-label="Ajouter une adresse"
-                >
-                    +
-                </button>
             </div>
 
             {/* Formulaire de création */}
@@ -222,9 +220,6 @@ export function MesAdresses() {
                     )}
 
                     {formError && <p className={styles.error}>{formError}</p>}
-                    {formSuccess && (
-                        <p className={styles.success}>{formSuccess}</p>
-                    )}
 
                     <CTAButton
                         type="submit"
@@ -233,6 +228,16 @@ export function MesAdresses() {
                     >
                         Enregistrer
                     </CTAButton>
+
+                    {/* Bouton secondaire, sous le bouton principal pleine largeur */}
+                    <button
+                        type="button"
+                        className={styles.secondaire}
+                        onClick={fermerFormulaire}
+                        disabled={isSaving}
+                    >
+                        Annuler
+                    </button>
                 </Form>
             )}
 
@@ -289,13 +294,19 @@ export function MesAdresses() {
                     </div>
 
                     {formError && <p className={styles.error}>{formError}</p>}
-                    {formSuccess && (
-                        <p className={styles.success}>{formSuccess}</p>
-                    )}
 
                     <CTAButton type="submit" isLoading={isSaving}>
                         Modifier
                     </CTAButton>
+
+                    <button
+                        type="button"
+                        className={styles.secondaire}
+                        onClick={fermerFormulaire}
+                        disabled={isSaving}
+                    >
+                        Annuler
+                    </button>
 
                     {adresses.length > 1 && (
                         <button
@@ -308,6 +319,19 @@ export function MesAdresses() {
                         </button>
                     )}
                 </Form>
+            )}
+
+            {/* Bouton d'ajout, toujours à la même place : en bas de la card.
+                Il n'est affiché que quand aucun formulaire n'est ouvert, pour
+                qu'une seule action soit proposée à la fois. */}
+            {selectedId === null && (
+                <button
+                    type="button"
+                    className={styles.secondaire}
+                    onClick={() => selectAdresse('new')}
+                >
+                    Ajouter une adresse
+                </button>
             )}
         </div>
     );

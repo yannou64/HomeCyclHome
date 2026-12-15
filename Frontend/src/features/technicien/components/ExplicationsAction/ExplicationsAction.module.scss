@@ -1,7 +1,9 @@
 @use '../../../../app/styles/index' as *;
 
-// Écran affiché à la place de la fiche (même gabarit que DeclarationPaiement)
+// Écran affiché à la place de la fiche (même gabarit que DeclarationPaiement) :
+// toute la hauteur restante, pour que les boutons descendent en bas
 .ecran {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: $spacing-sm;
@@ -35,6 +37,7 @@
 }
 
 .formulaire {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: $spacing-sm;
@@ -83,25 +86,12 @@
     color: $color-error;
 }
 
-// « Retour » à gauche, bouton principal à droite (règles d'interface)
+// Règle « Boutons d'un écran mobile » : principal en premier, pleine largeur,
+// « Retour » dessous, le groupe ancré en bas de l'écran
 .actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: $spacing-sm;
+    @include actions-ecran;
 }
 
-// Bouton secondaire : même forme que « Annuler » de la déclaration
 .retour {
-    background: none;
-    border: 1px solid $color-border;
-    color: $color-text-label;
-    padding: 8px 16px;
-    border-radius: $radius-sm;
-    font-size: $font-size-body;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: $color-text-label;
-    }
+    @include bouton-secondaire;
 }

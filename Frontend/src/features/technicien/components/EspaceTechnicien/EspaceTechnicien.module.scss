@@ -1,10 +1,24 @@
 @use '../../../../app/styles/index' as *;
 
-// Colonne centrée : pleine largeur sur mobile, lisible sur grand écran
+// Colonne flex qui occupe au moins la hauteur visible de l'écran (dvh : barre
+// du navigateur mobile déduite, contrairement à vh). L'en-tête garde sa
+// hauteur, le contenu prend le reste (flex: 1).
+.espace {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+// Colonne centrée : pleine largeur sur mobile, lisible sur grand écran.
+// Elle-même colonne flex : un écran enfant peut prendre toute la hauteur
+// restante (flex: 1) et pousser ses boutons en bas (margin-top: auto).
 .contenu {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
     max-width: 640px;
     margin: 0 auto;
     padding: $spacing-sm;
-    min-height: 100vh;
     background: $color-myLightGreen;
 }

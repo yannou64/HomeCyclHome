@@ -41,9 +41,9 @@ export function MesCycles() {
     const [formError, setFormError] = useState<string | null>(null);
     const [formSuccess, setFormSuccess] = useState<string | null>(null);
 
-    // Clic sur un cycle ou sur « + » : on sélectionne ET on pré-remplit le
-    // formulaire dans le même gestionnaire d'événement (au lieu d'un useEffect
-    // qui observait selectedId et provoquait un second rendu).
+    // Clic sur un cycle ou sur « Ajouter un cycle » : on sélectionne ET on
+    // pré-remplit le formulaire dans le même gestionnaire d'événement (au lieu
+    // d'un useEffect qui observait selectedId et provoquait un second rendu).
     function selectCycle(id: string | 'new') {
         setSelectedId(id);
         if (id === 'new') {
@@ -52,6 +52,15 @@ export function MesCycles() {
             const cycle = cycles.find((c) => c.id === id);
             if (cycle) setForm(cycleToForm(cycle));
         }
+        setFormError(null);
+        setFormSuccess(null);
+    }
+
+    // « Annuler » (règle « Abandonner une saisie ») : on referme le formulaire
+    // sans rien enregistrer. selectedId revient à null, ce qui fait réapparaître
+    // le bouton « Ajouter un cycle » en bas de la card.
+    function fermerFormulaire() {
+        setSelectedId(null);
         setFormError(null);
         setFormSuccess(null);
     }
@@ -80,8 +89,8 @@ export function MesCycles() {
             if (selectedId === 'new') {
                 await createCycle(payload);
                 setForm(EMPTY_FORM);
+                // Pas de message : la nouvelle puce suffit (sobriété des textes).
                 setSelectedId(null);
-                setFormSuccess('Cycle ajouté !');
             } else if (selectedId) {
                 await updateCycle(selectedId, payload);
                 setFormSuccess('Cycle mis à jour !');
@@ -116,7 +125,8 @@ export function MesCycles() {
         <div className={styles.wrapper}>
             <h2 className={styles.title}>Mes Cycles</h2>
 
-            {/* Sélecteur de cycles */}
+            {/* Sélecteur de cycles (l'ajout n'est plus une puce « + » : il a
+                son propre bouton en bas de la card) */}
             <div className={styles.chipRow}>
                 {cycles.map((cycle) => (
                     <button
@@ -128,14 +138,6 @@ export function MesCycles() {
                         {cycle.libelle}
                     </button>
                 ))}
-                <button
-                    type="button"
-                    className={`${styles.chip} ${isNew ? styles.chipActive : ''}`}
-                    onClick={() => selectCycle('new')}
-                    aria-label="Ajouter un cycle"
-                >
-                    +
-                </button>
             </div>
 
             {/* Formulaire — affiché uniquement si un cycle est sélectionné ou en création */}
@@ -228,6 +230,16 @@ export function MesCycles() {
                         {isNew ? 'Enregistrer' : 'Modifier'}
                     </CTAButton>
 
+                    {/* Bouton secondaire, sous le bouton principal pleine largeur */}
+                    <button
+                        type="button"
+                        className={styles.secondaire}
+                        onClick={fermerFormulaire}
+                        disabled={isSaving}
+                    >
+                        Annuler
+                    </button>
+
                     {!isNew && (
                         <button
                             type="button"
@@ -239,6 +251,19 @@ export function MesCycles() {
                         </button>
                     )}
                 </Form>
+            )}
+
+            {/* Bouton d'ajout, toujours à la même place : en bas de la card.
+                Il n'est affiché que quand aucun formulaire n'est ouvert, pour
+                qu'une seule action soit proposée à la fois. */}
+            {selectedId === null && (
+                <button
+                    type="button"
+                    className={styles.secondaire}
+                    onClick={() => selectCycle('new')}
+                >
+                    Ajouter un cycle
+                </button>
             )}
         </div>
     );

@@ -50,3 +50,68 @@
     font-size: $font-size-body;
     font-weight: $font-regular;
 }
+
+// ─── Boutons et groupes d'actions (règles d'interface de Frontend/CLAUDE.md) ─
+// Un style partagé vit ici une seule fois : chaque module l'applique à sa
+// propre classe par @include (« composes » ne marche pas entre deux modules).
+
+// Hauteur commune des boutons d'un dialogue et des boutons secondaires :
+// 48 px, au-dessus des 44 px conseillés pour une cible tactile
+$hauteur-bouton-compact: 48px;
+
+// Bouton secondaire (contour) : « Annuler », « Retour », actions secondaires
+@mixin bouton-secondaire {
+    min-height: $hauteur-bouton-compact;
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    color: $color-text-label;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        border-color: $color-text-label;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+// Règle « Dialogue » : boutons côte à côte, de même largeur et de même
+// hauteur, séparés du message par un espace. La grille donne à chaque
+// colonne la même part (1fr), quel que soit le libellé. Le sélecteur
+// « > button » (une classe + un élément) l'emporte sur la classe seule du
+// CTAButton, qui garde sa couleur mais prend la taille commune.
+@mixin actions-dialogue {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: $spacing-sm;
+    margin-top: $spacing-md;
+
+    > button {
+        width: 100%;
+        height: $hauteur-bouton-compact;
+        font-size: $font-size-body;
+    }
+}
+
+// Règle « Boutons d'un écran mobile » : le bouton principal en premier, pleine
+// largeur ; les secondaires dessous, pleine largeur aussi. margin-top: auto
+// pousse le groupe en bas, à condition que chaque parent soit une colonne
+// flex qui remplit la hauteur (voir EspaceTechnicien).
+@mixin actions-ecran {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    margin-top: auto;
+    padding-top: $spacing-md;
+
+    > button {
+        width: 100%;
+    }
+}
