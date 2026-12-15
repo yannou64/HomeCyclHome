@@ -205,7 +205,38 @@ manque ou ne convient pas : la proposer à Yannick, puis l'ajouter ici.
 
 **Confirmer depuis un dialogue** — une action lancée depuis un dialogue (annuler,
 confirmer) se confirme **dans ce même dialogue**, jamais dans un second dialogue
-empilé. Référence : `intervention/components/AnnulationIntervention`.
+empilé. La confirmation **remplace** le contenu du dialogue ; « Retour » rend le
+contenu d'avant. Référence : `intervention/components/AnnulationIntervention`.
+
+*Règles suivantes : recette du 11/12/2026, tri validé le 15/12/2026. Leur
+composant de référence est désigné quand le lot qui les applique est livré.*
+
+**Boutons d'un écran mobile** (une page, pas un dialogue) — le bouton principal
+prend **toute la largeur** ; les boutons secondaires sont **dessous**, pleine
+largeur aussi. Le groupe est **ancré en bas de l'écran**, séparé du contenu par
+un espace. Référence : à venir (lot 1, paiement du technicien).
+
+**Dialogue** — la croix de fermeture ne recouvre **jamais le titre** : l'en-tête
+lui réserve sa place, sur la ligne du titre (correction unique dans
+`shared/components/ui/dialog.tsx`). Les boutons sont **côte à côte, de même
+largeur**, séparés du message par un espace ; « Annuler » ou « Retour » à gauche
+du bouton principal. Référence : à venir (lot 1).
+
+**Étapes d'un tunnel** (réservation du client, création d'une intervention par
+l'admin) — un **seul gabarit** : même titre d'étape (taille et position), même
+padding de card, card qui occupe la hauteur disponible, boutons **en bas de la
+card**, **une seule étape visible** à la fois. Référence : à venir (lot 2,
+composant partagé `shared/components/EtapeTunnel`).
+
+**Sobriété des textes** — aucun texte d'explication ni de récapitulatif quand
+l'interface montre déjà l'information (sélection, pastille, état). L'information
+passe par l'interface. Un texte exigé par un critère reste (par exemple
+l'avertissement « irréversible »).
+
+**Formulaire court en card** (accueil, connexion) — sur mobile, la card prend la
+largeur de l'écran moins sa marge ; un espace fixe sépare le dernier champ du
+bouton ; le libellé du champ principal est bien visible. Référence : à venir
+(lot 2, adresse de l'accueil).
 
 ---
 
