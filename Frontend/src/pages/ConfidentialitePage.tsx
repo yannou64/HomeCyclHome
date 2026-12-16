@@ -9,7 +9,7 @@ export default function ConfidentialitePage() {
     return (
         <LegalPageLayout
             title="Politique de confidentialité"
-            updated="Dernière mise à jour : mai 2026"
+            updated="Dernière mise à jour : décembre 2026"
         >
             <LegalSection title="1. Responsable du traitement">
                 <LegalText>
@@ -45,6 +45,11 @@ export default function ConfidentialitePage() {
                     <li>
                         <strong>Données relatives au vélo :</strong> marque,
                         type, libellé et caractéristiques optionnelles
+                    </li>
+                    <li>
+                        <strong>Photos et commentaire (facultatifs) :</strong>{' '}
+                        ce que vous joignez à une réservation pour décrire
+                        l'état de votre vélo
                     </li>
                     <li>
                         <strong>Données de connexion :</strong> date de dernière
@@ -100,7 +105,49 @@ export default function ConfidentialitePage() {
                 </LegalList>
             </LegalSection>
 
-            <LegalSection title="5. Durée de conservation">
+            <LegalSection title="5. Destinataires et sous-traitants">
+                <LegalText>
+                    Vos données sont accessibles à l'équipe de LeCycleLyonnais
+                    qui gère les interventions. Le technicien chargé de votre
+                    intervention voit votre nom, votre téléphone, votre adresse
+                    e-mail, l'adresse d'intervention, votre vélo, ainsi que le
+                    commentaire et les photos que vous avez joints.
+                </LegalText>
+                <LegalText>
+                    Nous faisons appel aux prestataires suivants, qui traitent
+                    des données pour notre compte :
+                </LegalText>
+                <LegalList>
+                    <li>
+                        <strong>Google Maps Platform (Google) :</strong> quand
+                        vous saisissez une adresse, les caractères tapés sont
+                        envoyés à Google pour proposer des adresses existantes ;
+                        le chargement du service transmet aussi à Google des
+                        données techniques de votre navigateur, dont votre
+                        adresse IP.
+                    </li>
+                    <li>
+                        <strong>Amazon Web Services (S3) :</strong> stockage des
+                        photos jointes à une réservation, dans la région de
+                        Paris (France). Les photos transitent par notre serveur
+                        avant d'être enregistrées.
+                    </li>
+                    <li>
+                        <strong>Gmail (Google) :</strong> envoi des e-mails du
+                        service (confirmation de votre compte et de vos
+                        réservations), qui contiennent votre adresse e-mail et
+                        les informations de l'intervention.
+                    </li>
+                </LegalList>
+                <LegalText>
+                    Google peut traiter ces données hors de l'Union européenne,
+                    notamment aux États-Unis. Ce transfert est encadré par le
+                    Data Privacy Framework UE–États-Unis, auquel Google est
+                    certifié.
+                </LegalText>
+            </LegalSection>
+
+            <LegalSection title="6. Durée de conservation">
                 <LegalText>
                     Vos données sont conservées pendant toute la durée de vie de
                     votre compte. En cas de suppression de compte, vos données
@@ -114,7 +161,7 @@ export default function ConfidentialitePage() {
                 </LegalText>
             </LegalSection>
 
-            <LegalSection title="6. Cookies et tokens de session">
+            <LegalSection title="7. Cookies et stockage local">
                 <LegalText>
                     HomeCycl'Home utilise des cookies techniques nécessaires au
                     fonctionnement du service :
@@ -139,9 +186,35 @@ export default function ConfidentialitePage() {
                     sont automatiquement supprimés à la déconnexion. Aucun
                     cookie de traçage, analytique ou publicitaire n'est utilisé.
                 </LegalText>
+                <LegalText>
+                    Le site enregistre aussi deux éléments dans le stockage
+                    local de votre navigateur (localStorage) :
+                </LegalText>
+                <LegalList>
+                    <li>
+                        <strong>Session (session) :</strong> l'identifiant de
+                        votre compte, votre rôle et votre prénom, pour adapter
+                        l'affichage. Supprimée à la déconnexion.
+                    </li>
+                    <li>
+                        <strong>
+                            Réservation en attente
+                            (homecyclhome_pending_reservation) :
+                        </strong>{' '}
+                        la réservation commencée avant de vous connecter
+                        (adresse, vélo, forfait, créneau), pour la reprendre
+                        après la connexion. Supprimée quand vous la reprenez, la
+                        refusez ou la validez, et à la déconnexion.
+                    </li>
+                </LegalList>
+                <LegalText>
+                    Ces cookies et ces éléments sont strictement nécessaires au
+                    service que vous demandez : ils ne requièrent pas votre
+                    consentement.
+                </LegalText>
             </LegalSection>
 
-            <LegalSection title="7. Vos droits RGPD">
+            <LegalSection title="8. Vos droits RGPD">
                 <LegalText>
                     Conformément au RGPD (Règlement UE 2016/679), vous disposez
                     des droits suivants :
