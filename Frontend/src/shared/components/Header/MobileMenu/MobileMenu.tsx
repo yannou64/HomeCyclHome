@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import logoMiniRondWhite from '../../../../assets/images/logoMiniRondWhite.webp';
+import { LogoMaison } from '../../LogoMaison/LogoMaison';
 import styles from './MobileMenu.module.scss';
 
 type NavLinkItem = { label: string; to: string };
@@ -50,9 +50,9 @@ export function MobileMenu({
                 {/* En-tête du drawer : logo + bouton fermer */}
                 <div className={styles.drawerHeader}>
                     <Link to={accueil} onClick={onClose}>
-                        <img
-                            src={logoMiniRondWhite}
-                            alt="HomeCycl'Home"
+                        <LogoMaison
+                            blanc
+                            titre="HomeCycl'Home"
                             className={styles.logo}
                         />
                     </Link>

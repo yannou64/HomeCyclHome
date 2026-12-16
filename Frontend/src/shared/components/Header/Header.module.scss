@@ -24,10 +24,11 @@
     gap: $spacing-sm;
 }
 
+// La maison seule (LogoMaison, 120 × 96) : hauteur de l'ancien logo, pour
+// que l'en-tête garde la sienne ; largeur déduite de la proportion
 .logo {
-    width: 50px;
+    width: auto;
     height: 50px;
-    object-fit: cover;
     display: block;
 }
 

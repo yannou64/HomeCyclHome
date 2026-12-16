@@ -1,0 +1,31 @@
+@use '../../../app/styles/index' as *;
+
+// Tracés arrondis, sans remplissage, comme l'illustration de l'accueil
+.maison {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.trait {
+    stroke: $color-myBrown;
+}
+
+// Lucarne et sol : le gris chaud des contours de l'illustration
+.detail {
+    stroke: $color-text-label;
+}
+
+.velo {
+    stroke: $color-myOrange;
+}
+
+// Variante blanche (fond orange des en-têtes) : tous les tracés en blanc.
+// Deux classes (spécificité 0,2,0) : l'emporte sur .trait, .detail et .velo
+.blanc {
+    .trait,
+    .detail,
+    .velo {
+        stroke: white;
+    }
+}

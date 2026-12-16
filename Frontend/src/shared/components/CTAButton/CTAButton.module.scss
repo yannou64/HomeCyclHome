@@ -1,5 +1,8 @@
 @use '../../../app/styles/index' as *;
 
+// Bouton principal : un peu plus haut qu'un champ ($hauteur-cta contre
+// $hauteur-controle) et en gras, pour rester le premier repère de l'écran
+// (option B, choix de Yannick du 16/12/2026)
 .button {
     background-color: $color-myOrange;
     border: none;
@@ -7,9 +10,9 @@
     color: white;
     cursor: pointer;
     font-family: $font-primary;
-    font-size: $font-size-h2;
-    font-weight: $font-semibold;
-    height: 71px;
+    font-size: $font-size-cta;
+    font-weight: $font-bold;
+    height: $hauteur-cta;
     width: 100%;
 
     &:disabled {

@@ -3,16 +3,18 @@ import { useReservation } from '../../../../app/providers/reservationContext/use
 import { useAuth } from '../../../../app/providers/authContext/useAuth';
 import { CTAButton } from '../../../../shared/components/CTAButton/CTAButton';
 import { CalendrierHoraires } from '../../../../shared/components/CalendrierHoraires/CalendrierHoraires';
+import { EtapeTunnel } from '../../../../shared/components/EtapeTunnel/EtapeTunnel';
 import type { Horaire } from '../../../../shared/types/horaire.types';
-import { formatRecapitulatif } from '../../../../shared/utils/horaires';
 import { useHoraires } from '../../hooks/useHoraires';
 import styles from './CreneauSelector.module.scss';
 
 /**
  * Étape créneau du tunnel : charge les horaires de la zone et du forfait
  * choisis, puis affiche le calendrier, ou le message « aucun créneau » (RG18).
- * Le récapitulatif énonce l'horaire choisi (CA11 de « Choisir un horaire et
- * voir la plage occupée ») et Continuer le mémorise (CA13).
+ * Continuer mémorise l'horaire choisi (CA13 de « Choisir un horaire et voir la
+ * plage occupée »). Plus de récapitulatif « Votre créneau » sous le
+ * calendrier : la plage colorée montre déjà la sélection (CA11 supprimé le
+ * 15/12/2026, règle « Sobriété des textes »).
  */
 export function CreneauSelector() {
     const { zone, forfait, goToStep, setCreneau } = useReservation();
@@ -37,9 +39,18 @@ export function CreneauSelector() {
     if (error) return <p className={styles.errorText}>{error}</p>;
 
     return (
-        <div className={styles.container}>
-            <h2 className={styles.sectionTitle}>Choisissez votre créneau</h2>
-
+        <EtapeTunnel
+            titre="Choisissez votre créneau"
+            // Sans horaire, pas de Continuer : seul le lien Retour reste
+            actions={
+                horaires.length > 0 && (
+                    <CTAButton onClick={continuer} disabled={!selection}>
+                        Continuer
+                    </CTAButton>
+                )
+            }
+            onRetour={() => goToStep('cycle')}
+        >
             {horaires.length > 0 ? (
                 <CalendrierHoraires
                     periode={periode}
@@ -53,35 +64,6 @@ export function CreneauSelector() {
                     Aucun créneau disponible sur les 30 prochains jours.
                 </p>
             )}
-
-            <div className={styles.actions}>
-                {horaires.length > 0 && (
-                    <>
-                        {selection && (
-                            <p className={styles.recapitulatif}>
-                                Votre créneau :
-                                <strong>
-                                    {formatRecapitulatif(selection)}
-                                </strong>
-                            </p>
-                        )}
-                        <CTAButton
-                            onClick={continuer}
-                            disabled={!selection}
-                            className={styles.ctaFullWidth}
-                        >
-                            Continuer
-                        </CTAButton>
-                    </>
-                )}
-                {/* Étape précédente du tunnel : sous le bouton principal */}
-                <button
-                    className={styles.backButton}
-                    onClick={() => goToStep('cycle')}
-                >
-                    Retour
-                </button>
-            </div>
-        </div>
+        </EtapeTunnel>
     );
 }

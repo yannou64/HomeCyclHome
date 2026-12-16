@@ -78,12 +78,17 @@ function DialogContent({
     );
 }
 
+// Règle « Dialogue » (Frontend/CLAUDE.md) : la croix de fermeture, placée en
+// absolu en haut à droite du DialogContent, ne recouvre jamais le titre.
+// L'en-tête lui réserve sa place (pr-8 = 32 px, croix de 16 px comprise) ; sur
+// mobile, où le titre est centré, la même marge à gauche garde le centrage.
+// Tous les dialogues de l'application passent par cet en-tête.
 function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
     return (
         <div
             data-slot="dialog-header"
             className={cn(
-                'flex flex-col gap-2 text-center sm:text-left',
+                'flex flex-col gap-2 px-8 text-center sm:pl-0 sm:text-left',
                 className,
             )}
             {...props}

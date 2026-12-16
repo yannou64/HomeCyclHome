@@ -14,7 +14,6 @@ const CODES_PERIMES = [
     'INTERVENTION_MODIFIEE',
     'CLOTUREE',
     'PAIEMENT_NON_MODIFIABLE',
-    'CLOTURE_IMPOSSIBLE',
 ];
 
 // Montants comparés au centime, en entiers : « 59 » et « 59,00 » sont égaux
@@ -22,11 +21,10 @@ const centimes = (euros: number) => Math.round(euros * 100);
 
 /**
  * Logique du dialogue « Contrôler le paiement » (cas d'utilisation « (Admin)
- * Contrôler le paiement et clôturer une intervention 2.0 ») : le paiement
- * existant, à corriger (US-01), la case « Clôturer » et la justification
- * d'un écart (US-02), envoyés d'un seul « Enregistrer ». Le composant ne
- * fait qu'afficher. Appelé par le contenu du dialogue, monté à chaque
- * ouverture.
+ * Contrôler le paiement et clôturer une intervention 2.0 », US-01) : le
+ * paiement existant, à corriger puis enregistrer. La clôture est un geste
+ * distinct, sur la fiche (écart E1 du 15/12/2026). Le composant ne fait
+ * qu'afficher. Appelé par le contenu du dialogue, monté à chaque ouverture.
  */
 export function useControlerPaiement(
     interventionId: string,
@@ -50,8 +48,6 @@ export function useControlerPaiement(
     // valeurs lues s'affichent (calculées au rendu, jamais recopiées)
     const [paiementModifie, setPaiementModifie] =
         useState<PaiementSaisi | null>(null);
-    const [cloturer, setCloturer] = useState(false);
-    const [justification, setJustification] = useState('');
     const [isEnvoi, setIsEnvoi] = useState(false);
     const [erreur, setErreur] = useState<string | null>(null);
     // L'état a changé entre-temps : le formulaire est figé
@@ -65,19 +61,18 @@ export function useControlerPaiement(
             dateEncaissement: saisie.data.dateEncaissement,
         });
 
-    // Écart sur le montant saisi, pour l'affichage seulement (écart du
-    // 09/12/2026) : il fait apparaître la justification (CA05, CA06). Le
-    // serveur recalcule et décide (CA07, CA09).
+    // Écart sur le montant saisi, pour l'affichage seulement : le marqueur
+    // à côté du prix. À la clôture, le serveur le recalcule sur le montant
+    // enregistré (RG8).
     const montant = Number(paiement?.montant.replace(',', '.'));
     const ecart =
         !!paiement &&
         paiement.montant.trim() !== '' &&
         Number.isFinite(montant) &&
         centimes(montant) !== centimes(prixFige);
-    const justificationVisible = cloturer && ecart;
 
-    // RG4 : montant renseigné, positif ou nul, mode et date choisis ; RG8 :
-    // une justification en cas d'écart. Le serveur revérifie tout.
+    // RG4 : montant renseigné, positif ou nul, mode et date choisis. Le
+    // serveur revérifie tout.
     const incomplet =
         !paiement ||
         paiement.montant.trim() === '' ||
@@ -85,10 +80,7 @@ export function useControlerPaiement(
         montant < 0 ||
         paiement.mode === '' ||
         paiement.dateEncaissement === '';
-    const justificationManquante =
-        justificationVisible && justification.trim() === '';
-    const peutEnregistrer =
-        !incomplet && !justificationManquante && !isEnvoi && !perime;
+    const peutEnregistrer = !incomplet && !isEnvoi && !perime;
 
     // Action déclenchée par l'admin : état local modifié ici
     const enregistrer = async () => {
@@ -102,11 +94,6 @@ export function useControlerPaiement(
                     mode: paiement.mode,
                     dateEncaissement: paiement.dateEncaissement,
                 },
-                cloturer,
-                // Envoyée seulement quand elle est demandée
-                justification: justificationVisible
-                    ? justification.trim()
-                    : undefined,
             });
             onEnregistre();
         } catch (err) {
@@ -130,11 +117,6 @@ export function useControlerPaiement(
         setPaiement: setPaiementModifie,
         modesPaiement: saisie.data?.modesPaiement ?? [],
         ecart,
-        cloturer,
-        setCloturer,
-        justificationVisible,
-        justification,
-        setJustification,
         fige: perime || isEnvoi,
         peutEnregistrer,
         enregistrer,

@@ -63,9 +63,9 @@
     display: inline-block;
     padding: 2px $spacing-xs;
     border-radius: $radius-full;
-    background-color: #d1fae5;
-    color: #065f46;
-    font-size: $font-size-label;
+    background-color: $color-success;
+    color: $color-text-primary;
+    font-size: $font-size-caption;
     font-weight: $font-semibold;
 }
 
@@ -73,9 +73,9 @@
     display: inline-block;
     padding: 2px $spacing-xs;
     border-radius: $radius-full;
-    background-color: #f3f4f6;
+    background-color: rgba($color-text-label, 0.12);
     color: $color-text-label;
-    font-size: $font-size-label;
+    font-size: $font-size-caption;
     font-weight: $font-semibold;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .deleteButton:hover {
-    background-color: #fee2e2;
+    background-color: rgba($color-danger, 0.1);
 }
 
 .empty {

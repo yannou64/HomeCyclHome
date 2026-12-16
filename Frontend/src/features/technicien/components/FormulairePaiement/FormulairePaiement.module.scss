@@ -1,6 +1,8 @@
 @use '../../../../app/styles/index' as *;
 
+// Prend toute la hauteur restante de l'écran : ses boutons descendent en bas
 .formulaire {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: $spacing-sm;
@@ -61,25 +63,12 @@
     color: $color-error;
 }
 
-// « Annuler » à gauche, bouton principal à droite (règles d'interface)
+// Règle « Boutons d'un écran mobile » : principal en premier, pleine largeur,
+// secondaires dessous, le groupe ancré en bas de l'écran
 .actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: $spacing-sm;
+    @include actions-ecran;
 }
 
-// Bouton secondaire : même forme que « Retour » de l'annulation du client
 .annuler {
-    background: none;
-    border: 1px solid $color-border;
-    color: $color-text-label;
-    padding: 8px 16px;
-    border-radius: $radius-sm;
-    font-size: $font-size-body;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: $color-text-label;
-    }
+    @include bouton-secondaire;
 }

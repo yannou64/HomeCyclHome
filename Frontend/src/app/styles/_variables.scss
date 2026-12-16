@@ -26,6 +26,11 @@ $color-error: color.adjust($color-myViolet, $lightness: -30%);
 // Actions destructrices (boutons « Supprimer ») et signaux de conflit
 $color-danger: #b91c1c; // contraste 6,5:1 sur blanc
 
+// Messages de succès et état réussi : le vert menthe de la charte en fond,
+// le texte en $color-text-primary (choix de Yannick du 16/12/2026). Le vert
+// menthe est trop pâle pour servir de couleur de texte.
+$color-success: $color-myGreen;
+
 // Font families
 $font-primary: 'Nunito', sans-serif;
 $font-hero: 'Grand Hotel', cursive;
@@ -36,13 +41,25 @@ $font-medium: 500;
 $font-semibold: 600;
 $font-bold: 700;
 
-// Font sizes - mobile first (ton design system)
-$font-size-hero: 2rem;
-$font-size-h1: 1.5rem;
-$font-size-h2: 1.25rem;
-$font-size-body: 1rem;
-$font-size-label: 0.75rem;
-$font-size-caption: 0.688rem;
+// Tailles de police, mobile d'abord. Échelle 12 · 14 · 16 · 20 · 24 · 32 px
+// (option B « Lisible », choix de Yannick du 16/12/2026)
+$font-size-hero: 2rem; // 32 px
+$font-size-h1: 1.5rem; // 24 px
+$font-size-h2: 1.25rem; // 20 px
+$font-size-cta: 1.125rem; // 18 px, le bouton principal seulement
+$font-size-body: 1rem; // 16 px
+$font-size-label: 0.875rem; // 14 px : libellés, textes secondaires
+$font-size-caption: 0.75rem; // 12 px : mentions, pastilles
+
+// Interlignage : serré pour les titres, aéré pour le texte courant
+$line-height-titre: 1.2;
+$line-height-texte: 1.6;
+
+// Hauteurs communes : un champ et un bouton secondaire ont la même hauteur
+// (48 px, au-dessus des 44 px conseillés pour une cible tactile) ; le bouton
+// principal est un peu plus haut, pour rester le premier repère de l'écran
+$hauteur-controle: 48px;
+$hauteur-cta: 56px;
 
 //spacing
 $spacing-xs: 0.5rem; // 8px
@@ -65,6 +82,9 @@ $shadow-md: 0 4px 16px rgba($color-myBrown, 0.15);
 $bp-mobile: 480px;
 $bp-tablet: 768px;
 $bp-desktop: 1024px;
+// Hauteur d'écran sous laquelle l'illustration de l'accueil est retirée :
+// en dessous, elle n'aurait plus que quelques pixels (PageLayout)
+$bp-hauteur-illustration: 750px;
 
 // Largeur maximale du contenu sur grands écrans
 $max-width-content: 1440px;
@@ -86,6 +106,7 @@ $max-width-content: 1440px;
 
     --color-warning: #{$color-warning};
     --color-warning-bg: #{$color-warning-bg};
+    --color-success: #{$color-success};
 
     --font-primary: #{$font-primary};
     --font-hero: #{$font-hero};

@@ -8,11 +8,8 @@
 }
 
 .title {
-    font-family: $font-primary;
-    font-size: $font-size-h2;
-    font-weight: $font-semibold;
+    @include titre-etape;
     text-align: center;
-    color: black;
 }
 
 // Ligne de chips horizontale avec scroll si débordement
@@ -71,23 +68,7 @@
 
 .input,
 .select {
-    background-color: white;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    font-family: $font-primary;
-    font-size: 0.875rem;
-    padding: 9px $spacing-sm;
-    width: 100%;
-    color: $color-text-primary;
-
-    &::placeholder {
-        color: $color-text-placeholder;
-    }
-
-    &:focus {
-        outline: none;
-        border-color: $color-myOrange;
-    }
+    @include champ;
 }
 
 .select {
@@ -101,15 +82,8 @@
 }
 
 .textarea {
-    background-color: white;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    font-family: $font-primary;
-    font-size: 0.875rem;
-    padding: 9px $spacing-sm;
-    width: 100%;
+    @include champ;
     resize: vertical;
-    color: $color-text-primary;
 
     &::placeholder {
         color: $color-text-placeholder;
@@ -119,6 +93,14 @@
         outline: none;
         border-color: $color-myOrange;
     }
+}
+
+// Bouton secondaire pleine largeur : « Ajouter … » (en bas de la card) et
+// « Annuler » (sous le bouton principal du formulaire). Mixin partagé de
+// app/styles/_mixins.scss, comme les autres boutons secondaires du site.
+.secondaire {
+    @include bouton-secondaire;
+    width: 100%;
 }
 
 .deleteBtn {
@@ -153,13 +135,18 @@
 .error {
     font-family: $font-primary;
     font-size: $font-size-label;
-    color: red;
+    color: $color-error;
     text-align: center;
 }
 
 .success {
     font-family: $font-primary;
     font-size: $font-size-label;
-    color: green;
+    // Message de succès : en attendant le jeton $color-success, fond
+    // $color-myGreen et texte $color-text-primary (Frontend/CLAUDE.md, §4).
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-md;
+    background-color: $color-myGreen;
+    color: $color-text-primary;
     text-align: center;
 }

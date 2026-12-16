@@ -24,35 +24,6 @@
     margin-top: $spacing-sm;
 }
 
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-// Libellé de formulaire, au-dessus d'un champ : 12px
-.label {
-    font-size: $font-size-label;
-    font-weight: $font-semibold;
-    color: $color-text-primary;
-}
-
-.textarea {
-    padding: $spacing-xs $spacing-sm;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    color: $color-text-primary;
-    background: white;
-    resize: vertical;
-
-    &:focus {
-        outline: none;
-        border-color: $color-myOrange;
-    }
-}
-
 .info {
     font-size: $font-size-body;
     color: $color-text-label;
@@ -63,52 +34,17 @@
     color: $color-error;
 }
 
+// Règle « Dialogue » : côte à côte, même largeur, même hauteur
 .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: $spacing-xs;
-    margin-top: $spacing-xs;
+    @include actions-dialogue;
 }
 
 .cancelButton {
-    padding: $spacing-xs $spacing-md;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    background: white;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    color: $color-text-primary;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        background-color: $color-myLightGreen;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
+    @include bouton-secondaire;
 }
 
 .submitButton {
-    padding: $spacing-xs $spacing-md;
-    border: none;
-    border-radius: $radius-md;
-    background-color: $color-myOrange;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    font-weight: $font-semibold;
-    color: white;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        opacity: 0.9;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
+    @include bouton-principal-admin;
 }
 
 // Libellé de lecture (« libellé : valeur ») : 16px, couleur des libellés
@@ -129,18 +65,4 @@
     font-size: $font-size-body;
     font-weight: $font-bold;
     color: $color-warning;
-}
-
-// La case et son libellé, cliquables ensemble
-.case {
-    display: flex;
-    align-items: center;
-    gap: $spacing-xs;
-    font-size: $font-size-body;
-    color: $color-text-primary;
-    cursor: pointer;
-
-    input {
-        accent-color: $color-myOrange;
-    }
 }

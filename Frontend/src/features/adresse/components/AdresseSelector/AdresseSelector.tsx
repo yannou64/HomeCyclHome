@@ -39,11 +39,16 @@ function NonAuthSelector() {
     };
 
     return (
-        <Card className={styles.card}>
+        <Card>
             <Form className={styles.form} onSubmit={() => void handleSubmit()}>
-                <label className={styles.label} htmlFor="adresse-input">
-                    Votre adresse d&apos;intervention
-                </label>
+                {/* Le libellé du champ est le titre de la card, à la taille
+                    des titres d'étape (choix de Yannick du 15/12/2026) : un
+                    <label> dans un <h2>, à la fois titre et libellé */}
+                <h2 className={styles.titre}>
+                    <label htmlFor="adresse-input">
+                        Votre adresse d&apos;intervention
+                    </label>
+                </h2>
                 <input
                     id="adresse-input"
                     ref={inputRef}
@@ -57,6 +62,7 @@ function NonAuthSelector() {
                     type="submit"
                     disabled={!decomposedAddress}
                     isLoading={isLoading}
+                    className={styles.cta}
                 >
                     Prendre Rendez-vous
                 </CTAButton>
@@ -117,11 +123,15 @@ function AuthSelector() {
     const isDisabled = showNewInput ? !decomposedAddress : !selectedId;
 
     return (
-        <Card className={styles.card}>
+        <Card>
             <Form className={styles.form} onSubmit={() => void handleSubmit()}>
-                <label className={styles.label} htmlFor="adresse-select">
-                    Sélectionner une de mes adresses
-                </label>
+                {/* Même titre que pour un visiteur : la liste de ses
+                    adresses dit déjà qu'il faut en choisir une */}
+                <h2 className={styles.titre}>
+                    <label htmlFor="adresse-select">
+                        Votre adresse d&apos;intervention
+                    </label>
+                </h2>
 
                 {!showNewInput ? (
                     <>
@@ -170,6 +180,7 @@ function AuthSelector() {
                     type="submit"
                     disabled={isDisabled}
                     isLoading={isLoading}
+                    className={styles.cta}
                 >
                     Prendre Rendez-vous
                 </CTAButton>

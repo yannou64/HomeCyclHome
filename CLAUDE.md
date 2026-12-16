@@ -150,8 +150,9 @@ proposer explicitement `/terminer-uc` — proposer, ne jamais le lancer soi-mêm
   pas une par petite modification. Avant d'en créer une, vérifier si la branche en
   cours couvre déjà le sujet. Y enchaîner plusieurs commits, chacun décrivant une
   action précise.
-- **Push et PR : Yannick seul.** Claude commite, mais ne pousse jamais et n'ouvre
-  jamais de PR ; il signale les commits prêts.
+- **Commit, push et PR : Yannick seul** (choix du 15/12/2026). Claude prépare le
+  travail, vérifie lint, format et build, et propose le message de commit ; il ne
+  commite pas, ne pousse jamais et n'ouvre jamais de PR.
 - **Flux :** branche de travail → PR → `dev` → PR → `main`. Imposé par GitHub : le
   ruleset « Protection dev et main » refuse sur ces deux branches tout push direct,
   tout force push et toute suppression, et n'accepte une PR que si les checks
@@ -202,14 +203,17 @@ Détails d'implémentation : `Backend/CLAUDE.md`, section Tests.
 ## 10. Design system (Frontend)
 
 - Couleur principale : orange vif (header, CTA) · secondaire : brun mocha `#4F3B30`
-  (footer, textes) · fond : mint off-white `#F4FBF5` · bloc adresse : vert menthe clair.
+  (footer, textes) · fond : mint off-white `#F4FBF5` · bloc adresse : vert menthe clair
+  · succès : le vert menthe en fond, texte mocha (choix de Yannick du 16/12/2026).
 - Typographie : `Grand Hotel` (hero uniquement), `Nunito` (tout le reste).
 - Échelle mobile : hero 28–32px · H1 22–24px · H2 18–20px · H3/body 16px min ·
-  labels 12px · captions 11px min.
-- Libellés (choix de Yannick du 07/12/2026) : **12px** pour un libellé de
-  formulaire (au-dessus d'un champ à saisir) ; **16px**, la taille du texte, pour
-  un libellé de lecture (« libellé : valeur », une fiche), distingué par sa
-  couleur `$color-text-label`.
+  libellés 14px · mentions 12px (option B « Lisible », choix de Yannick du
+  16/12/2026).
+- Libellés : **14px** pour un libellé de formulaire (au-dessus d'un champ à
+  saisir) ; **16px**, la taille du texte, pour un libellé de lecture (« libellé :
+  valeur », une fiche), distingué par sa couleur `$color-text-label` (choix de
+  Yannick du 07/12/2026 ; libellé de formulaire relevé de 12 à 14px le
+  16/12/2026).
 - Header non authentifié : logo à gauche, « Connexion » + « S'inscrire » à droite ;
   mobile : hamburger → drawer orange. Footer brun foncé avec liens légaux et
   copyright LeCycleLyonnais.

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EtapeTunnel } from '../../../../../shared/components/EtapeTunnel/EtapeTunnel';
 import type { Horaire } from '../../../../../shared/types/horaire.types';
 import { usePreremplissage } from '../../../hooks/usePreremplissage';
 import { useCreerInterventionPourClient } from '../../../hooks/useCreerInterventionPourClient';
@@ -17,11 +18,15 @@ interface CreationInterventionProps {
 }
 
 /**
- * Page unique de création d'une intervention pour un client (« (Admin)
- * Créer une intervention pour un client 2.0 », choix de Yannick du
- * 10/12/2026). Trois étapes ouvertes l'une sous l'autre : la demande
+ * Création d'une intervention pour un client (« (Admin) Créer une
+ * intervention pour un client 2.0 ») : trois étapes, **une seule visible à la
+ * fois** (règle « Étapes d'un tunnel », recette du 11/12/2026) : la demande
  * (US-01), l'horaire (US-02), le récapitulatif et la confirmation (US-03).
  * Depuis un conflit, le formulaire attend les valeurs reprises (RG3).
+ *
+ * Navigation (choix de Yannick du 15/12/2026) : « ← Retour » revient à
+ * l'étape précédente (à la première, il quitte) ; « Annuler » quitte la
+ * création, vers la fiche d'origine ou la liste.
  */
 export function CreationIntervention({
     depuisId,
@@ -56,6 +61,10 @@ export function CreationIntervention({
         setErreurConfirmation(null);
     };
 
+    // L'étape visible se déduit de l'état : pas de demande vérifiée → la
+    // demande ; une demande sans horaire → l'horaire ; sinon le récapitulatif
+    const etape = !demande ? 'demande' : !horaire ? 'horaire' : 'recapitulatif';
+
     const confirmer = async () => {
         if (!demande || !horaire) return;
         const r = await creer({
@@ -80,45 +89,51 @@ export function CreationIntervention({
     };
 
     return (
-        <div className={styles.wrapper}>
-            {/* « ← Retour » en haut à gauche (règles d'interface) */}
-            <button type="button" className={styles.retour} onClick={onRetour}>
-                ← Retour
-            </button>
-            <h2 className={styles.titre}>Nouvelle intervention</h2>
-
-            {error && (
-                <p className={styles.error} role="alert">
-                    {error}
-                </p>
+        <>
+            {enAttente ? (
+                // Préremplissage d'un conflit en cours de lecture (ou en
+                // échec) : la card reste, avec « ← Retour » pour quitter
+                <EtapeTunnel
+                    variante="admin"
+                    titre="Nouvelle intervention"
+                    onRetour={onRetour}
+                >
+                    {error ? (
+                        <p className={styles.error} role="alert">
+                            {error}
+                        </p>
+                    ) : (
+                        isLoading && <p className={styles.info}>Chargement…</p>
+                    )}
+                </EtapeTunnel>
+            ) : (
+                // Gardé monté, mais caché aux étapes suivantes : React
+                // conserve sa saisie si l'admin revient à la demande
+                <div hidden={etape !== 'demande'}>
+                    <PreparationForm
+                        preremplissage={preremplissage}
+                        onAnnuler={onRetour}
+                        onDemandeVerifiee={ouvrirHoraire}
+                        onDemandeModifiee={() => ouvrirHoraire(null)}
+                    />
+                </div>
             )}
-            {isLoading && <p className={styles.info}>Chargement…</p>}
 
-            {!enAttente && (
-                <PreparationForm
-                    preremplissage={preremplissage}
-                    onAnnuler={onRetour}
-                    onDemandeVerifiee={ouvrirHoraire}
-                    onDemandeModifiee={() => ouvrirHoraire(null)}
-                />
-            )}
-
-            {demande && messageHoraire && (
-                <p className={styles.error} role="alert">
-                    {messageHoraire}
-                </p>
-            )}
-            {demande && !horaire && (
+            {etape === 'horaire' && demande && (
                 <ChoixHoraireCreation
                     // Une autre demande, ou une relecture : le calendrier
                     // repart de zéro
                     key={`${demande.clientId}|${demande.adresseId}|${demande.cycleId}|${demande.forfaitId}|${lectureHoraires}`}
                     demande={demande}
                     dateOrigine={preremplissage?.dateOrigine ?? null}
+                    message={messageHoraire}
                     onContinuer={choisirHoraire}
+                    // Étape précédente : la demande, saisie conservée
+                    onRetour={() => ouvrirHoraire(null)}
+                    onAnnuler={onRetour}
                 />
             )}
-            {demande && horaire && (
+            {etape === 'recapitulatif' && demande && horaire && (
                 <RecapitulatifCreation
                     demande={demande}
                     horaire={horaire}
@@ -130,8 +145,9 @@ export function CreationIntervention({
                         setHoraire(null);
                         setErreurConfirmation(null);
                     }}
+                    onAnnuler={onRetour}
                 />
             )}
-        </div>
+        </>
     );
 }

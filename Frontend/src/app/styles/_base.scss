@@ -7,28 +7,33 @@ main {
     flex: 1;
 }
 
+// Titres : interlignage serré. Hérité du texte courant (1,6), il écartait
+// les lignes d'un titre sur deux lignes et ajoutait du vide au-dessus
 h1 {
     font-size: $font-size-h1;
     font-weight: $font-semibold;
+    line-height: $line-height-titre;
     color: $color-text-primary;
 }
 
 h2 {
     font-size: $font-size-h2;
     font-weight: $font-semibold;
+    line-height: $line-height-titre;
     color: $color-text-primary;
 }
 
 h3 {
     font-size: $font-size-body;
     font-weight: $font-bold;
+    line-height: $line-height-titre;
     color: $color-text-primary;
 }
 
 p {
     font-size: $font-size-body;
     font-weight: $font-regular;
-    line-height: 1.6;
+    line-height: $line-height-texte;
 }
 
 input {
@@ -75,33 +80,6 @@ button {
 
     &:active {
         transform: scale(0.97);
-    }
-}
-
-// Bouton CTA
-.btn-cta {
-    width: 100%;
-    height: 74px;
-    background-color: $color-myOrange;
-    border: none;
-    border-radius: $radius-md;
-    padding: $spacing-sm;
-    font-size: $font-size-body;
-    font-weight: $font-bold;
-    color: white;
-    transition:
-        background-color 0.2s ease,
-        transform 0.1s ease,
-        box-shadow 0.2s ease;
-
-    &:hover {
-        background-color: color.adjust($color-myOrange, $lightness: -8%);
-        box-shadow: $shadow-md;
-    }
-
-    &:active {
-        transform: scale(0.98);
-        box-shadow: none;
     }
 }
 

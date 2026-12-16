@@ -15,10 +15,10 @@ interface RouvrirClotureDialogProps {
 }
 
 /**
- * Fenêtre de confirmation du décochage de la clôture (US-03 « Rouvrir une
+ * Fenêtre de confirmation de « Dé-clôturer » (US-03 « Rouvrir une
  * intervention clôturée 2.0 », RG11, CA03 et CA04 vérifiés à l'écran).
- * Ouverte depuis la fiche par « Décocher la clôture » ; la requête ne part
- * qu'à la confirmation.
+ * Ouverte depuis la fiche par le bouton « Dé-clôturer » ; la requête ne
+ * part qu'à la confirmation, « Annuler » ne modifie rien.
  */
 export function RouvrirClotureDialog({
     isOpen,
@@ -30,7 +30,7 @@ export function RouvrirClotureDialog({
             <DialogContent className={styles.content}>
                 <DialogHeader>
                     <DialogTitle className={styles.title}>
-                        Décocher la clôture
+                        Dé-clôturer l&apos;intervention
                     </DialogTitle>
                 </DialogHeader>
                 {/* Monté à chaque ouverture : l'erreur précédente disparaît */}
@@ -62,6 +62,8 @@ function Confirmation({
                 </p>
             )}
 
+            {/* Règle « Dialogue » : « Annuler » à gauche du bouton
+                principal, côte à côte, de même largeur */}
             <div className={styles.actions}>
                 <button
                     type="button"
@@ -79,7 +81,7 @@ function Confirmation({
                         void rouvrir().then((ok) => ok && onRouverte())
                     }
                 >
-                    {isEnvoi ? 'En cours…' : 'Décocher la clôture'}
+                    {isEnvoi ? 'En cours…' : 'Dé-clôturer'}
                 </button>
             </div>
         </div>

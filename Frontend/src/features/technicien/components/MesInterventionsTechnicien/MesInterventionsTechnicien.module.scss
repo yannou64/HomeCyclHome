@@ -6,8 +6,16 @@
     gap: $spacing-md;
 }
 
+// Titre de l'écran : bandeau blanc, centré, sur toute la largeur du
+// téléphone, pour le séparer du contenu (recette du 11/12/2026). Les marges
+// négatives annulent le padding du cadre (EspaceTechnicien, .contenu) en haut
+// et sur les côtés.
 .titre {
     @include text-h1;
+    margin: (-$spacing-sm) (-$spacing-sm) 0;
+    padding: $spacing-sm;
+    background: white;
+    text-align: center;
 }
 
 // Indicateur du « tirer pour actualiser » : descend avec le doigt (--tirage)

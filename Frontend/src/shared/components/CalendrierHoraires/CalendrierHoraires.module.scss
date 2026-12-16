@@ -1,7 +1,7 @@
 @use '../../../app/styles/index' as *;
 
 .calendarWrapper {
-    max-width: 560px;
+    max-width: $largeur-etape;
     margin: 0 auto;
     width: 100%;
     border-radius: $radius-md;
@@ -27,20 +27,12 @@
 
     @include desktop {
         :global {
-            // Slots plus compacts sur desktop : ~7h visibles dans les 360px du conteneur
+            // Slots plus compacts sur desktop : la journée entière s'affiche
+            // sans défilement interne
             .fc-timegrid-slot {
                 height: 28px;
             }
         }
-    }
-}
-
-// Conteneur scrollable du calendrier — mobile : la page défile / desktop :
-// le div défile (un div ne remet jamais son scroll à zéro sur un re-render)
-.calendarScrollArea {
-    @include desktop {
-        max-height: 360px;
-        overflow-y: auto;
     }
 }
 

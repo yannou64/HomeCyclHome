@@ -5,25 +5,50 @@
     flex-direction: column;
     align-items: center;
 
-    // Mobile : 75% de l'inner width de contentSection — même valeur que la card adresse.
-    width: 75%;
-    margin-top: -275px;
-    position: relative;
-    z-index: 1;
+    // Mobile : centré sur la photo par PageLayout, à la largeur de la card
+    // (toute la largeur disponible, au plus celle d'une étape)
+    width: 100%;
+    max-width: $largeur-etape;
 
+    // Desktop : la largeur vient du logo (.logo, plus bas)
     @include desktop {
-        align-self: auto;
-        margin-top: 0;
-        position: static;
-        z-index: auto;
+        width: auto;
+        max-width: none;
     }
 }
 
 .logo {
-    width: 100%; // 100% de heroBrand (qui fait align-self:stretch = inner width de contentSection)
+    display: block;
+    width: 100%; // 100% de heroBrand ; la hauteur suit la proportion du dessin
     height: auto;
+    // Détache l'étiquette blanche de la photo
+    filter: drop-shadow(0 8px 18px rgba($color-myBrown, 0.35));
 
     @include desktop {
         width: clamp(320px, 32vw, 580px);
     }
+}
+
+// ── Dessin de l'étiquette (les tracés de la maison : LogoMaison) ────────────
+.cadre {
+    fill: white;
+    stroke: $color-myBrown;
+}
+
+.nom {
+    font-family: $font-primary;
+    font-weight: $font-bold;
+    fill: $color-myBrown;
+}
+
+.filet {
+    fill: none;
+    stroke: $color-text-label;
+    stroke-linecap: round;
+}
+
+.accroche {
+    font-family: $font-primary;
+    font-weight: $font-semibold;
+    fill: $color-text-label;
 }

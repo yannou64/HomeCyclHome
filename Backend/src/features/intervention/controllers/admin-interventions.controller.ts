@@ -39,7 +39,9 @@ import { StatutModifieResponseDto } from '../dto/output/statut-modifie-response.
 import { GetSaisiePaiementUseCase } from '../use-cases/get-saisie-paiement.use-case';
 import { ControlerPaiementInterventionUseCase } from '../use-cases/controler-paiement-intervention.use-case';
 import { RouvrirInterventionUseCase } from '../use-cases/rouvrir-intervention.use-case';
+import { CloturerInterventionUseCase } from '../use-cases/cloturer-intervention.use-case';
 import { ControlerPaiementInterventionDto } from '../dto/input/controler-paiement-intervention.dto';
+import { CloturerInterventionDto } from '../dto/input/cloturer-intervention.dto';
 import { ControlePaiementResponseDto } from '../dto/output/controle-paiement-response.dto';
 import { SaisiePaiementResponseDto } from '../dto/output/saisie-paiement-response.dto';
 import { RechercherClientsCreationUseCase } from '../use-cases/rechercher-clients-creation.use-case';
@@ -76,6 +78,7 @@ export class AdminInterventionsController {
         private readonly modifierStatutUseCase: ModifierStatutInterventionUseCase,
         private readonly getSaisiePaiementUseCase: GetSaisiePaiementUseCase,
         private readonly controlerPaiementUseCase: ControlerPaiementInterventionUseCase,
+        private readonly cloturerUseCase: CloturerInterventionUseCase,
         private readonly rouvrirUseCase: RouvrirInterventionUseCase,
         private readonly rechercherClientsUseCase: RechercherClientsCreationUseCase,
         private readonly getDonneesClientUseCase: GetDonneesClientCreationUseCase,
@@ -210,9 +213,9 @@ export class AdminInterventionsController {
         return this.modifierStatutUseCase.execute(id, dto);
     }
 
-    // « Contrôler le paiement et clôturer » : un « Enregistrer » du bloc
-    // paiement (200) ; 409 si l'intervention n'est pas corrigeable ou a
-    // changé entre-temps (RG5, RG13)
+    // « Contrôler le paiement et clôturer », US-01 : un « Enregistrer » du
+    // dialogue « Contrôler le paiement » (200) ; 409 si l'intervention n'est
+    // pas corrigeable ou a changé entre-temps (RG5, RG13)
     @ApiOkResponse({
         description: 'Paiement contrôlé',
         type: ControlePaiementResponseDto,
@@ -225,8 +228,22 @@ export class AdminInterventionsController {
         return this.controlerPaiementUseCase.execute(id, dto);
     }
 
-    // « Contrôler le paiement et clôturer », US-03 : décocher la clôture
-    // (204) ; 409 si l'intervention n'est pas, ou plus, clôturée (RG11, RG13)
+    // « Contrôler le paiement et clôturer », US-02 : le bouton « Clôturer »
+    // (204) ; 400 si un écart n'est pas justifié (RG8) ; 409 si
+    // l'intervention n'est pas Réalisée ou a changé entre-temps (RG3, RG13)
+    @ApiNoContentResponse({ description: 'Intervention clôturée' })
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Post(':id/cloture')
+    async cloturer(
+        @Param('id') id: string,
+        @Body() dto: CloturerInterventionDto,
+    ): Promise<void> {
+        await this.cloturerUseCase.execute(id, dto);
+    }
+
+    // « Contrôler le paiement et clôturer », US-03 : le bouton
+    // « Dé-clôturer » (204) ; 409 si l'intervention n'est pas, ou plus,
+    // clôturée (RG11, RG13)
     @ApiNoContentResponse({ description: 'Clôture retirée' })
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete(':id/cloture')

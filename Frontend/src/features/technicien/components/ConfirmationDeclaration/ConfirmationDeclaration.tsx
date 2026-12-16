@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from '../../../../shared/components/ui/dialog';
@@ -25,8 +24,8 @@ interface ConfirmationDeclarationProps {
 /**
  * Confirmation courte de la déclaration, dans une fenêtre de dialogue
  * (US-02 « Confirmer la déclaration 2.0 », choix de Yannick du 09/12/2026).
- * Elle récapitule le montant et le mode (RG7) : une fois déclarée,
- * l'intervention quitte la liste et ne se corrige plus. Renoncer ferme le
+ * Elle récapitule le montant et le mode (RG7), sans texte d'explication
+ * (règle « Sobriété des textes », recette du 11/12/2026). Renoncer ferme le
  * dialogue sans appeler le serveur. Confirmée, la déclaration renvoie à la
  * liste avec « Intervention déclarée » (RG9).
  */
@@ -67,15 +66,17 @@ export function ConfirmationDeclaration({
                 if (!ouvert && !isLoading) onRenoncer();
             }}
         >
-            <DialogContent className={styles.dialogue}>
+            {/* Pas de DialogDescription : le récapitulatif suffit. Radix
+                demande alors aria-describedby={undefined}, pour dire que
+                l'absence de description est voulue. */}
+            <DialogContent
+                className={styles.dialogue}
+                aria-describedby={undefined}
+            >
                 <DialogHeader>
                     <DialogTitle className={styles.titre}>
                         Confirmer la déclaration
                     </DialogTitle>
-                    <DialogDescription className={styles.avertissement}>
-                        Une fois déclarée, l&apos;intervention quitte votre
-                        liste : vous ne pourrez plus la corriger.
-                    </DialogDescription>
                 </DialogHeader>
 
                 {/* RG7 : le récapitulatif, montant et mode (libellés de
@@ -99,8 +100,8 @@ export function ConfirmationDeclaration({
                     </p>
                 )}
 
-                {/* « Annuler » abandonne : bouton secondaire, juste à gauche
-                    du bouton principal (règles d'interface) */}
+                {/* Règle « Dialogue » : « Annuler » à gauche du bouton
+                    principal, côte à côte, de même largeur */}
                 <div className={styles.actions}>
                     <button
                         type="button"
@@ -114,7 +115,7 @@ export function ConfirmationDeclaration({
                         isLoading={isLoading}
                         onClick={() => void confirmer()}
                     >
-                        Confirmer la déclaration
+                        Confirmer
                     </CTAButton>
                 </div>
             </DialogContent>

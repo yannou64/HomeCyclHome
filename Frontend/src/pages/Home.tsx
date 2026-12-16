@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Footer } from '../shared/components/Footer/Footer';
 import { Header } from '../shared/components/Header/Header';
-import { HeroBrand } from '../shared/components/HeroBrand/HeroBrand';
 import { PageLayout } from '../shared/components/PageLayout/PageLayout';
 import { AdresseSelector } from '../features/adresse/components/AdresseSelector/AdresseSelector';
 import { CycleEtForfaitForm } from '../features/reservation/components/CycleEtForfaitForm/CycleEtForfaitForm';
@@ -12,6 +11,7 @@ import { RestoreCard } from '../features/reservation/components/RestoreCard/Rest
 import { AvertissementLimite } from '../features/reservation/components/AvertissementLimite/AvertissementLimite';
 import { useReservation } from '../app/providers/reservationContext/useReservation';
 import { useAuth } from '../app/providers/authContext/useAuth';
+import illustrationAccueil from '../assets/images/IllustrationAccueil.svg';
 import {
     PENDING_RESERVATION_KEY,
     type PendingReservationStorage,
@@ -82,9 +82,21 @@ export default function Home() {
         <>
             <Header />
             <PageLayout
-                leftContent={<HeroBrand />}
                 compact={currentStep !== 'adresse' || pendingData !== null}
-                noContentScroll={currentStep === 'creneau'}
+                // Entrée du tunnel : avertissement de la limite (US-01). Il ne
+                // s'affiche que si la limite est atteinte ; sur mobile, il
+                // prend alors la place du logo
+                avertissement={
+                    currentStep === 'adresse' &&
+                    !pendingData && <AvertissementLimite />
+                }
+                // Même étape : l'illustration animée (desktop seulement),
+                // cachée par PageLayout quand l'avertissement s'affiche
+                illustration={
+                    currentStep === 'adresse' && !pendingData
+                        ? illustrationAccueil
+                        : undefined
+                }
             >
                 {pendingData ? (
                     <RestoreCard
@@ -94,14 +106,7 @@ export default function Home() {
                     />
                 ) : (
                     <>
-                        {/* Entrée du tunnel : avertissement de la limite
-                            (US-01), au-dessus de l'adresse */}
-                        {currentStep === 'adresse' && (
-                            <>
-                                <AvertissementLimite />
-                                <AdresseSelector />
-                            </>
-                        )}
+                        {currentStep === 'adresse' && <AdresseSelector />}
                         {currentStep === 'cycle' && <CycleEtForfaitForm />}
                         {currentStep === 'creneau' && <CreneauSelector />}
                         {currentStep === 'auth' && !isAuthenticated && (

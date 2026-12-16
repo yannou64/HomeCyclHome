@@ -2,46 +2,37 @@
 
 // Action destructrice : $color-danger (Frontend/CLAUDE.md, couleurs d'état)
 
-.actions {
+// Bas du détail : la demande, séparée du contenu par un filet
+.demandeZone {
     display: flex;
     justify-content: flex-end;
-    gap: $spacing-sm;
     padding-top: $spacing-sm;
     border-top: 1px solid $color-border;
 }
 
 // Demande d'annulation : bouton secondaire, contour danger
 .demande {
-    background: none;
-    border: 1px solid $color-danger;
+    @include bouton-secondaire;
+    border-color: $color-danger;
     color: $color-danger;
-    padding: 8px 16px;
-    border-radius: $radius-sm;
-    font-size: $font-size-body;
     font-weight: $font-semibold;
-    cursor: pointer;
 
-    &:hover {
+    &:hover:not(:disabled) {
         background: $color-danger;
+        border-color: $color-danger;
         color: #fff;
     }
 }
 
-.confirmation {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-
-    .actions {
-        border-top: none;
-        padding-top: 0;
-    }
+// Titre de la vue de confirmation : même taille que celui du détail
+.titre {
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
 }
 
 .message {
     margin: 0;
-    padding-top: $spacing-sm;
-    border-top: 1px solid $color-border;
     font-size: $font-size-body;
     color: $color-text-primary;
 }
@@ -52,19 +43,14 @@
     color: $color-error;
 }
 
+// Règle « Dialogue » : côte à côte, même largeur, même hauteur
+.actions {
+    @include actions-dialogue;
+}
+
 // Renoncer : bouton secondaire, à gauche du bouton principal
 .retour {
-    background: none;
-    border: 1px solid $color-border;
-    color: $color-text-label;
-    padding: 8px 16px;
-    border-radius: $radius-sm;
-    font-size: $font-size-body;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        border-color: $color-text-label;
-    }
+    @include bouton-secondaire;
 }
 
 // Confirmer : bouton principal, fond danger
@@ -72,9 +58,8 @@
     background: $color-danger;
     border: none;
     color: #fff;
-    padding: 8px 16px;
     border-radius: $radius-sm;
-    font-size: $font-size-body;
+    font-family: $font-primary;
     font-weight: $font-semibold;
     cursor: pointer;
 

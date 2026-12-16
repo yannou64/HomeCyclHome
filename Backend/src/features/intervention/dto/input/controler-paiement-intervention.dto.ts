@@ -1,17 +1,13 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import {
-    IsBoolean,
-    IsDefined,
-    IsOptional,
-    IsString,
-    ValidateNested,
-} from 'class-validator';
+import { IsDefined, ValidateNested } from 'class-validator';
 import { PaiementTransitionInputDto } from './modifier-statut-intervention.dto';
 
 /**
- * Corps d'un « Enregistrer » sur le bloc paiement de la fiche (« (Admin)
- * Contrôler le paiement et clôturer une intervention 2.0 »).
+ * Corps d'un « Enregistrer » du dialogue « Contrôler le paiement » de la
+ * fiche (« (Admin) Contrôler le paiement et clôturer une intervention
+ * 2.0 », US-01). La clôture est un geste distinct depuis l'écart E1 du
+ * 15/12/2026 : CloturerInterventionDto.
  *
  * Le paiement reprend la forme et les validations de la déclaration par
  * l'admin (RG4 : « les mêmes validations ») : montant ≥ 0 au centime, mode de
@@ -25,18 +21,4 @@ export class ControlerPaiementInterventionDto {
     @ValidateNested()
     @Type(() => PaiementTransitionInputDto)
     paiement!: PaiementTransitionInputDto;
-
-    // La case « Clôturer » (RG7) ; absente ou fausse : l'intervention reste
-    // non clôturée, dans « À clôturer » (RG9)
-    @ApiPropertyOptional({ default: false })
-    @IsOptional()
-    @IsBoolean()
-    cloturer?: boolean;
-
-    // Exigée par le use case si le montant (corrigé) diffère du prix figé
-    // (RG8) ; un texte fait d'espaces compte comme vide
-    @ApiPropertyOptional()
-    @IsOptional()
-    @IsString()
-    justification?: string;
 }

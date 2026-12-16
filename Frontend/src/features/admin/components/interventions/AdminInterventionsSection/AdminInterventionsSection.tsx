@@ -86,8 +86,8 @@ export function AdminInterventionsSection({
             <CreationIntervention
                 key={creation.depuisId ?? 'nouvelle'}
                 depuisId={creation.depuisId}
-                // « ← Retour » et « Annuler » : vers l'écran parent, la fiche
-                // d'origine ou la liste
+                // « Annuler » (et « ← Retour » à la première étape) : vers
+                // l'écran parent, la fiche d'origine ou la liste
                 onRetour={() => {
                     setCreation(null);
                     setFicheId(creation.depuisId);

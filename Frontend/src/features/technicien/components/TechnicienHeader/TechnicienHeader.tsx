@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../../../app/providers/authContext/useAuth';
 import { useLogout } from '../../../auth/hooks/useLogout';
 import { MobileMenu } from '../../../../shared/components/Header/MobileMenu/MobileMenu';
-import logoMiniRondWhite from '../../../../assets/images/logoMiniRondWhite.webp';
+import { LogoMaison } from '../../../../shared/components/LogoMaison/LogoMaison';
 import styles from './TechnicienHeader.module.scss';
 
 // Les deux entrées du menu (RG2) ; « Déconnexion » est un bouton, pas un lien
@@ -30,11 +30,7 @@ export function TechnicienHeader() {
                         className={styles.identite}
                         aria-label="Mes interventions"
                     >
-                        <img
-                            src={logoMiniRondWhite}
-                            alt="HomeCycl'Home"
-                            className={styles.logo}
-                        />
+                        <LogoMaison blanc className={styles.logo} />
                         <span className={styles.nom}>{session?.prenom}</span>
                     </Link>
 

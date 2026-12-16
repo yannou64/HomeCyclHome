@@ -86,7 +86,7 @@ function actionsPermises(fiche: FicheIntervention): ActionFiche[] {
         case 'EnConflit':
             return [...modifierStatut, 'creer-intervention'];
         case 'Realisee':
-            // Clôturée : seulement décocher la clôture ; sinon clôturer
+            // Clôturée : seulement « Dé-clôturer » ; sinon « Clôturer »
             return fiche.cloturee
                 ? ['decocher-cloture']
                 : ['cloturer', ...modifierStatut];

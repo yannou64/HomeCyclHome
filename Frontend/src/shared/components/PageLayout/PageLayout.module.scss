@@ -1,5 +1,11 @@
 @use '../../../app/styles/index' as *;
 
+// Hauteur du carrousel à partir de la tablette : un quart de la hauteur
+// visible hors header/footer (120px = header ~50px + footer ~70px), borné :
+// ni minuscule sur un petit écran, ni envahissant sur un grand. La hauteur
+// gagnée va au contenu (choix de Yannick du 16/12/2026)
+$hauteur-carrousel: clamp(160px, calc((100vh - 120px) / 4), 240px);
+
 // ─────────────────────────────────────────────────────────────────────────────
 // MOBILE — empilement vertical en 3 bandes
 // ─────────────────────────────────────────────────────────────────────────────
@@ -13,7 +19,10 @@
 
 // ── Section haute : image Lyon + dégradé vers le vert menthe ─────────────────
 .topSection {
-    height: 280px;
+    // Hauteur minimale : sur tablette, le logo (à la largeur de la card,
+    // 560 px au plus, donc 280 px de haut) ne tient plus dans 280 px avec sa
+    // marge, et la photo grandit juste assez pour le contenir
+    min-height: 280px;
     flex-shrink: 0;
     background-image:
         linear-gradient(
@@ -24,17 +33,21 @@
         var(--bg-mobile); // URL injectée via style inline depuis le TSX
     background-size: cover;
     background-position: center top;
+    // Logo au centre de la photo. Même marge latérale que le contenu : le
+    // logo prend ainsi la largeur de la card (choix de Yannick du 16/12/2026).
+    // La même marge en haut et en bas : le logo ne colle jamais à l'en-tête
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-sm;
 }
 
-// Logo mobile — display:contents rend ce wrapper transparent au flex de contentSection.
-// Le HeroBrand est traité comme un direct child (le margin-top:-200px fonctionne intact).
-.mobileHero {
-    display: contents;
-}
-
-// Logo desktop — masqué sur mobile, géré par leftOverlay sur desktop
+// Logo (HeroBrand) sur la photo, sur mobile comme sur desktop. width: 100 % :
+// sur mobile, le logo prend toute la largeur laissée par la marge
 .leftOverlay {
-    display: none;
+    display: flex;
+    justify-content: center;
+    width: 100%;
 }
 
 // ── Section centrale : fond vert menthe, contenu centré ──────────────────────
@@ -45,16 +58,48 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: $spacing-md; // espace entre HeroBrand et les autres enfants
+    gap: $spacing-md; // espace entre l'avertissement et le contenu
     padding: $spacing-md $spacing-sm;
+}
+
+// ── Avertissement à la place du logo (mobile) ────────────────────────────────
+// Quand l'avertissement a un contenu, il remplace le logo : il remonte sur le
+// bas de la photo, et l'accueil garde la même hauteur.
+// :has() et :empty restent à l'intérieur de ce module (pas de couplage avec
+// les classes d'un autre composant).
+.avertissement {
+    width: 100%;
+    max-width: $largeur-etape;
+    margin-top: -8rem;
+    position: relative;
+    z-index: 1; // au-dessus de la photo
+
+    &:empty {
+        display: none; // l'avertissement n'a rien affiché
+    }
+}
+
+.pageLayout:has(.avertissement:not(:empty)) .leftOverlay {
+    display: none;
+}
+
+// ── Illustration (accueil) ───────────────────────────────────────────────────
+// Desktop seulement : sur mobile, la photo et le logo occupent déjà le haut
+.illustration {
+    display: none;
 }
 
 // ── Section basse : carousel + dégradé depuis le vert menthe ─────────────────
 .bottomSection {
-    height: 130px;
+    height: 130px; // téléphone
     flex-shrink: 0;
     position: relative;
     overflow: hidden;
+
+    // Tablette (et au-delà) : un quart de la hauteur, comme sur desktop
+    @media (min-width: #{$bp-tablet}) {
+        height: $hauteur-carrousel;
+    }
 
     // Dégradé en pseudo-élément par-dessus le carousel
     &::before {
@@ -75,19 +120,6 @@
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NO CONTENT SCROLL — étapes avec leur propre scroll interne (ex: créneau)
-// Désactive overflow-y sur contentSection pour éviter le double scroll desktop
-// ─────────────────────────────────────────────────────────────────────────────
-
-.noContentScroll {
-    @include desktop {
-        .contentSection {
-            overflow-y: visible;
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // MODE COMPACT — toutes les étapes sauf l'accueil
 // Mobile  : cache photo, logo et carousel → focus sur l'action
 // Desktop : garde la colonne photo/logo, cache uniquement le carousel
@@ -97,11 +129,13 @@
     .topSection {
         display: none;
     }
-    .mobileHero {
-        display: none;
-    }
     .bottomSection {
         display: none;
+    }
+
+    // Pas de photo au-dessus : l'avertissement ne remonte pas
+    .avertissement {
+        margin-top: 0;
     }
 
     @include desktop {
@@ -143,15 +177,63 @@
         justify-content: center;
     }
 
-    // Logo masqué dans contentSection sur desktop (affiché uniquement dans leftOverlay)
-    .mobileHero {
-        display: none;
+    // L'avertissement s'affiche au-dessus du contenu : sur desktop, le logo
+    // reste sur la colonne photo
+    .pageLayout:has(.avertissement:not(:empty)) .leftOverlay {
+        display: flex;
     }
 
     // En mode compact : contenu aligné en haut — les pages fonctionnelles scrollent
-    // depuis le haut sans que justify-content:center coupe le dessus
+    // depuis le haut sans que justify-content:center coupe le dessus.
+    // Padding du haut réduit : la card d'une étape a déjà le sien, et une
+    // étape doit tenir dans la hauteur sans défiler (recette du 11/12/2026)
     .compact .contentSection {
         justify-content: flex-start;
+        padding: $spacing-md $spacing-lg;
+    }
+
+    // Option « centrer » : un formulaire court (connexion) reste au milieu
+    // de la hauteur. « safe » : si le contenu dépasse la hauteur, il repart
+    // du haut au lieu d'être coupé au-dessus
+    .compact.centrer .contentSection {
+        justify-content: safe center;
+    }
+
+    // L'avertissement se place au-dessus du contenu, sans chevaucher la photo
+    .avertissement {
+        margin-top: 0;
+        position: static;
+    }
+
+    // Illustration au-dessus de la card, à sa largeur. L'image est elle-même
+    // l'élément flex de la colonne :
+    // - sa hauteur de départ découle de sa largeur (height: auto, proportions
+    //   du SVG) ;
+    // - flex-shrink: 1 + min-height: 0 : quand la hauteur manque, c'est elle
+    //   qui rétrécit, pas la card (qui garde sa hauteur de contenu) ;
+    // - object-fit: contain : le dessin rétrécit sans se déformer, centré
+    //   dans sa boîte.
+    .illustration {
+        display: block;
+        flex: 0 1 auto;
+        min-height: 0;
+        width: 100%;
+        max-width: $largeur-etape;
+        height: auto;
+        object-fit: contain;
+
+        // Écran trop bas : plutôt qu'une miette de quelques pixels, pas
+        // d'illustration. Sass fusionne cette requête avec celle du mixin
+        // desktop : (min-width: 1024px) and (max-height: 750px)
+        @media (max-height: #{$bp-hauteur-illustration}) {
+            display: none;
+        }
+    }
+
+    // L'avertissement s'affiche (limite atteinte) : il prend la place de
+    // l'illustration, comme il prend celle du logo sur mobile
+    .contentSection:has(.avertissement:not(:empty)) .illustration {
+        display: none;
     }
 
     // Colonne droite, ligne haute : contenu de la page
@@ -166,12 +248,14 @@
         min-height: 300px; // évite un affichage trop compressé si peu de contenu
     }
 
-    // Colonne droite, ligne basse : carousel — 33% de la hauteur visible hors header/footer
-    // 120px = header (50px) + footer (~70px)
+    // Colonne droite, ligne basse : carousel — un quart de la hauteur visible
+    // hors header/footer (120px = header ~50px + footer ~70px), borné : ni
+    // minuscule sur un petit écran, ni envahissant sur un grand. La hauteur
+    // gagnée va à l'illustration de l'accueil (choix de Yannick du 16/12/2026)
     .bottomSection {
         grid-column: 2;
         grid-row: 2;
-        height: calc((100vh - 120px) / 3);
+        height: $hauteur-carrousel;
 
         // Pas de dégradé sur desktop
         &::before {

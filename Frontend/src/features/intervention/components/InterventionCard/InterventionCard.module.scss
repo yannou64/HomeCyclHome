@@ -61,8 +61,8 @@
     }
 
     &.badgeRealisee {
-        background: rgba(#15803d, 0.1);
-        color: #15803d;
+        background: $color-success;
+        color: $color-text-primary;
     }
 
     &.badgeAReconfirmer {

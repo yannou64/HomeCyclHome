@@ -18,6 +18,26 @@
     }
 }
 
+// Carte : fond blanc sur le vert menthe du cadre, comme les cards du tunnel
+// de réservation. Trois cartes : Intervention, Client, Commentaire partagé
+// (CA14), pour trouver vite chaque information.
+.carte {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    padding: $spacing-sm;
+    background: white;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+}
+
+// Titre des cartes Client et Commentaire partagé
+.carteTitre {
+    margin: 0;
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+}
+
 .tete {
     display: flex;
     flex-direction: column;
@@ -31,12 +51,6 @@
 
 .zone {
     font-size: $font-size-h2;
-    font-weight: $font-semibold;
-}
-
-.client {
-    margin: 0;
-    font-size: $font-size-body;
     font-weight: $font-semibold;
 }
 
@@ -71,10 +85,13 @@
     gap: $spacing-xs;
 }
 
-.blocTitre {
+// « Commentaire du client », « Photos du client » : libellés de lecture,
+// 16 px, couleur des libellés (comme les <dt>)
+.libelle {
     margin: 0;
-    font-size: $font-size-h2;
-    font-weight: $font-semibold;
+    font-size: $font-size-body;
+    font-weight: $font-regular;
+    color: $color-text-label;
 }
 
 .texte {

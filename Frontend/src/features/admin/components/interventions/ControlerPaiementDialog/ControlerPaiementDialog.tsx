@@ -24,11 +24,13 @@ const euros = new Intl.NumberFormat('fr-FR', {
 
 /**
  * « Contrôler le paiement » (cas d'utilisation « (Admin) Contrôler le
- * paiement et clôturer une intervention 2.0 »), ouvert depuis la fiche d'une
- * Réalisée non clôturée : le paiement à corriger (US-01), la case
- * « Clôturer » et la justification d'un écart (US-02), enregistrés d'un seul
- * geste (choix de Yannick du 09/12/2026). La logique vit dans
- * useControlerPaiement.
+ * paiement et clôturer une intervention 2.0 », US-01), ouvert depuis la
+ * fiche d'une Réalisée non clôturée : le paiement à corriger, puis
+ * enregistrer. La clôture est un geste distinct, le bouton « Clôturer » de
+ * la fiche (écart E1 du 15/12/2026, option A choisie par Yannick le
+ * 16/12/2026) : un dialogue ouvert recouvre la fiche, donc « Clôturer »
+ * n'est jamais cliquable pendant une correction non enregistrée (RG7). La
+ * logique vit dans useControlerPaiement.
  */
 export function ControlerPaiementDialog({
     isOpen,
@@ -107,42 +109,6 @@ function FormulaireControle({
                             <span aria-hidden="true">⚠</span> Écart de montant
                         </p>
                     )}
-
-                    {/* RG7 : la clôture est une case, enregistrée par le
-                        bouton « Enregistrer » ; non cochée, l'intervention
-                        reste dans « À clôturer » (RG9) */}
-                    <label className={styles.case}>
-                        <input
-                            type="checkbox"
-                            checked={f.cloturer}
-                            disabled={f.fige}
-                            onChange={(e) => f.setCloturer(e.target.checked)}
-                        />
-                        Clôturer l&apos;intervention
-                    </label>
-
-                    {/* RG8 : en cas d'écart, la clôture exige une
-                        justification (CA06, CA07) */}
-                    {f.justificationVisible && (
-                        <div className={styles.field}>
-                            <label
-                                className={styles.label}
-                                htmlFor="justification"
-                            >
-                                Justification de l&apos;écart
-                            </label>
-                            <textarea
-                                id="justification"
-                                className={styles.textarea}
-                                value={f.justification}
-                                disabled={f.fige}
-                                onChange={(e) =>
-                                    f.setJustification(e.target.value)
-                                }
-                                rows={3}
-                            />
-                        </div>
-                    )}
                 </>
             )}
 
@@ -152,6 +118,8 @@ function FormulaireControle({
                 </p>
             )}
 
+            {/* Règle « Dialogue » : « Annuler » à gauche du bouton
+                principal, côte à côte, de même largeur */}
             <div className={styles.actions}>
                 <button
                     type="button"

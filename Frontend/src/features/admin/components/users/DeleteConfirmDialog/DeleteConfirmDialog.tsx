@@ -72,18 +72,30 @@ function DeleteConfirmContent({
 
     return (
         <>
+            {/* Garde-fou (recette du 11/12/2026) : l'admin voit exactement
+                quel compte il supprime, nom et e-mail (deux homonymes ne se
+                confondent pas), et que la suppression est définitive.
+                Libellés de lecture : 16 px, couleur des libellés. */}
+            <dl className={styles.compte}>
+                <div>
+                    <dt>Compte</dt>
+                    <dd>
+                        {user.prenom} {user.nom}
+                    </dd>
+                </div>
+                <div>
+                    <dt>E-mail</dt>
+                    <dd>{user.email}</dd>
+                </div>
+            </dl>
             <p className={styles.message}>
-                Êtes-vous sûr de vouloir supprimer{' '}
-                <strong>
-                    {user.prenom} {user.nom}
-                </strong>{' '}
-                ?
-                <br />
-                Cette action est irréversible.
+                La suppression est <strong>définitive</strong> : ses données
+                personnelles seront effacées.
             </p>
 
             {error && <p className={styles.error}>{error}</p>}
 
+            {/* Règle « Dialogue » : côte à côte, même largeur */}
             <div className={styles.actions}>
                 <button className={styles.cancelButton} onClick={onClose}>
                     Annuler

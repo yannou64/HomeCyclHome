@@ -34,50 +34,15 @@
     color: $color-error;
 }
 
+// Règle « Dialogue » : côte à côte, même largeur, même hauteur
 .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: $spacing-xs;
-    margin-top: $spacing-xs;
+    @include actions-dialogue;
 }
 
 .cancelButton {
-    padding: $spacing-xs $spacing-md;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    background: white;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    color: $color-text-primary;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        background-color: $color-myLightGreen;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
+    @include bouton-secondaire;
 }
 
 .submitButton {
-    padding: $spacing-xs $spacing-md;
-    border: none;
-    border-radius: $radius-md;
-    background-color: $color-myOrange;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    font-weight: $font-semibold;
-    color: white;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        opacity: 0.9;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
+    @include bouton-principal-admin;
 }

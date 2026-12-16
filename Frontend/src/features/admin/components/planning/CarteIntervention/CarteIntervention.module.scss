@@ -41,7 +41,7 @@
     border-radius: $radius-lg;
     background-color: $color-myOrange;
     color: white;
-    font-size: $font-size-label;
+    font-size: $font-size-caption;
     font-weight: $font-semibold;
     white-space: nowrap;
 }
@@ -52,7 +52,7 @@
     border: 1px solid $color-danger;
     border-radius: $radius-lg;
     color: $color-danger;
-    font-size: $font-size-label;
+    font-size: $font-size-caption;
     font-weight: $font-semibold;
 }
 
@@ -63,7 +63,7 @@
     column-gap: $spacing-md;
     row-gap: 2px;
     margin: 0;
-    font-size: $font-size-label;
+    font-size: $font-size-caption;
 
     dt {
         color: $color-text-label;

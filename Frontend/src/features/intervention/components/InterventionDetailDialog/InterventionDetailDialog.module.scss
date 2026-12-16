@@ -26,12 +26,19 @@
     }
 }
 
+.statutLigne {
+    margin: 0;
+}
+
+// Pastille de statut : plus lisible que la légende (12 px au lieu de 11),
+// en ligne pour suivre l'alignement du titre
 .statut {
-    align-self: flex-start;
-    padding: 4px 10px;
+    display: inline-block;
+    padding: 4px 12px;
     border-radius: $radius-full;
     font-size: $font-size-caption;
     font-weight: $font-semibold;
+    line-height: 1.4;
     background: rgba($color-myOrange, 0.12);
     color: $color-text-primary;
 }

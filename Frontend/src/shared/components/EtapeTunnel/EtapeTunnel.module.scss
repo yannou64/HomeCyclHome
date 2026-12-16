@@ -1,0 +1,85 @@
+@use '../../../app/styles/index' as *;
+
+// Card commune des étapes : fond blanc (contraste sur le vert menthe de la
+// page, choix de Yannick du 15/12/2026), même padding sur les quatre côtés
+.etape {
+    flex: 1; // occupe la hauteur disponible de la colonne qui la contient
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+    width: 100%;
+    max-width: $largeur-etape;
+    padding: $spacing-md;
+    background-color: white;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+}
+
+.titre {
+    @include titre-etape;
+}
+
+.contenu {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+}
+
+// Bouton principal pleine largeur, secondaires dessous, groupe en bas de la
+// card (règle « Boutons d'un écran mobile », appliquée à la card)
+.actions {
+    @include actions-ecran;
+}
+
+// ── Variante admin (desktop) ─────────────────────────────────────────────────
+
+// La card prend toute la largeur de l'écran d'administration
+.admin {
+    max-width: none;
+}
+
+// Boutons en ligne, à droite : « Annuler » juste à gauche du principal,
+// séparés du contenu par un filet, comme les autres formulaires de l'admin
+.actionsLigne {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-xs;
+    margin-top: auto;
+    padding-top: $spacing-sm;
+    border-top: 1px solid $color-border;
+}
+
+// Étape précédente de l'admin : « ← Retour » en haut à gauche
+.retourHaut {
+    align-self: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-label;
+    cursor: pointer;
+
+    &:hover {
+        color: $color-text-primary;
+        text-decoration: underline;
+    }
+}
+
+// ── Variante client ──────────────────────────────────────────────────────────
+
+// Étape précédente : lien texte souligné, couleur des libellés
+.retour {
+    padding: $spacing-xs 0;
+    background: none;
+    border: none;
+    color: $color-text-label;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover {
+        color: $color-text-primary;
+    }
+}

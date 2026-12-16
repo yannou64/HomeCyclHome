@@ -15,12 +15,33 @@
     color: $color-text-primary;
 }
 
+// Libellé de lecture au-dessus de sa valeur : 16 px, $color-text-label
+.compte {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    margin: $spacing-sm 0 0;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+
+    dt {
+        color: $color-text-label;
+    }
+
+    dd {
+        margin: 0;
+        font-weight: $font-semibold;
+        color: $color-text-primary;
+        overflow-wrap: anywhere; // une adresse e-mail longue passe à la ligne
+    }
+}
+
 .message {
     font-family: $font-primary;
     font-size: $font-size-body;
-    color: $color-text-label;
+    color: $color-text-primary;
     line-height: 1.6;
-    margin-top: $spacing-sm;
+    margin: 0;
 }
 
 // Même style que les erreurs des autres dialogues admin (PauseRecurrenteFormDialog…)
@@ -30,35 +51,21 @@
     font-size: $font-size-label;
 }
 
+// Règle « Dialogue » : côte à côte, même largeur, même hauteur
 .actions {
-    display: flex;
-    gap: $spacing-sm;
-    justify-content: flex-end;
-    margin-top: $spacing-md;
+    @include actions-dialogue;
 }
 
 .cancelButton {
-    padding: $spacing-xs $spacing-md;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    background: white;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    cursor: pointer;
-    color: $color-text-primary;
-
-    &:hover {
-        background-color: $color-myLightGreen;
-    }
+    @include bouton-secondaire;
 }
 
+// Bouton principal destructeur : fond danger
 .confirmButton {
-    padding: $spacing-xs $spacing-md;
     border: none;
-    border-radius: $radius-md;
+    border-radius: $radius-sm;
     background-color: $color-danger;
     font-family: $font-primary;
-    font-size: $font-size-body;
     font-weight: $font-semibold;
     color: white;
     cursor: pointer;

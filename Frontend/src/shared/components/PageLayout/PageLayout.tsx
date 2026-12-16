@@ -20,20 +20,38 @@ const CAROUSEL_IMAGES = [
 
 interface PageLayoutProps {
     children: React.ReactNode;
-    leftContent?: React.ReactNode;
     compact?: boolean;
-    noContentScroll?: boolean;
+    /**
+     * Avertissement en tête du contenu. Sur mobile, quand il s'affiche, il
+     * prend la place du logo (sur la photo) pour que l'accueil tienne dans la
+     * hauteur de l'écran ; sur desktop, il se place au-dessus du contenu.
+     */
+    avertissement?: React.ReactNode;
+    /**
+     * Centre le contenu verticalement sur desktop, en mode compact (règle
+     * « Formulaire court en card » : la card de connexion). Sans cette
+     * option, une page compacte commence en haut, pour défiler depuis le
+     * début. Sur mobile, le contenu est déjà centré.
+     */
+    centrer?: boolean;
+    /**
+     * Adresse d'une image décorative, affichée au-dessus du contenu, sur
+     * desktop seulement (l'accueil). Elle se cache quand l'avertissement
+     * s'affiche, et rétrécit quand la hauteur manque.
+     */
+    illustration?: string;
 }
 
 export function PageLayout({
     children,
-    leftContent,
     compact = true,
-    noContentScroll = false,
+    avertissement,
+    centrer = false,
+    illustration,
 }: PageLayoutProps) {
     return (
         <div
-            className={`${styles.pageLayout} ${compact ? styles.compact : ''} ${noContentScroll ? styles.noContentScroll : ''}`}
+            className={`${styles.pageLayout} ${compact ? styles.compact : ''} ${centrer ? styles.centrer : ''}`}
         >
             {/* ── Section HAUTE ─────────────────────────────────────────────
                 Mobile  : image Lyon + dégradé vers le vert menthe (bas)
@@ -58,8 +76,20 @@ export function PageLayout({
                 flex: 1 → remplit l'espace vertical disponible
             ─────────────────────────────────────────────────────────────── */}
             <main className={styles.contentSection}>
-                {leftContent && (
-                    <div className={styles.mobileHero}>{leftContent}</div>
+                {/* Le composant d'avertissement peut ne rien afficher (il
+                    décide lui-même) : le SCSS masque alors ce conteneur vide
+                    (:empty) et ne cache le logo que s'il a un contenu (:has) */}
+                {avertissement && (
+                    <div className={styles.avertissement}>{avertissement}</div>
+                )}
+                {/* Image décorative : alt vide, les lecteurs d'écran
+                    l'ignorent (elle n'apporte aucune information) */}
+                {illustration && (
+                    <img
+                        className={styles.illustration}
+                        src={illustration}
+                        alt=""
+                    />
                 )}
                 {children}
             </main>

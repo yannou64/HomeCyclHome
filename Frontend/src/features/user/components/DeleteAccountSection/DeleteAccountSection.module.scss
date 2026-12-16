@@ -2,7 +2,7 @@
 
 // Card de la section "zone de danger"
 .card {
-    border: 1px solid #fecaca !important; // bordure rouge pâle pour signaler la dangerosité
+    border: 1px solid rgba($color-danger, 0.3) !important; // bordure rouge pâle : zone de danger
 }
 
 .title {
