@@ -1,56 +1,52 @@
 import { CalendarCheck, MapPin, Wrench } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import type { AdminStats } from '../../../types/dashboard.types';
-import type { OngletInterventions } from '../../../types/adminIntervention.types';
+import type {
+    FiltresInterventions,
+    OngletInterventions,
+} from '../../../types/adminIntervention.types';
 import { useAdminDashboard } from '../../../hooks/useAdminDashboard';
 import { AlertesTableauDeBord } from '../AlertesTableauDeBord/AlertesTableauDeBord';
+import { ActiviteDuMois } from '../ActiviteDuMois/ActiviteDuMois';
+import { CarteTableauDeBord } from '../CarteTableauDeBord/CarteTableauDeBord';
+import { ThemeTableauDeBord } from '../ThemeTableauDeBord/ThemeTableauDeBord';
 import styles from './AdminDashboardSection.module.scss';
 
-// Les trois chiffres clés, sous les alertes (« Consulter les alertes du
-// tableau de bord 2.0 », RG9) ; « Zones couvertes » devient « Zones actives »
-const STAT_CARDS: {
-    key: keyof AdminStats['chiffres'];
-    label: string;
-    Icon: LucideIcon;
-    colorClass: string;
-}[] = [
-    {
-        key: 'interventionsPlanifiees',
-        label: 'Interventions planifiées',
-        Icon: CalendarCheck,
-        colorClass: 'colorBrown',
-    },
-    {
-        key: 'zonesActives',
-        label: 'Zones actives',
-        Icon: MapPin,
-        colorClass: 'colorViolet',
-    },
-    {
-        key: 'techniciensActifs',
-        label: 'Techniciens actifs',
-        Icon: Wrench,
-        colorClass: 'colorYellow',
-    },
-];
-
 interface AdminDashboardSectionProps {
-    // Clic sur une alerte : la page où elle se traite (« Ouvrir la page de
-    // traitement d'une alerte 2.0 »)
-    onOuvrirInterventions: (onglet: OngletInterventions) => void;
-    onOuvrirPlanning: () => void;
+    // Clic sur une card qui ouvre la supervision des interventions : une
+    // alerte (« Ouvrir la page de traitement d'une alerte 2.0 »), une card
+    // de l'activité du mois, avec ses filtres, ou « Interventions
+    // planifiées » (RG17)
+    onOuvrirInterventions: (
+        onglet: OngletInterventions,
+        filtres?: FiltresInterventions,
+    ) => void;
+    onOuvrirPlanning: () => void; // alerte de couverture (RG5)
+    onOuvrirZones: () => void; // « Zones actives » (RG17)
+    onOuvrirTechniciens: () => void; // « Techniciens actifs » (RG17)
 }
 
 /**
- * Tableau de bord de l'admin : les alertes en tête (RG2), puis les chiffres
- * clés. La section est remontée à chaque fois que l'admin y revient : les
- * données sont donc relues à chaque affichage (RG11).
+ * Tableau de bord de l'admin, en trois thèmes : Activité du mois (avec son
+ * chiffre d'affaires), Alertes, Ressources (RG2, revue par l'écart E13). La
+ * section est remontée à chaque fois que l'admin y revient : les données
+ * sont donc relues à chaque affichage (RG11).
+ *
+ * Deux lectures indépendantes : les alertes et les ressources
+ * (GET /admin/stats), l'activité et le chiffre d'affaires du mois
+ * (GET /admin/stats/activite, dans ActiviteDuMois). L'une peut échouer sans
+ * masquer l'autre.
  */
 export function AdminDashboardSection({
     onOuvrirInterventions,
     onOuvrirPlanning,
+    onOuvrirZones,
+    onOuvrirTechniciens,
 }: AdminDashboardSectionProps) {
-    const { stats, isLoading, error } = useAdminDashboard();
+    const { stats, error } = useAdminDashboard();
+
+    // Un tiret tant que la réponse manque, jamais un zéro trompeur
+    const ressource = (cle: keyof AdminStats['chiffres']) =>
+        stats ? stats.chiffres[cle] : '—';
 
     return (
         <div className={styles.wrapper}>
@@ -58,35 +54,52 @@ export function AdminDashboardSection({
 
             {error && <p className={styles.error}>{error}</p>}
 
-            {/* Pas d'alerte pendant le chargement : « Rien à traiter »
-                ne doit pas s'afficher avant d'avoir la réponse */}
-            {stats && (
-                <AlertesTableauDeBord
-                    alertes={stats.alertes}
-                    onOuvrirConflits={() => onOuvrirInterventions('conflits')}
-                    onOuvrirCouverture={onOuvrirPlanning}
-                    onOuvrirACloturer={() =>
-                        onOuvrirInterventions('a-cloturer')
-                    }
-                />
-            )}
+            <ActiviteDuMois
+                onOuvrirToutes={(filtres) =>
+                    onOuvrirInterventions('toutes', filtres)
+                }
+            />
 
-            <div className={styles.grid}>
-                {STAT_CARDS.map(({ key, label, Icon, colorClass }) => (
-                    <div key={key} className={styles.card}>
-                        <Icon
-                            className={`${styles.icon} ${styles[colorClass]}`}
-                            strokeWidth={1.5}
-                        />
-                        <span
-                            className={`${styles.value} ${styles[colorClass]}`}
-                        >
-                            {isLoading ? '—' : (stats?.chiffres[key] ?? 0)}
-                        </span>
-                        <span className={styles.label}>{label}</span>
-                    </div>
-                ))}
-            </div>
+            <ThemeTableauDeBord titre="Alertes">
+                {/* Pas d'alerte pendant le chargement : « Rien à traiter »
+                    ne doit pas s'afficher avant d'avoir la réponse */}
+                {stats && (
+                    <AlertesTableauDeBord
+                        alertes={stats.alertes}
+                        onOuvrirConflits={() =>
+                            onOuvrirInterventions('conflits')
+                        }
+                        onOuvrirCouverture={onOuvrirPlanning}
+                        onOuvrirACloturer={() =>
+                            onOuvrirInterventions('a-cloturer')
+                        }
+                    />
+                )}
+            </ThemeTableauDeBord>
+
+            {/* Les trois chiffres de la V1, en dernier (RG9) */}
+            <ThemeTableauDeBord titre="Ressources">
+                <div className={styles.ressources}>
+                    <CarteTableauDeBord
+                        icone={<CalendarCheck />}
+                        titre="Interventions planifiées"
+                        chiffre={ressource('interventionsPlanifiees')}
+                        onClick={() => onOuvrirInterventions('planifies')}
+                    />
+                    <CarteTableauDeBord
+                        icone={<MapPin />}
+                        titre="Zones actives"
+                        chiffre={ressource('zonesActives')}
+                        onClick={onOuvrirZones}
+                    />
+                    <CarteTableauDeBord
+                        icone={<Wrench />}
+                        titre="Techniciens actifs"
+                        chiffre={ressource('techniciensActifs')}
+                        onClick={onOuvrirTechniciens}
+                    />
+                </div>
+            </ThemeTableauDeBord>
         </div>
     );
 }

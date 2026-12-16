@@ -189,3 +189,23 @@ $largeur-etape: 560px;
         cursor: not-allowed;
     }
 }
+
+// ─── Tableau de bord de l'admin ─────────────────────────────────────────────
+// Cadre d'une card : partagé par CarteTableauDeBord (alertes, ressources) et
+// le bloc de l'activité du mois, pour qu'ils se ressemblent
+@mixin cadre-tableau-de-bord {
+    padding: $spacing-md $spacing-lg;
+    background: #fff;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-sm;
+}
+
+// Libellé d'un chiffre : titre d'une card, nom d'un compteur du mois
+@mixin libelle-tableau-de-bord {
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+    color: $color-text-label;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}

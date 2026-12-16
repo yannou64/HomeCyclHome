@@ -23,7 +23,7 @@ interface FicheClotureProps {
  * Actions de clôture en bas à droite de la fiche (cas d'utilisation
  * « (Admin) Contrôler le paiement et clôturer une intervention 2.0 »),
  * selon l'option A choisie par Yannick le 16/12/2026 :
- * - Réalisée non clôturée : « Contrôler le paiement » ouvre le dialogue de
+ * - Réalisée non clôturée : « Corriger le paiement » ouvre le dialogue de
  *   correction (US-01) ; « Clôturer » (US-02) clôture directement sans
  *   écart (CA05), ou ouvre la fenêtre de justification (CA06). Clôturée,
  *   l'admin revient à l'onglet Interventions (CA19) ;
@@ -80,7 +80,7 @@ export function FicheCloture({
                             onClick={() => setOuvert('controle')}
                             disabled={direct.isEnvoi}
                         >
-                            Contrôler le paiement
+                            Corriger le paiement
                         </button>
                         <button
                             type="button"

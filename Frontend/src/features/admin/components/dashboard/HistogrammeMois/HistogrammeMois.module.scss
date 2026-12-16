@@ -1,0 +1,161 @@
+@use '../../../../../app/styles/index' as *;
+
+.histogramme {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+// Couleurs des statuts (option C) : remplissage des bâtons et de la légende
+.planifiee {
+    fill: $color-graphe-planifiee;
+    background: $color-graphe-planifiee;
+}
+
+.enConflit {
+    fill: $color-danger;
+    background: $color-danger;
+}
+
+.realisee {
+    fill: $color-graphe-realisee;
+    background: $color-graphe-realisee;
+}
+
+// Légende : texte aux couleurs du texte, jamais à celle de la série
+.legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-md;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: $font-size-label;
+    color: $color-text-primary;
+}
+
+.legendeItem {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+}
+
+.pastille {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 2px;
+}
+
+// Cadre de l'infobulle, placée au-dessus du jour survolé
+.cadre {
+    position: relative;
+}
+
+.svg {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    &:focus-visible {
+        outline: 2px solid $color-myBrown;
+        outline-offset: 4px;
+        border-radius: $radius-md;
+    }
+}
+
+// Grille et axes : trait fin, plein, en retrait
+.grille {
+    stroke: $color-border;
+    stroke-width: 1;
+}
+
+.graduation {
+    fill: $color-text-label;
+    font-size: 11px;
+    text-anchor: end;
+    dominant-baseline: middle;
+}
+
+.jour {
+    fill: $color-text-label;
+    font-size: 11px;
+    text-anchor: middle;
+}
+
+// Repère d'aujourd'hui : trait fin en pointillé et libellé, à la couleur
+// du texte (RepereAujourdhui)
+.aujourdhui {
+    stroke: $color-text-primary;
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+}
+
+.libelleAujourdhui {
+    fill: $color-text-primary;
+    font-size: 11px;
+    text-anchor: middle;
+}
+
+// Bande de survol : invisible, sauf sur le jour ouvert
+.bande {
+    fill: transparent;
+}
+
+.colonne.active .bande {
+    fill: rgba($color-myBrown, 0.06);
+}
+
+.infobulle {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: $spacing-xs $spacing-sm;
+    background: #fff;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    box-shadow: $shadow-sm;
+    font-size: $font-size-label;
+    color: $color-text-label;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.infobulleJour {
+    color: $color-text-primary;
+    font-weight: $font-semibold;
+}
+
+.infobulleLigne {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+}
+
+// La valeur d'abord, à la couleur du texte ; le statut en couleur
+// secondaire. Graisse normale : le gras est réservé aux titres
+.valeur {
+    color: $color-text-primary;
+}
+
+// Clé de l'infobulle : un trait court, pas un carré
+.trait {
+    width: 0.75rem;
+    height: 3px;
+    border-radius: 2px;
+}
+
+// Visible par les lecteurs d'écran seulement
+.lecteurEcran {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

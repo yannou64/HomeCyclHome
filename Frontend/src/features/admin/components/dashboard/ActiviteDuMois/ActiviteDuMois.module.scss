@@ -1,0 +1,114 @@
+@use '../../../../../app/styles/index' as *;
+
+// Le bloc entier : même cadre que les cards du tableau de bord
+.bloc {
+    @include cadre-tableau-de-bord;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+}
+
+.erreur {
+    margin: 0;
+    font-size: $font-size-body;
+    color: $color-error;
+}
+
+// Mobile : les compteurs au-dessus du graphique. Dès la tablette : une
+// colonne à gauche, à la largeur de son contenu, le graphique à droite
+.disposition {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $spacing-md;
+
+    @media (min-width: $bp-tablet) {
+        grid-template-columns: auto 1fr;
+    }
+}
+
+.compteurs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm $spacing-md;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: $bp-tablet) {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        padding-right: $spacing-md;
+        border-right: 1px solid $color-border;
+    }
+}
+
+// Un compteur : son nom, puis sa valeur. Remise à zéro du style natif
+// quand il est un bouton
+.compteur {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: $color-text-primary;
+    text-align: left;
+}
+
+// Un compteur cliquable se signale au survol et au focus (RG17) ; les
+// autres ne changent pas d'aspect
+.cliquable {
+    cursor: pointer;
+
+    &:hover > span,
+    &:focus-visible > span {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $color-myBrown;
+        outline-offset: 4px;
+        border-radius: $radius-md;
+    }
+}
+
+.libelle {
+    @include libelle-tableau-de-bord;
+}
+
+.valeur {
+    font-size: $font-size-h1;
+    font-weight: $font-bold;
+    line-height: $line-height-titre;
+}
+
+// min-width: 0 laisse le graphique rétrécir dans sa colonne de grille
+.graphique {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    min-width: 0;
+}
+
+// Sous l'histogramme, aligné à droite
+.chiffreAffaires {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $spacing-lg;
+    margin: 0;
+}
+
+.montant {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.valeurMontant {
+    margin: 0;
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+    line-height: $line-height-titre;
+}

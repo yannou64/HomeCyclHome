@@ -86,10 +86,15 @@ export function UsersTable({
                     type="search"
                     placeholder="Rechercher par nom, email..."
                     className={styles.searchInput}
+                    // Champs contrôlés par les filtres du hook : ils
+                    // affichent aussi un filtre posé ailleurs (card
+                    // « Techniciens actifs » du tableau de bord, RG17)
+                    value={filters.search ?? ''}
                     onChange={(e) => onSearch(e.target.value)}
                 />
                 <select
                     className={styles.select}
+                    value={filters.role ?? ''}
                     onChange={(e) =>
                         onRoleFilter(
                             e.target.value === ''
@@ -105,6 +110,11 @@ export function UsersTable({
                 </select>
                 <select
                     className={styles.select}
+                    value={
+                        filters.isActif === undefined
+                            ? ''
+                            : String(filters.isActif)
+                    }
                     onChange={(e) =>
                         onStatutFilter(
                             e.target.value === ''

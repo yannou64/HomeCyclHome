@@ -6,9 +6,16 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: $spacing-xs;
+
+    // Un espace les sépare du bouton « Ajouter » du commentaire, juste
+    // au-dessus : deux groupes distincts. Sans action (fiche ni clôturable
+    // ni rouvrable), la boîte est vide et n'ajoute aucun espace.
+    &:not(:empty) {
+        margin-top: $spacing-md;
+    }
 }
 
-// « Contrôler le paiement », « Dé-clôturer » : le contour orange des
+// « Corriger le paiement », « Dé-clôturer » : le contour orange des
 // actions de clôture d'avant l'écart E1, recopié de FicheActions
 // (composes impossible entre deux modules) ; même hauteur que le principal
 .secondaire {
@@ -29,9 +36,10 @@
     }
 }
 
-// « Clôturer »
+// « Clôturer » : même largeur que « Ajouter » du commentaire, au-dessus
 .principal {
     @include bouton-principal-admin;
+    min-width: $largeur-bouton-fiche;
 }
 
 // Refus du clic direct, sous les boutons

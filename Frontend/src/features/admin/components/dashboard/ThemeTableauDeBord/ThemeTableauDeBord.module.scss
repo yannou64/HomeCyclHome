@@ -1,0 +1,8 @@
+@use '../../../../../app/styles/index' as *;
+
+.titre {
+    margin: 0 0 $spacing-sm;
+    font-size: $font-size-h2;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+}

@@ -20,7 +20,7 @@ const CODES_PERIMES = [
 const centimes = (euros: number) => Math.round(euros * 100);
 
 /**
- * Logique du dialogue « Contrôler le paiement » (cas d'utilisation « (Admin)
+ * Logique du dialogue « Corriger le paiement » (cas d'utilisation « (Admin)
  * Contrôler le paiement et clôturer une intervention 2.0 », US-01) : le
  * paiement existant, à corriger puis enregistrer. La clôture est un geste
  * distinct, sur la fiche (écart E1 du 15/12/2026). Le composant ne fait

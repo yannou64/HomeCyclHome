@@ -91,7 +91,7 @@ export const adminInterventionsService = {
         return r.data;
     },
 
-    // « Contrôler le paiement » : la correction du paiement (US-01), un
+    // « Corriger le paiement » : la correction du paiement (US-01), un
     // geste distinct de la clôture (écart E1 du 15/12/2026)
     async controlerPaiement(
         id: string,
