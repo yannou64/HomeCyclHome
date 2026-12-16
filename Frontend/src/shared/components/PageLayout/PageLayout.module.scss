@@ -1,5 +1,11 @@
 @use '../../../app/styles/index' as *;
 
+// Hauteur du carrousel à partir de la tablette : un quart de la hauteur
+// visible hors header/footer (120px = header ~50px + footer ~70px), borné :
+// ni minuscule sur un petit écran, ni envahissant sur un grand. La hauteur
+// gagnée va au contenu (choix de Yannick du 16/12/2026)
+$hauteur-carrousel: clamp(160px, calc((100vh - 120px) / 4), 240px);
+
 // ─────────────────────────────────────────────────────────────────────────────
 // MOBILE — empilement vertical en 3 bandes
 // ─────────────────────────────────────────────────────────────────────────────
@@ -13,7 +19,10 @@
 
 // ── Section haute : image Lyon + dégradé vers le vert menthe ─────────────────
 .topSection {
-    height: 280px;
+    // Hauteur minimale : sur tablette, le logo (à la largeur de la card,
+    // 560 px au plus, donc 280 px de haut) ne tient plus dans 280 px avec sa
+    // marge, et la photo grandit juste assez pour le contenir
+    min-height: 280px;
     flex-shrink: 0;
     background-image:
         linear-gradient(
@@ -24,17 +33,21 @@
         var(--bg-mobile); // URL injectée via style inline depuis le TSX
     background-size: cover;
     background-position: center top;
+    // Logo au centre de la photo. Même marge latérale que le contenu : le
+    // logo prend ainsi la largeur de la card (choix de Yannick du 16/12/2026).
+    // La même marge en haut et en bas : le logo ne colle jamais à l'en-tête
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-sm;
 }
 
-// Logo mobile — display:contents rend ce wrapper transparent au flex de contentSection.
-// Le HeroBrand est traité comme un direct child (le margin-top:-200px fonctionne intact).
-.mobileHero {
-    display: contents;
-}
-
-// Logo desktop — masqué sur mobile, géré par leftOverlay sur desktop
+// Logo (HeroBrand) sur la photo, sur mobile comme sur desktop. width: 100 % :
+// sur mobile, le logo prend toute la largeur laissée par la marge
 .leftOverlay {
-    display: none;
+    display: flex;
+    justify-content: center;
+    width: 100%;
 }
 
 // ── Section centrale : fond vert menthe, contenu centré ──────────────────────
@@ -45,13 +58,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: $spacing-md; // espace entre HeroBrand et les autres enfants
+    gap: $spacing-md; // espace entre l'avertissement et le contenu
     padding: $spacing-md $spacing-sm;
 }
 
 // ── Avertissement à la place du logo (mobile) ────────────────────────────────
 // Quand l'avertissement a un contenu, il remplace le logo : il remonte sur le
-// bas de la photo, comme le logo, et l'accueil garde la même hauteur.
+// bas de la photo, et l'accueil garde la même hauteur.
 // :has() et :empty restent à l'intérieur de ce module (pas de couplage avec
 // les classes d'un autre composant).
 .avertissement {
@@ -66,7 +79,7 @@
     }
 }
 
-.contentSection:has(.avertissement:not(:empty)) .mobileHero {
+.pageLayout:has(.avertissement:not(:empty)) .leftOverlay {
     display: none;
 }
 
@@ -78,10 +91,15 @@
 
 // ── Section basse : carousel + dégradé depuis le vert menthe ─────────────────
 .bottomSection {
-    height: 130px;
+    height: 130px; // téléphone
     flex-shrink: 0;
     position: relative;
     overflow: hidden;
+
+    // Tablette (et au-delà) : un quart de la hauteur, comme sur desktop
+    @media (min-width: #{$bp-tablet}) {
+        height: $hauteur-carrousel;
+    }
 
     // Dégradé en pseudo-élément par-dessus le carousel
     &::before {
@@ -111,9 +129,6 @@
     .topSection {
         display: none;
     }
-    .mobileHero {
-        display: none;
-    }
     .bottomSection {
         display: none;
     }
@@ -125,8 +140,8 @@
 
     @include desktop {
         .topSection {
-            display: grid;
-        } // restaurer la colonne photo gauche (grille des tiers, plus bas)
+            display: flex;
+        } // restaurer la colonne photo gauche
     }
 }
 
@@ -141,11 +156,7 @@
         grid-template-rows: 1fr auto;
     }
 
-    // Colonne gauche : image Lyon pleine hauteur + logo par-dessus, au tiers
-    // supérieur (choix de Yannick du 16/12/2026). La colonne est découpée en
-    // trois tiers égaux (minmax(0, 1fr) : un tiers ne grandit pas avec le
-    // logo) ; le logo occupe les deux tiers du haut et s'y centre, son centre
-    // tombe donc à 1/3 de la hauteur
+    // Colonne gauche : image Lyon pleine hauteur + logo centré par-dessus
     .topSection {
         grid-column: 1;
         grid-row: 1 / 3; // occupe toute la hauteur de la grille
@@ -154,25 +165,22 @@
         background-size: cover;
         background-position: center;
         opacity: 0.9;
-        display: grid;
-        grid-template-rows: repeat(3, minmax(0, 1fr));
-        justify-items: center;
-    }
-
-    // Logo sur la colonne photo — visible uniquement sur desktop.
-    // « safe » : sur un écran très bas, si le logo dépasse ses deux tiers,
-    // il part du haut au lieu d'être coupé au-dessus
-    .leftOverlay {
-        grid-row: 1 / 3;
-        align-self: safe center;
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    // Logo masqué dans contentSection sur desktop (affiché uniquement dans leftOverlay)
-    .mobileHero {
-        display: none;
+    // Logo centré sur la colonne photo — visible uniquement sur desktop
+    .leftOverlay {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    // L'avertissement s'affiche au-dessus du contenu : sur desktop, le logo
+    // reste sur la colonne photo
+    .pageLayout:has(.avertissement:not(:empty)) .leftOverlay {
+        display: flex;
     }
 
     // En mode compact : contenu aligné en haut — les pages fonctionnelles scrollent
@@ -247,7 +255,7 @@
     .bottomSection {
         grid-column: 2;
         grid-row: 2;
-        height: clamp(160px, calc((100vh - 120px) / 4), 240px);
+        height: $hauteur-carrousel;
 
         // Pas de dégradé sur desktop
         &::before {

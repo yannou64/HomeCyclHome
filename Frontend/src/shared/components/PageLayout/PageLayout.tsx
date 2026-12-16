@@ -20,11 +20,10 @@ const CAROUSEL_IMAGES = [
 
 interface PageLayoutProps {
     children: React.ReactNode;
-    leftContent?: React.ReactNode;
     compact?: boolean;
     /**
      * Avertissement en tête du contenu. Sur mobile, quand il s'affiche, il
-     * prend la place du logo (leftContent) pour que l'accueil tienne dans la
+     * prend la place du logo (sur la photo) pour que l'accueil tienne dans la
      * hauteur de l'écran ; sur desktop, il se place au-dessus du contenu.
      */
     avertissement?: React.ReactNode;
@@ -45,7 +44,6 @@ interface PageLayoutProps {
 
 export function PageLayout({
     children,
-    leftContent,
     compact = true,
     avertissement,
     centrer = false,
@@ -78,9 +76,6 @@ export function PageLayout({
                 flex: 1 → remplit l'espace vertical disponible
             ─────────────────────────────────────────────────────────────── */}
             <main className={styles.contentSection}>
-                {leftContent && (
-                    <div className={styles.mobileHero}>{leftContent}</div>
-                )}
                 {/* Le composant d'avertissement peut ne rien afficher (il
                     décide lui-même) : le SCSS masque alors ce conteneur vide
                     (:empty) et ne cache le logo que s'il a un contenu (:has) */}

@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/authContext/useAuth';
 import { useLogout } from '../../../features/auth/hooks/useLogout';
 import { MobileMenu } from './MobileMenu/MobileMenu';
-import logoMiniRondWhite from '../../../assets/images/logoMiniRondWhite.webp';
+import { LogoMaison } from '../LogoMaison/LogoMaison';
 import styles from './Header.module.scss';
 
 type NavLinkItem = { label: string; to: string };
@@ -48,11 +48,7 @@ export function Header() {
                     {/* Logo + prénom (desktop uniquement) */}
                     <div className={styles.logoGroup}>
                         <Link to="/" aria-label="Retour à l'accueil">
-                            <img
-                                src={logoMiniRondWhite}
-                                alt="HomeCycl'Home"
-                                className={styles.logo}
-                            />
+                            <LogoMaison blanc className={styles.logo} />
                         </Link>
                         {isAuthenticated && session && (
                             <span className={styles.userInfo}>

@@ -213,11 +213,21 @@ découper). Référence : `assets/images/IllustrationAccueil.svg`, passée à
 l'avertissement s'affiche, elle rétrécit quand la hauteur manque et disparaît
 sur un écran trop bas (`$bp-hauteur-illustration`). Pour lui laisser de la
 place, le carrousel de l'accueil prend un quart de la hauteur, borné entre 160
-et 240 px (choix de Yannick du 16/12/2026).
+et 240 px, dès la tablette (768 px de large ; choix de Yannick du 16/12/2026).
 
 **Composants UI clés de la maquette :** `Header` (états `unauthenticated` |
 `authenticated`), `MobileMenu` (drawer orange), `AddressBlock` (Autocomplete + CTA),
 `Footer` (fond mocha, liens légaux, copyright).
+
+**Logo** (l'« étiquette », choix de Yannick du 16/12/2026), dans le style de
+l'illustration de l'accueil : `shared/components/HeroBrand` (grand logo, SVG
+écrit dans la page pour que son texte prenne la police Nunito du site) et
+`shared/components/LogoMaison` (la maison seule, `blanc` sur le fond orange
+des en-têtes, en traits plus fins ; ses tracés, `MaisonVelo`, sont partagés
+avec le grand logo). Dessin dans le TSX, couleurs dans le SCSS. Le grand logo
+est centré sur la photo (`PageLayout`) : sur mobile, à la largeur de la card,
+avec au moins `$spacing-sm` de marge (la photo grandit sur tablette) ;
+l'avertissement de l'accueil le remplace quand il s'affiche.
 
 ### Règles d'interface (uniformisation)
 
