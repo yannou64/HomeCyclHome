@@ -3,10 +3,12 @@ import { useAsyncData } from '../../../shared/hooks/useAsyncData';
 import { reservationService } from '../services/reservationService';
 import type { HorairesDisponibles } from '../../../shared/types/horaire.types';
 
-// Donnée par défaut avant la première réponse : aucune période, aucun horaire
+// Donnée par défaut avant la première réponse : aucune période, aucun
+// horaire, pas de grille
 const AUCUN: HorairesDisponibles = {
     periode: { debut: '', fin: '' },
     horaires: [],
+    grille: null,
 };
 
 /**
@@ -27,5 +29,11 @@ export function useHoraires(zoneId: string, forfaitId: string) {
         'Impossible de charger les horaires disponibles.',
     );
 
-    return { periode: data.periode, horaires: data.horaires, isLoading, error };
+    return {
+        periode: data.periode,
+        horaires: data.horaires,
+        grille: data.grille,
+        isLoading,
+        error,
+    };
 }

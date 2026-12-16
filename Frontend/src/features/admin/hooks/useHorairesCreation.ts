@@ -4,10 +4,11 @@ import type { HorairesDisponibles } from '../../../shared/types/horaire.types';
 import { adminInterventionsService } from '../services/adminInterventionsService';
 import type { DemandeCreationPayload } from '../types/creationIntervention.types';
 
-// Avant la première réponse : aucune période, aucun horaire
+// Avant la première réponse : aucune période, aucun horaire, pas de grille
 const AUCUN: HorairesDisponibles = {
     periode: { debut: '', fin: '' },
     horaires: [],
+    grille: null,
 };
 
 /**
@@ -36,5 +37,11 @@ export function useHorairesCreation({
         AUCUN,
         'Impossible de charger les horaires disponibles.',
     );
-    return { periode: data.periode, horaires: data.horaires, isLoading, error };
+    return {
+        periode: data.periode,
+        horaires: data.horaires,
+        grille: data.grille,
+        isLoading,
+        error,
+    };
 }

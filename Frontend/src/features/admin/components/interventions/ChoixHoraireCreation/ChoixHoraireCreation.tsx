@@ -35,7 +35,7 @@ export function ChoixHoraireCreation({
     onRetour,
     onAnnuler,
 }: ChoixHoraireCreationProps) {
-    const { periode, horaires, isLoading, error } =
+    const { periode, horaires, grille, isLoading, error } =
         useHorairesCreation(demande);
     const [selection, setSelection] = useState<Horaire | null>(null);
 
@@ -50,7 +50,8 @@ export function ChoixHoraireCreation({
             ? jourOrigine
             : undefined;
 
-    const disponibles = !isLoading && !error && horaires.length > 0;
+    // La grille n'existe que s'il y a des horaires (null sinon)
+    const disponibles = !isLoading && !error && grille !== null;
 
     // Le contenu change selon l'état ; la card, le titre et les boutons
     // restent : « ← Retour » et « Annuler » sont toujours disponibles
@@ -59,7 +60,7 @@ export function ChoixHoraireCreation({
         contenu = <p className={styles.info}>Chargement des horaires…</p>;
     } else if (error) {
         contenu = <p className={styles.error}>{error}</p>;
-    } else if (horaires.length === 0) {
+    } else if (!grille) {
         contenu = (
             <p className={styles.info}>
                 Aucun créneau disponible sur les 30 prochains jours.
@@ -70,6 +71,7 @@ export function ChoixHoraireCreation({
             <CalendrierHoraires
                 periode={periode}
                 horaires={horaires}
+                grille={grille}
                 jourInitial={jourInitial}
                 selection={selection}
                 onSelection={setSelection}
