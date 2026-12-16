@@ -73,8 +73,10 @@ export function MesInterventionsTechnicien() {
 
     return (
         <div className={styles.wrapper}>
-            {indicateur}
+            {/* Titre en bandeau fixe en haut ; l'indicateur du « tirer pour
+                actualiser » descend sous lui, avec la liste */}
             <h1 className={styles.titre}>Mes interventions</h1>
+            {indicateur}
             {/* Message transmis par l'écran précédent : un refus (la fiche
                 n'était plus planifiée, CA02) ou un succès (« Intervention
                 déclarée », RG9 de « Déclarer une intervention réalisée ») */}
