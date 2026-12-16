@@ -1,15 +1,7 @@
 @use '../../../../app/styles/index' as *;
 
-// Règle « Formulaire court en card » : sur mobile, la largeur de l'écran
-// moins la marge de la page ; sur desktop, la largeur d'une étape du tunnel.
-// Même padding sur les quatre côtés (la Card partagée a 8 px sur les côtés).
-// !important nécessaire — l'ordre d'injection des CSS Modules n'est pas garanti.
-.card {
-    width: 100% !important;
-    max-width: $largeur-etape;
-    padding: $spacing-md !important;
-    gap: $spacing-sm !important;
-}
+// Largeur, padding et espacement de la card : ceux de la Card partagée
+// (règle « Formulaire court en card »)
 
 // display: contents — le <form> disparaît visuellement, ses enfants deviennent
 // directement les enfants flex de .card et héritent de son gap, sans dupliquer
@@ -21,6 +13,14 @@
 // Titre de la card, qui sert aussi de libellé au champ (voir le TSX)
 .titre {
     @include titre-etape;
+
+    // Le <label> prend la police et la couleur du titre. Sans cela, la règle
+    // globale des libellés (_base.scss : 14 px, gris) s'applique à lui et
+    // l'emporte sur l'héritage : le titre s'affichait en petit libellé
+    label {
+        font: inherit;
+        color: inherit;
+    }
 }
 
 // Espace fixe entre le dernier champ et le bouton (règle « Formulaire court
@@ -31,25 +31,7 @@
 
 .input,
 .select {
-    width: 100%;
-    padding: 0.75rem $spacing-xs;
-    border: 1px solid $color-border;
-    border-radius: $radius-sm;
-    font-size: $font-size-body;
-    font-family: $font-primary;
-    color: $color-text-primary;
-    background-color: #fff;
-    outline: none;
-    box-sizing: border-box;
-
-    &::placeholder {
-        color: $color-text-placeholder;
-    }
-
-    &:focus {
-        border-color: $color-myOrange;
-        box-shadow: 0 0 0 2px rgba($color-myOrange, 0.2);
-    }
+    @include champ;
 }
 
 .select {

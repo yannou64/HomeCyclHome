@@ -29,7 +29,7 @@ export function LoginForm() {
 
     return (
         <>
-            <h2 className={styles.title}>Se Connecter</h2>
+            <h2 className={styles.title}>Se connecter</h2>
             <Form className={styles.form} onSubmit={handleSubmit}>
                 <div className={styles.field}>
                     <label htmlFor="email" className={styles.label}>
@@ -90,6 +90,7 @@ export function LoginForm() {
                 {error && <p className={styles.error}>{error}</p>}
                 <CTAButton
                     type="submit"
+                    className={styles.cta}
                     disabled={!canSubmit}
                     isLoading={isLoading}
                 >

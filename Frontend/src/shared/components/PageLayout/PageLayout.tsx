@@ -28,6 +28,19 @@ interface PageLayoutProps {
      * hauteur de l'écran ; sur desktop, il se place au-dessus du contenu.
      */
     avertissement?: React.ReactNode;
+    /**
+     * Centre le contenu verticalement sur desktop, en mode compact (règle
+     * « Formulaire court en card » : la card de connexion). Sans cette
+     * option, une page compacte commence en haut, pour défiler depuis le
+     * début. Sur mobile, le contenu est déjà centré.
+     */
+    centrer?: boolean;
+    /**
+     * Adresse d'une image décorative, affichée au-dessus du contenu, sur
+     * desktop seulement (l'accueil). Elle se cache quand l'avertissement
+     * s'affiche, et rétrécit quand la hauteur manque.
+     */
+    illustration?: string;
 }
 
 export function PageLayout({
@@ -35,10 +48,12 @@ export function PageLayout({
     leftContent,
     compact = true,
     avertissement,
+    centrer = false,
+    illustration,
 }: PageLayoutProps) {
     return (
         <div
-            className={`${styles.pageLayout} ${compact ? styles.compact : ''}`}
+            className={`${styles.pageLayout} ${compact ? styles.compact : ''} ${centrer ? styles.centrer : ''}`}
         >
             {/* ── Section HAUTE ─────────────────────────────────────────────
                 Mobile  : image Lyon + dégradé vers le vert menthe (bas)
@@ -71,6 +86,15 @@ export function PageLayout({
                     (:empty) et ne cache le logo que s'il a un contenu (:has) */}
                 {avertissement && (
                     <div className={styles.avertissement}>{avertissement}</div>
+                )}
+                {/* Image décorative : alt vide, les lecteurs d'écran
+                    l'ignorent (elle n'apporte aucune information) */}
+                {illustration && (
+                    <img
+                        className={styles.illustration}
+                        src={illustration}
+                        alt=""
+                    />
                 )}
                 {children}
             </main>

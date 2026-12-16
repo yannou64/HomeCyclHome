@@ -1,12 +1,17 @@
 @use '../../../app/styles/index' as *; // ← 2 niveaux depuis shared/components/Card/
 
+// Card des pages du site client (connexion, inscription, profil, accueil) :
+// la largeur de l'écran moins sa marge sur mobile, la largeur d'une étape du
+// tunnel sur desktop, le même padding sur les quatre côtés (règle « Formulaire
+// court en card »), l'ombre commune des cards
 .card {
     background-color: $color-myGreen;
     border-radius: $radius-lg;
-    box-shadow: 0 4px 4px $color-border;
+    box-shadow: $shadow-sm;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: $spacing-sm $spacing-xs;
-    width: 359px;
+    gap: $spacing-sm;
+    padding: $spacing-md;
+    width: 100%;
+    max-width: $largeur-etape;
 }

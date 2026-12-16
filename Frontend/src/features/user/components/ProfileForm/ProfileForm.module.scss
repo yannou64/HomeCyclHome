@@ -1,17 +1,14 @@
 @use '../../../../app/styles/index' as *;
 
 .title {
-    font-family: $font-primary;
-    font-size: $font-size-h2;
-    font-weight: $font-semibold;
+    @include titre-etape;
     text-align: center;
-    color: black;
 }
 
 .form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: $spacing-sm;
     width: 100%;
 }
 
@@ -49,22 +46,8 @@
 }
 
 .input {
-    background-color: white;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    font-family: $font-primary;
-    font-size: 0.875rem;
-    padding: 9px 2.5rem 9px $spacing-sm;
-    width: 100%;
-
-    &::placeholder {
-        color: $color-text-placeholder;
-    }
-
-    &:focus {
-        outline: none;
-        border-color: $color-myOrange;
-    }
+    @include champ;
+    padding-right: 2.5rem; // place de l'icône, à droite du champ
 }
 
 .loading {
@@ -77,13 +60,17 @@
 .error {
     font-family: $font-primary;
     font-size: $font-size-label;
-    color: red;
+    color: $color-error;
     text-align: center;
 }
 
+// Message de succès : fond $color-success, texte de la charte
 .success {
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-md;
+    background-color: $color-success;
     font-family: $font-primary;
     font-size: $font-size-label;
-    color: green;
+    color: $color-text-primary;
     text-align: center;
 }

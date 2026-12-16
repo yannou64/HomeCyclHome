@@ -39,7 +39,7 @@ function NonAuthSelector() {
     };
 
     return (
-        <Card className={styles.card}>
+        <Card>
             <Form className={styles.form} onSubmit={() => void handleSubmit()}>
                 {/* Le libellé du champ est le titre de la card, à la taille
                     des titres d'étape (choix de Yannick du 15/12/2026) : un
@@ -123,7 +123,7 @@ function AuthSelector() {
     const isDisabled = showNewInput ? !decomposedAddress : !selectedId;
 
     return (
-        <Card className={styles.card}>
+        <Card>
             <Form className={styles.form} onSubmit={() => void handleSubmit()}>
                 {/* Même titre que pour un visiteur : la liste de ses
                     adresses dit déjà qu'il faut en choisir une */}

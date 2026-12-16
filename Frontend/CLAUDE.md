@@ -137,10 +137,11 @@ Ajout d'un composant : CLI shadcn (`components.json`), helper `cn` dans
 `$color-danger` pour les actions destructrices et les signaux de conflit,
 `$color-warning` pour les avertissements. Jamais la valeur hexadécimale dans un
 composant.
-- **Message de succès** : pas encore de jeton. `$color-success` est à créer dans
-  `_variables.scss`, valeur choisie par Yannick. En attendant : fond
-  `$color-myGreen`, texte `$color-text-primary` (référence :
-  `admin/components/planning/PlanificationForm`, classe `.confirmation`).
+- **Message de succès** et état actif (badge « Actif ») : fond `$color-success`
+  (le vert menthe de la charte, choix de Yannick du 16/12/2026), texte
+  `$color-text-primary`. Jamais en couleur de texte : il est trop pâle.
+  Références : `admin/components/planning/PlanificationForm` (`.confirmation`),
+  `user/components/ProfileForm` (`.success`).
 - **Statut d'une intervention** (choix de Yannick du 07/12/2026), pour les badges
   et les compteurs d'onglet : *En conflit* `$color-danger` sur
   `rgba($color-danger, 0.1)` ; *Réalisée* (à clôturer) `$color-warning` sur
@@ -152,6 +153,26 @@ composant.
   Recopiées dans les modules qui les affichent (`composes` impossible entre
   fichiers) : `AdminInterventionsList`, `AdminInterventionsSection`,
   `FicheEntete`.
+
+**Tailles et hauteurs** (option B « Lisible », choix de Yannick du 16/12/2026) :
+- `$font-size-label` (14 px) : libellé de formulaire, message d'erreur, texte
+  ou lien secondaire. `$font-size-caption` (12 px) : pastille, compteur, texte
+  d'appoint d'une case serrée (cartes et frise du planning).
+- Champ de saisie (`input`, `select`, `textarea`) : mixin `champ`
+  (`$hauteur-controle`, 48 px ; texte de 16 px, en dessous Safari sur iPhone
+  zoome au focus).
+- Bouton secondaire : mixin `bouton-secondaire`, le seul du site, admin compris,
+  à la hauteur d'un champ. Bouton principal : `shared/components/CTAButton`
+  (`$hauteur-cta`, 56 px, 18 px en gras) ; dans un formulaire de l'admin,
+  mixin `bouton-principal-admin`.
+- Gras (`$font-semibold`, `$font-bold`) réservé aux titres, au bouton principal
+  et aux pastilles ; graisse normale ailleurs. Corrigé quand on touche un
+  fichier.
+- Titres : interlignage `$line-height-titre` (1,2), déjà porté par les `h1` à
+  `h3` de `_base.scss` et par les mixins de titre.
+- Card d'une page du site client : `shared/components/Card` telle quelle
+  (largeur `$largeur-etape`, padding `$spacing-md`, ombre `$shadow-sm`), sans
+  surcharge.
 
 **Constantes d'affichage partagées :** une correspondance utilisée à plusieurs
 endroits (couleur de zone → code hexadécimal…) vit dans un seul fichier de `shared/`.
@@ -182,6 +203,17 @@ site. Briques en place, à réutiliser par les écrans suivants :
 
 **Styles inline :** seulement pour une valeur calculée à l'exécution (variable CSS,
 durée d'animation).
+
+**Illustration animée** (accueil, choix de Yannick du 16/12/2026) : un SVG
+autonome, ses animations CSS dans son propre `<style>`, arrêtées par
+`prefers-reduced-motion` ; affiché par une `<img alt="">` (décoratif). Fond
+transparent, jamais d'aplat de la couleur du fond (un masque SVG pour
+découper). Référence : `assets/images/IllustrationAccueil.svg`, passée à
+`PageLayout` (prop `illustration`) : desktop seulement, cachée quand
+l'avertissement s'affiche, elle rétrécit quand la hauteur manque et disparaît
+sur un écran trop bas (`$bp-hauteur-illustration`). Pour lui laisser de la
+place, le carrousel de l'accueil prend un quart de la hauteur, borné entre 160
+et 240 px (choix de Yannick du 16/12/2026).
 
 **Composants UI clés de la maquette :** `Header` (états `unauthenticated` |
 `authenticated`), `MobileMenu` (drawer orange), `AddressBlock` (Autocomplete + CTA),
@@ -259,9 +291,12 @@ l'avertissement « irréversible »). Exemples : `reservation/components/AuthSte
 **Formulaire court en card** (accueil, connexion) — sur mobile, la card prend la
 largeur de l'écran moins sa marge ; un espace fixe sépare le dernier champ du
 bouton ; le libellé du champ principal devient le **titre de la card**
-(mixin `titre-etape`, un `<label>` dans le `<h2>`), exception à la règle des
-libellés de 12 px (choix de Yannick du 15/12/2026). Référence :
-`adresse/components/AdresseSelector`.
+(mixin `titre-etape`, un `<label>` dans le `<h2>`, en `font: inherit` contre
+la règle globale des libellés), exception à la règle des
+libellés de formulaire (choix de Yannick du 15/12/2026). Sur desktop, la card
+de connexion est centrée verticalement (`PageLayout`, option `centrer`).
+Références : `adresse/components/AdresseSelector`,
+`auth/components/LoginForm` dans `pages/LoginPage`.
 
 ---
 

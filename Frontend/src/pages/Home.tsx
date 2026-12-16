@@ -12,6 +12,7 @@ import { RestoreCard } from '../features/reservation/components/RestoreCard/Rest
 import { AvertissementLimite } from '../features/reservation/components/AvertissementLimite/AvertissementLimite';
 import { useReservation } from '../app/providers/reservationContext/useReservation';
 import { useAuth } from '../app/providers/authContext/useAuth';
+import illustrationAccueil from '../assets/images/IllustrationAccueil.svg';
 import {
     PENDING_RESERVATION_KEY,
     type PendingReservationStorage,
@@ -90,6 +91,13 @@ export default function Home() {
                 avertissement={
                     currentStep === 'adresse' &&
                     !pendingData && <AvertissementLimite />
+                }
+                // Même étape : l'illustration animée (desktop seulement),
+                // cachée par PageLayout quand l'avertissement s'affiche
+                illustration={
+                    currentStep === 'adresse' && !pendingData
+                        ? illustrationAccueil
+                        : undefined
                 }
             >
                 {pendingData ? (

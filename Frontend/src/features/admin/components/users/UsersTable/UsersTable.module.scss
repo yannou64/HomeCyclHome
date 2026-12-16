@@ -84,9 +84,9 @@
     display: inline-block;
     padding: 2px 10px;
     border-radius: $radius-full;
-    background-color: #d6f6dd;
-    color: #15803d;
-    font-size: $font-size-label;
+    background-color: $color-success;
+    color: $color-text-primary;
+    font-size: $font-size-caption;
     font-weight: $font-semibold;
 }
 
@@ -94,9 +94,9 @@
     display: inline-block;
     padding: 2px 10px;
     border-radius: $radius-full;
-    background-color: #fee2e2;
+    background-color: rgba($color-danger, 0.1);
     color: $color-danger;
-    font-size: $font-size-label;
+    font-size: $font-size-caption;
     font-weight: $font-semibold;
 }
 
@@ -126,7 +126,7 @@
 }
 
 .deleteButton:hover {
-    background-color: #fee2e2;
+    background-color: rgba($color-danger, 0.1);
 }
 
 .pagination {

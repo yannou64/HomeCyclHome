@@ -43,6 +43,7 @@
     font-family: $font-primary;
     font-size: $font-size-h1;
     font-weight: $font-semibold;
+    line-height: $line-height-titre;
 }
 
 @mixin text-body {
@@ -55,29 +56,59 @@
 // Un style partagé vit ici une seule fois : chaque module l'applique à sa
 // propre classe par @include (« composes » ne marche pas entre deux modules).
 
-// Hauteur commune des boutons d'un dialogue et des boutons secondaires :
-// 48 px, au-dessus des 44 px conseillés pour une cible tactile
-$hauteur-bouton-compact: 48px;
+// Hauteurs : $hauteur-controle (champs, boutons secondaires, boutons d'un
+// dialogue) et $hauteur-cta (bouton principal), dans _variables.scss
 
-// Bouton secondaire (contour) : « Annuler », « Retour », actions secondaires
+// Bouton secondaire (contour) : « Annuler », « Retour », actions
+// secondaires. Le seul du site, client comme admin (option B, 16/12/2026).
+// Graisse normale : le gras est réservé aux titres et au bouton principal.
+// Le survol est écrit en entier, sinon le survol global des boutons
+// (_base.scss, fond brun et texte blanc) l'emporte sur ce qu'il ne fixe pas.
 @mixin bouton-secondaire {
-    min-height: $hauteur-bouton-compact;
-    padding: 8px 16px;
+    min-height: $hauteur-controle;
+    padding: $spacing-xs $spacing-md;
     background: white;
     border: 1px solid $color-border;
-    border-radius: $radius-sm;
-    color: $color-text-label;
+    border-radius: $radius-md;
+    color: $color-text-primary;
     font-family: $font-primary;
     font-size: $font-size-body;
+    font-weight: $font-regular;
     cursor: pointer;
 
     &:hover:not(:disabled) {
+        background-color: $color-myLightGreen;
         border-color: $color-text-label;
+        color: $color-text-primary;
     }
 
     &:disabled {
-        opacity: 0.6;
+        opacity: 0.5;
         cursor: not-allowed;
+    }
+}
+
+// Champ de saisie (input, select) : même hauteur qu'un bouton secondaire.
+// Texte de 16 px : en dessous, Safari sur iPhone zoome sur le champ au focus.
+@mixin champ {
+    width: 100%;
+    min-height: $hauteur-controle;
+    padding: $spacing-xs $spacing-sm;
+    background-color: white;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+
+    &::placeholder {
+        color: $color-text-placeholder;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: $color-myOrange;
+        box-shadow: 0 0 0 3px rgba($color-myOrange, 0.15);
     }
 }
 
@@ -95,7 +126,7 @@ $hauteur-bouton-compact: 48px;
 
     > button {
         width: 100%;
-        height: $hauteur-bouton-compact;
+        height: $hauteur-controle;
         font-size: $font-size-body;
     }
 }
@@ -129,13 +160,16 @@ $largeur-etape: 560px;
     font-family: $font-primary;
     font-size: $font-size-h2;
     font-weight: $font-semibold;
+    line-height: $line-height-titre;
     color: $color-text-primary;
 }
 
-// ─── Boutons des formulaires de l'admin (desktop) ───────────────────────────
+// ─── Bouton principal des formulaires de l'admin (desktop) ─────────────────
 // Repris de admin/components/planning/ModeleFormActions, qui garde sa copie
-// jusqu'à ce qu'on le touche. « Annuler » se place juste à gauche du principal.
+// jusqu'à ce qu'on le touche. Le bouton secondaire est le même que celui du
+// site client (bouton-secondaire), juste à gauche du principal.
 @mixin bouton-principal-admin {
+    min-height: $hauteur-controle;
     padding: $spacing-xs $spacing-md;
     border: none;
     border-radius: $radius-md;
@@ -148,26 +182,6 @@ $largeur-etape: 560px;
 
     &:hover:not(:disabled) {
         opacity: 0.9;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-}
-
-@mixin bouton-secondaire-admin {
-    padding: $spacing-xs $spacing-md;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    background: white;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    color: $color-text-primary;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-        background-color: $color-myLightGreen;
     }
 
     &:disabled {

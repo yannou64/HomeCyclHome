@@ -8,11 +8,8 @@
 }
 
 .title {
-    font-family: $font-primary;
-    font-size: $font-size-h2;
-    font-weight: $font-semibold;
+    @include titre-etape;
     text-align: center;
-    color: black;
 }
 
 .chipRow {
@@ -73,23 +70,7 @@
 }
 
 .input {
-    background-color: white;
-    border: 1px solid $color-border;
-    border-radius: $radius-md;
-    font-family: $font-primary;
-    font-size: 0.875rem;
-    padding: 9px $spacing-sm;
-    width: 100%;
-    color: $color-text-primary;
-
-    &::placeholder {
-        color: $color-text-placeholder;
-    }
-
-    &:focus {
-        outline: none;
-        border-color: $color-myOrange;
-    }
+    @include champ;
 }
 
 // Adresse physique affichée en lecture seule dans le mode édition
@@ -97,9 +78,9 @@
     background-color: $color-myLightGreen;
     border: 1px solid $color-border;
     border-radius: $radius-md;
-    padding: 9px $spacing-sm;
+    padding: $spacing-xs $spacing-sm;
     font-family: $font-primary;
-    font-size: 0.875rem;
+    font-size: $font-size-body;
     color: $color-text-primary;
 }
 

@@ -70,6 +70,12 @@
     display: none;
 }
 
+// ── Illustration (accueil) ───────────────────────────────────────────────────
+// Desktop seulement : sur mobile, la photo et le logo occupent déjà le haut
+.illustration {
+    display: none;
+}
+
 // ── Section basse : carousel + dégradé depuis le vert menthe ─────────────────
 .bottomSection {
     height: 130px;
@@ -119,8 +125,8 @@
 
     @include desktop {
         .topSection {
-            display: flex;
-        } // restaurer la colonne photo gauche
+            display: grid;
+        } // restaurer la colonne photo gauche (grille des tiers, plus bas)
     }
 }
 
@@ -135,7 +141,11 @@
         grid-template-rows: 1fr auto;
     }
 
-    // Colonne gauche : image Lyon pleine hauteur + logo centré par-dessus
+    // Colonne gauche : image Lyon pleine hauteur + logo par-dessus, au tiers
+    // supérieur (choix de Yannick du 16/12/2026). La colonne est découpée en
+    // trois tiers égaux (minmax(0, 1fr) : un tiers ne grandit pas avec le
+    // logo) ; le logo occupe les deux tiers du haut et s'y centre, son centre
+    // tombe donc à 1/3 de la hauteur
     .topSection {
         grid-column: 1;
         grid-row: 1 / 3; // occupe toute la hauteur de la grille
@@ -144,13 +154,17 @@
         background-size: cover;
         background-position: center;
         opacity: 0.9;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        display: grid;
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+        justify-items: center;
     }
 
-    // Logo centré sur la colonne photo — visible uniquement sur desktop
+    // Logo sur la colonne photo — visible uniquement sur desktop.
+    // « safe » : sur un écran très bas, si le logo dépasse ses deux tiers,
+    // il part du haut au lieu d'être coupé au-dessus
     .leftOverlay {
+        grid-row: 1 / 3;
+        align-self: safe center;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -170,10 +184,48 @@
         padding: $spacing-md $spacing-lg;
     }
 
+    // Option « centrer » : un formulaire court (connexion) reste au milieu
+    // de la hauteur. « safe » : si le contenu dépasse la hauteur, il repart
+    // du haut au lieu d'être coupé au-dessus
+    .compact.centrer .contentSection {
+        justify-content: safe center;
+    }
+
     // L'avertissement se place au-dessus du contenu, sans chevaucher la photo
     .avertissement {
         margin-top: 0;
         position: static;
+    }
+
+    // Illustration au-dessus de la card, à sa largeur. L'image est elle-même
+    // l'élément flex de la colonne :
+    // - sa hauteur de départ découle de sa largeur (height: auto, proportions
+    //   du SVG) ;
+    // - flex-shrink: 1 + min-height: 0 : quand la hauteur manque, c'est elle
+    //   qui rétrécit, pas la card (qui garde sa hauteur de contenu) ;
+    // - object-fit: contain : le dessin rétrécit sans se déformer, centré
+    //   dans sa boîte.
+    .illustration {
+        display: block;
+        flex: 0 1 auto;
+        min-height: 0;
+        width: 100%;
+        max-width: $largeur-etape;
+        height: auto;
+        object-fit: contain;
+
+        // Écran trop bas : plutôt qu'une miette de quelques pixels, pas
+        // d'illustration. Sass fusionne cette requête avec celle du mixin
+        // desktop : (min-width: 1024px) and (max-height: 750px)
+        @media (max-height: #{$bp-hauteur-illustration}) {
+            display: none;
+        }
+    }
+
+    // L'avertissement s'affiche (limite atteinte) : il prend la place de
+    // l'illustration, comme il prend celle du logo sur mobile
+    .contentSection:has(.avertissement:not(:empty)) .illustration {
+        display: none;
     }
 
     // Colonne droite, ligne haute : contenu de la page
@@ -188,12 +240,14 @@
         min-height: 300px; // évite un affichage trop compressé si peu de contenu
     }
 
-    // Colonne droite, ligne basse : carousel — 33% de la hauteur visible hors header/footer
-    // 120px = header (50px) + footer (~70px)
+    // Colonne droite, ligne basse : carousel — un quart de la hauteur visible
+    // hors header/footer (120px = header ~50px + footer ~70px), borné : ni
+    // minuscule sur un petit écran, ni envahissant sur un grand. La hauteur
+    // gagnée va à l'illustration de l'accueil (choix de Yannick du 16/12/2026)
     .bottomSection {
         grid-column: 2;
         grid-row: 2;
-        height: calc((100vh - 120px) / 3);
+        height: clamp(160px, calc((100vh - 120px) / 4), 240px);
 
         // Pas de dégradé sur desktop
         &::before {

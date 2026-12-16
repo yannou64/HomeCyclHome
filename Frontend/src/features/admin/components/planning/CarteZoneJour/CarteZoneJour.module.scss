@@ -25,7 +25,7 @@
 
 .inactive,
 .repere {
-    font-size: $font-size-label;
+    font-size: $font-size-caption;
     color: $color-text-label;
 }
 
@@ -39,7 +39,7 @@
     height: 13rem;
     border: 1px dashed $color-border;
     border-radius: $radius-md;
-    font-size: $font-size-label;
+    font-size: $font-size-caption;
     font-weight: $font-semibold;
     color: $color-text-primary;
     text-transform: uppercase;

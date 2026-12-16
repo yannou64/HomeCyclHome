@@ -8,7 +8,7 @@ export default function LoginPage() {
     return (
         <>
             <Header />
-            <PageLayout>
+            <PageLayout centrer>
                 <Card>
                     <LoginForm />
                 </Card>
