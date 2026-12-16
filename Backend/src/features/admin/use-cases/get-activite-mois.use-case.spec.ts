@@ -116,10 +116,13 @@ describe("US-03 Afficher l'activité et le chiffre d'affaires du mois 2.0", () =
             ligne('Annulee', '2026-12-10'),
         ]);
 
-        const { mois, histogramme } = await useCase.execute();
+        const { mois, aujourdhui, histogramme } = await useCase.execute();
 
         // Le mois en cours, en jours de Paris, est celui qui est lu
         expect(mois).toEqual({ du: '2026-12-01', au: '2026-12-31' });
+        // RG16 : le jour du repère « Aujourd'hui », renvoyé par le serveur
+        // dans le fuseau d'exploitation (horloge figée au 15/12 à midi)
+        expect(aujourdhui).toBe('2026-12-15');
         expect(repo.trouverActivite).toHaveBeenCalledWith(
             '2026-12-01',
             '2026-12-31',

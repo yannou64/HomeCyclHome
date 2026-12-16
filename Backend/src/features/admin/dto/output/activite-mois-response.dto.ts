@@ -66,6 +66,13 @@ export class ActiviteMoisResponseDto {
     @ApiProperty({ type: ActiviteMoisPeriodeResponseDto })
     mois!: ActiviteMoisPeriodeResponseDto;
 
+    @ApiProperty({
+        example: '2026-12-15',
+        description:
+            "Aujourd'hui, jour du fuseau d'exploitation : le repère de l'histogramme (RG16)",
+    })
+    aujourdhui!: string;
+
     @ApiProperty({ type: ActiviteMoisCompteursResponseDto })
     activite!: ActiviteMoisCompteursResponseDto;
 

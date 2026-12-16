@@ -32,6 +32,9 @@ export type ActiviteMois = {
     // Le mois en cours, en jours de Paris : sert aussi de filtre de période
     // à la liste que les cards ouvrent (RG17)
     mois: { du: string; au: string };
+    // Aujourd'hui ('AAAA-MM-JJ', jour de Paris), calculé par le serveur : le
+    // repère « Aujourd'hui » de l'histogramme (RG16)
+    aujourdhui: string;
     activite: {
         total: number;
         planifiees: number;

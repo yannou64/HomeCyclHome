@@ -1,6 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { JourActivite } from '../../../types/dashboard.types';
-import { jourAParis } from '../../../utils/jourCalendrier';
 import { BatonJour } from './BatonJour';
 import { InfobulleJour } from './InfobulleJour';
 import { RepereAujourdhui } from './RepereAujourdhui';
@@ -18,6 +17,7 @@ import styles from './HistogrammeMois.module.scss';
 
 interface HistogrammeMoisProps {
     jours: JourActivite[]; // du 1er au dernier jour du mois (API)
+    aujourdhui: string; // jour du repère « Aujourd'hui », renvoyé par l'API (RG16)
 }
 
 /**
@@ -29,12 +29,10 @@ interface HistogrammeMoisProps {
  * clavier (flèches gauche et droite, une seule tabulation pour tout le
  * graphique), et tableau réservé aux lecteurs d'écran.
  */
-export function HistogrammeMois({ jours }: HistogrammeMoisProps) {
+export function HistogrammeMois({ jours, aujourdhui }: HistogrammeMoisProps) {
     // Jour dont l'infobulle est ouverte ; null = aucune
     const [survol, setSurvol] = useState<number | null>(null);
-    // Aujourd'hui, en jour de Paris (le fuseau d'exploitation), lu une fois
-    // au montage, en même temps que les données (RG11). -1 : hors du mois
-    const [aujourdhui] = useState(() => jourAParis(new Date().toISOString()));
+    // Colonne du repère « Aujourd'hui » ; -1 : hors du mois affiché
     const iAujourdhui = jours.findIndex((j) => j.jour === aujourdhui);
 
     const { graduations, y } = echelle(jours);

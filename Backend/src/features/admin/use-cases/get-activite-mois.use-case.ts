@@ -56,7 +56,7 @@ const enCentimes = (euros: number) => Math.round(euros * 100);
 function activiteDuMois(
     lignes: LigneActivite[],
     mois: { du: JourCalendaire; au: JourCalendaire },
-): Omit<ActiviteMoisResponseDto, 'mois'> {
+): Omit<ActiviteMoisResponseDto, 'mois' | 'aujourdhui'> {
     const avec = (statut: StatutIntervention) =>
         lignes.filter((l) => l.statut === statut);
 
@@ -125,12 +125,15 @@ export class GetActiviteMoisUseCase {
     ) {}
 
     async execute(): Promise<ActiviteMoisResponseDto> {
-        // RG13 : le mois d'aujourd'hui, en jours de Paris
-        const mois = moisDe(aujourdHui());
+        // RG13 : le mois d'aujourd'hui, en jours de Paris. Ce jour est aussi
+        // renvoyé : l'écran y pose le repère « Aujourd'hui » (RG16), sans
+        // recalculer le fuseau de son côté
+        const aujourdhui = aujourdHui();
+        const mois = moisDe(aujourdhui);
         const lignes = await this.interventions.trouverActivite(
             mois.du,
             mois.au,
         );
-        return { mois, ...activiteDuMois(lignes, mois) };
+        return { mois, aujourdhui, ...activiteDuMois(lignes, mois) };
     }
 }

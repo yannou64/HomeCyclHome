@@ -6,6 +6,7 @@ import type {
 import type { ActiviteMois } from '../../../types/dashboard.types';
 import { HistogrammeMois } from '../HistogrammeMois/HistogrammeMois';
 import { ThemeTableauDeBord } from '../ThemeTableauDeBord/ThemeTableauDeBord';
+import { enEuros, titreDuMois } from './formatActivite';
 import styles from './ActiviteDuMois.module.scss';
 
 interface ActiviteDuMoisProps {
@@ -37,26 +38,6 @@ const COMPTEURS: {
         statut: 'Annulee',
     },
 ];
-
-// Montant en euros, à la française : « 1 234,50 € »
-const enEuros = (montant: number) =>
-    montant.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
-
-/**
- * « Activité de décembre 2026 », à partir du premier jour du mois renvoyé
- * par l'API ; « Activité du mois » tant qu'il manque. Élision devant une
- * voyelle : « Activité d'avril », « d'août », « d'octobre ».
- */
-function titreDuMois(du: string | undefined): string {
-    if (!du) return 'Activité du mois';
-    // Midi UTC, lu en UTC : le jour ne peut pas glisser d'un fuseau à l'autre
-    const mois = new Date(`${du}T12:00:00Z`).toLocaleDateString('fr-FR', {
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-    });
-    return /^[aeiou]/.test(mois) ? `Activité d'${mois}` : `Activité de ${mois}`;
-}
 
 /**
  * Premier thème du tableau de bord : l'activité du mois et son chiffre
@@ -121,7 +102,10 @@ export function ActiviteDuMois({ onOuvrirToutes }: ActiviteDuMoisProps) {
 
                     <div className={styles.graphique}>
                         {activite && (
-                            <HistogrammeMois jours={activite.histogramme} />
+                            <HistogrammeMois
+                                jours={activite.histogramme}
+                                aujourdhui={activite.aujourdhui}
+                            />
                         )}
 
                         {/* Chiffre d'affaires TTC (RG15) : jamais cliqué */}

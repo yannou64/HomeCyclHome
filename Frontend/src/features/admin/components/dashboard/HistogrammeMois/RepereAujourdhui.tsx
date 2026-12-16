@@ -12,7 +12,7 @@ const DEMI_LIBELLE = 32;
 /**
  * Repère du jour d'aujourd'hui sur l'histogramme du mois : un trait fin en
  * pointillé sur toute la hauteur de sa colonne, « Aujourd'hui » écrit
- * au-dessus (choix de Yannick du 16/12/2026). Rendu dans le <svg> de
+ * au-dessus (RG16). Le jour vient du serveur. Rendu dans le <svg> de
  * HistogrammeMois, avant les bâtons : le bâton du jour reste par-dessus.
  */
 export function RepereAujourdhui({ x }: RepereAujourdhuiProps) {
