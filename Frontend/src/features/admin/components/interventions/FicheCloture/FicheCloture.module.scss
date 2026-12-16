@@ -1,0 +1,42 @@
+@use '../../../../../app/styles/index' as *;
+
+// RG7 : les actions de clôture en bas à droite de la fiche
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: $spacing-xs;
+}
+
+// « Contrôler le paiement », « Décocher la clôture » : le contour orange des
+// actions de clôture d'avant l'écart E1, recopié de FicheActions
+// (composes impossible entre deux modules) ; même hauteur que le principal
+.secondaire {
+    min-height: $hauteur-controle;
+    padding: $spacing-xs $spacing-md;
+    border: 1px solid $color-myOrange;
+    border-radius: $radius-md;
+    background: white;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    font-weight: $font-semibold;
+    color: $color-myOrange;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+// « Clôturer »
+.principal {
+    @include bouton-principal-admin;
+}
+
+// Refus du clic direct, sous les boutons
+.error {
+    text-align: right;
+    font-size: $font-size-label;
+    color: $color-error;
+}

@@ -17,6 +17,7 @@ import type {
     TransitionAAppliquer,
     SaisiePaiementLue,
     EtatControle,
+    ClotureAEnregistrer,
     ControleAEnregistrer,
     InterventionTechnicien,
     EtatDeclaration,
@@ -1382,15 +1383,14 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
         d: ControleAEnregistrer,
     ): Promise<{ ok: boolean }> {
         try {
-            // Tout ou rien (RG8, RG13) : paiement, clôture et commentaire
+            // Tout ou rien (RG13) : paiement et commentaire
             await this.prisma.$transaction(async (tx) => {
                 // 1. Écriture conditionnelle sur l'intervention : encore
-                //    Réalisée et non clôturée (RG3, RG5). Elle pose la date
-                //    de clôture si la case est cochée (RG7) ; sinon date_maj
-                //    est écrite pour que la ligne soit réellement modifiée.
-                //    Dans les deux cas la ligne reste verrouillée jusqu'à la
-                //    fin de la transaction : une transition ou un autre
-                //    contrôle simultané attend, puis ne la trouve plus.
+                //    Réalisée et non clôturée (RG5). date_maj est écrite
+                //    pour que la ligne soit réellement modifiée : elle reste
+                //    verrouillée jusqu'à la fin de la transaction, et une
+                //    transition, une clôture ou un autre contrôle simultané
+                //    attend, puis ne la trouve plus dans l'état attendu.
                 exigerLignesModifiees(
                     await tx.intervention.updateMany({
                         where: {
@@ -1398,9 +1398,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                             statut: 'Realisee',
                             date_cloture: null,
                         },
-                        data: d.cloture
-                            ? { date_cloture: d.cloture }
-                            : { date_maj: new Date() },
+                        data: { date_maj: new Date() },
                     }),
                 );
 
@@ -1408,7 +1406,6 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                 //    que le serveur a lu : un autre admin a pu le corriger
                 //    entre la lecture et l'écriture (RG13). Un seul paiement
                 //    par intervention (clé unique) : remplacé, jamais doublé.
-                //    Inchangé (clôture seule) : rien à écrire.
                 const champs = d.paiement && {
                     montant_total: d.paiement.montant,
                     mode_paiement: d.paiement.mode,
@@ -1435,7 +1432,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
                     });
                 }
 
-                // 3. Trace en tête du commentaire partagé (RG6, RG8, RG12)
+                // 3. Trace en tête du commentaire partagé (RG6)
                 exigerLignesModifiees({
                     count: await ajouterAuCommentaire(
                         tx,
@@ -1455,6 +1452,57 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             ) {
                 return { ok: false };
             }
+            throw err;
+        }
+    }
+
+    async cloturer(d: ClotureAEnregistrer): Promise<{ ok: boolean }> {
+        try {
+            // Tout ou rien (RG8, RG13) : date de clôture et commentaire,
+            // justification comprise
+            await this.prisma.$transaction(async (tx) => {
+                // 1. Écriture conditionnelle : la date n'est posée que si
+                //    l'intervention est encore Réalisée et non clôturée
+                //    (RG3, RG7). La ligne reste verrouillée jusqu'à la fin
+                //    de la transaction.
+                exigerLignesModifiees(
+                    await tx.intervention.updateMany({
+                        where: {
+                            id: d.interventionId,
+                            statut: 'Realisee',
+                            date_cloture: null,
+                        },
+                        data: { date_cloture: d.cloture },
+                    }),
+                );
+
+                // 2. Le montant encaissé est encore celui sur lequel le
+                //    serveur a calculé l'écart (RG8, RG13). Lu après le
+                //    verrou : une correction écrit d'abord l'intervention
+                //    (enregistrerControle), donc elle est soit déjà validée,
+                //    et visible ici, soit en attente derrière ce verrou.
+                exigerLignesModifiees({
+                    count: await tx.paiement.count({
+                        where: {
+                            intervention_id: d.interventionId,
+                            montant_total: d.montantLu,
+                        },
+                    }),
+                });
+
+                // 3. Trace en tête du commentaire partagé (RG8, RG12)
+                exigerLignesModifiees({
+                    count: await ajouterAuCommentaire(
+                        tx,
+                        d.interventionId,
+                        d.entreeCommentaire,
+                    ),
+                });
+            });
+            return { ok: true };
+        } catch (err) {
+            // L'état a changé entre la lecture et l'écriture
+            if (estEtatModifieEntreTemps(err)) return { ok: false };
             throw err;
         }
     }

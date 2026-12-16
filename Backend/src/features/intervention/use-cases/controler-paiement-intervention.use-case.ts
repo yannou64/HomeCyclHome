@@ -1,5 +1,4 @@
 import {
-    BadRequestException,
     ConflictException,
     Inject,
     Injectable,
@@ -11,28 +10,22 @@ import {
     type PaiementAEcrire,
 } from '../repositories/interventions.repository.interface';
 import { entreeCommentaire } from '../../../shared/domain/commentaire-partage';
-import {
-    aujourdHui,
-    instantDuJour,
-    jourTravail,
-} from '../../../shared/domain/jour-travail';
+import { jourTravail } from '../../../shared/domain/jour-travail';
 import { dateEncaissementValide } from './modifier-statut-intervention.use-case';
-import { ecartDeMontant } from './get-admin-intervention-detail.use-case';
 import type { ControlerPaiementInterventionDto } from '../dto/input/controler-paiement-intervention.dto';
 import type { ControlePaiementResponseDto } from '../dto/output/controle-paiement-response.dto';
 
 /**
- * « Enregistrer » sur le bloc paiement de la fiche d'une intervention
- * (« (Admin) Contrôler le paiement et clôturer une intervention 2.0 »).
+ * « Enregistrer » du dialogue « Contrôler le paiement » de la fiche d'une
+ * intervention (« (Admin) Contrôler le paiement et clôturer une
+ * intervention 2.0 », US-01).
  *
- * US-01 : l'admin corrige le paiement d'une Réalisée non clôturée. Le
- * serveur relit l'état, refuse ce qui n'est pas corrigeable, compare champ
- * par champ et, s'il y a un changement, remplace le paiement et le trace en
- * une transaction conditionnelle.
- *
- * US-02 : la case « Clôturer » part avec le même « Enregistrer ». L'écart se
- * calcule sur le montant envoyé, donc corrigé (RG8) ; correction, clôture et
- * trace s'écrivent dans la même transaction.
+ * L'admin corrige le paiement d'une Réalisée non clôturée. Le serveur relit
+ * l'état, refuse ce qui n'est pas corrigeable, compare champ par champ et,
+ * s'il y a un changement, remplace le paiement et le trace en une
+ * transaction conditionnelle. La clôture est un geste distinct depuis
+ * l'écart E1 du 15/12/2026 (CloturerInterventionUseCase) : elle lit le
+ * montant que cette correction a enregistré (RG8).
  */
 @Injectable()
 export class ControlerPaiementInterventionUseCase {
@@ -49,15 +42,6 @@ export class ControlerPaiementInterventionUseCase {
         // US-01 CA02
         if (!etat) throw new NotFoundException('Intervention introuvable');
 
-        const cloturer = dto.cloturer === true;
-
-        // RG3 : seule une Réalisée se clôture
-        if (cloturer && etat.statut !== 'Realisee') {
-            throw new ConflictException({
-                message: 'Seule une intervention réalisée peut être clôturée.',
-                code: 'CLOTURE_IMPOSSIBLE',
-            });
-        }
         // RG5, écart du 09/12/2026 : seule une Réalisée a un paiement
         // corrigeable ; une En conflit se corrige à son retour en Réalisée
         if (etat.statut !== 'Realisee') {
@@ -91,46 +75,18 @@ export class ControlerPaiementInterventionUseCase {
         // RG6 : « ancien → nouveau » pour chaque champ modifié ; aucun
         // changement, aucune écriture (écart du 09/12/2026 : pas un refus)
         const changements = changementsDuPaiement(etat.paiement, paiement);
-        const paiementCorrige = changements.length > 0;
+        if (changements.length === 0) return { paiementCorrige: false };
 
-        // RG8 : un écart, calculé sur le montant corrigé, doit être justifié
-        // pour clôturer. Un texte fait d'espaces est vide.
-        const justification = dto.justification?.trim() || undefined;
-        const ecart = ecartDeMontant(paiement.montant, etat.prixFige);
-        if (cloturer && ecart && !justification) {
-            throw new BadRequestException({
-                message:
-                    'Le montant encaissé diffère du prix : justifiez l’écart pour clôturer.',
-                code: 'JUSTIFICATION_OBLIGATOIRE',
-            });
-        }
-
-        // RG6, RG9 : ni correction ni clôture, rien à écrire
-        if (!paiementCorrige && !cloturer) {
-            return { paiementCorrige: false, cloturee: false };
-        }
-
-        // Écart du 09/12/2026 : une seule entrée par « Enregistrer », dans
-        // l'ordre correction, clôture (RG12), justification (RG8)
-        const morceaux = [...changements];
-        if (cloturer) {
-            morceaux.push('Clôture');
-            if (ecart && justification) {
-                morceaux.push(`Justification de l’écart : ${justification}`);
-            }
-        }
-
-        // RG8, RG13 : une transaction, conditionnée à l'état lu
+        // RG6 : une seule entrée réunit tous les champs modifiés ; RG13 :
+        // une transaction, conditionnée à l'état lu
         const { ok } = await this.repo.enregistrerControle({
             interventionId: id,
             paiementLu: etat.paiement,
-            paiement: paiementCorrige ? paiement : null,
-            // RG7 : le jour de Paris, à minuit, comme la date d'encaissement
-            cloture: cloturer ? instantDuJour(aujourdHui(maintenant), 0) : null,
+            paiement,
             entreeCommentaire: entreeCommentaire(
                 maintenant,
                 'Admin',
-                morceaux.join(' · '),
+                changements.join(' · '),
             ),
         });
         // US-01 CA17 : l'intervention a changé entre la lecture et l'écriture
@@ -141,7 +97,7 @@ export class ControlerPaiementInterventionUseCase {
                 code: 'INTERVENTION_MODIFIEE',
             });
         }
-        return { paiementCorrige, cloturee: cloturer };
+        return { paiementCorrige: true };
     }
 }
 

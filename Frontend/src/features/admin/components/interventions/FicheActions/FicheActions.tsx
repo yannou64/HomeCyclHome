@@ -3,8 +3,6 @@ import styles from './FicheActions.module.scss';
 
 interface FicheActionsProps {
     actions: ActionFiche[]; // décidées par l'API selon le statut (RG12)
-    // Bouton secondaire (contour) : la clôture, en bas de la fiche
-    secondaire?: boolean;
     // Appelé au clic d'une action dont le cas d'utilisation est livré
     onAction?: (action: ActionFiche) => void;
 }
@@ -21,8 +19,8 @@ const ACTIONS_LIVREES: ActionFiche[] = [
 const LIBELLES: Record<ActionFiche, string> = {
     'modifier-statut': 'Modifier le statut',
     'creer-intervention': 'Créer une nouvelle intervention',
-    // Corriger le paiement et clôturer (choix de Yannick du 09/12/2026)
-    cloturer: 'Contrôler le paiement',
+    // Affichées par FicheCloture, en bas de la fiche, pas ici
+    cloturer: 'Clôturer',
     'decocher-cloture': 'Décocher la clôture',
 };
 
@@ -31,14 +29,10 @@ const LIBELLES: Record<ActionFiche, string> = {
  * statut ; aucune pour une annulée. Chacune ouvre un autre cas d'utilisation
  * de l'épique : désactivées (« Disponible prochainement ») tant qu'il n'est
  * pas livré (écart du 07/12/2026). Toutes sont livrées : « Modifier le
- * statut », « Créer une nouvelle intervention », « Contrôler le paiement »
- * et « Décocher la clôture ».
+ * statut » et « Créer une nouvelle intervention » ; les actions de clôture
+ * ont leurs propres boutons, en bas de la fiche (FicheCloture).
  */
-export function FicheActions({
-    actions,
-    secondaire,
-    onAction,
-}: FicheActionsProps) {
+export function FicheActions({ actions, onAction }: FicheActionsProps) {
     if (actions.length === 0) return null;
 
     return (
@@ -49,9 +43,7 @@ export function FicheActions({
                     <button
                         key={a}
                         type="button"
-                        className={
-                            secondaire ? styles.boutonSecondaire : styles.bouton
-                        }
+                        className={styles.bouton}
                         disabled={!livree}
                         title={livree ? undefined : 'Disponible prochainement'}
                         onClick={livree ? () => onAction?.(a) : undefined}

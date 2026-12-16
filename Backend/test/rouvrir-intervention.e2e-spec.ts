@@ -125,18 +125,12 @@ describe('US-03 Rouvrir une intervention clôturée 2.0', () => {
         ).split('\n');
         expect(lignes.slice(1)).toEqual([JUSTIFICATION]);
 
-        // Reclôturer sans nouvelle justification est refusé
+        // Reclôturer (bouton « Clôturer ») sans nouvelle justification est
+        // refusé
         const r = await request(serveur)
-            .patch(`/api/admin/interventions/${i.id}/controle`)
+            .post(`/api/admin/interventions/${i.id}/cloture`)
             .set('Cookie', cookiesAdmin)
-            .send({
-                paiement: {
-                    montant: 40,
-                    mode: 'Carte bancaire',
-                    dateEncaissement: '2026-11-02',
-                },
-                cloturer: true,
-            })
+            .send({})
             .expect(400);
         expect(r.body).toMatchObject({ code: 'JUSTIFICATION_OBLIGATOIRE' });
         expect((await enBase(i.id)).date_cloture).toBeNull();

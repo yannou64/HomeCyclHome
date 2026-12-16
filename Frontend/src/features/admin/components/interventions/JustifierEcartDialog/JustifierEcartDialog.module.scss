@@ -1,0 +1,72 @@
+@use '../../../../../app/styles/index' as *;
+
+// Recopié de ControlerPaiementDialog (composes impossible entre deux modules)
+
+.content {
+    font-family: $font-primary !important;
+    max-width: 480px !important;
+    background-color: white !important;
+    padding: $spacing-lg !important;
+    border-radius: $radius-lg !important;
+}
+
+.title {
+    font-family: $font-primary;
+    font-size: $font-size-h2;
+    font-weight: $font-bold;
+    color: $color-text-primary;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    margin-top: $spacing-sm;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+// Libellé de formulaire, au-dessus d'un champ
+.label {
+    font-size: $font-size-label;
+    font-weight: $font-semibold;
+    color: $color-text-primary;
+}
+
+.textarea {
+    padding: $spacing-xs $spacing-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    font-family: $font-primary;
+    font-size: $font-size-body;
+    color: $color-text-primary;
+    background: white;
+    resize: vertical;
+
+    &:focus {
+        outline: none;
+        border-color: $color-myOrange;
+    }
+}
+
+.error {
+    font-size: $font-size-label;
+    color: $color-error;
+}
+
+// Règle « Dialogue » : côte à côte, même largeur, même hauteur
+.actions {
+    @include actions-dialogue;
+}
+
+.cancelButton {
+    @include bouton-secondaire;
+}
+
+.submitButton {
+    @include bouton-principal-admin;
+}

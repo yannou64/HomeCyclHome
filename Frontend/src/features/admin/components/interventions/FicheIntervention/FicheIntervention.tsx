@@ -112,8 +112,13 @@ export function FicheIntervention({
                             <FicheCloture
                                 interventionId={fiche.id}
                                 prixFige={fiche.prixFige}
+                                ecartMontant={fiche.ecartMontant}
                                 actions={actionsCloture ?? []}
                                 onRecharger={f.recharger}
+                                // CA19 de « Clôturer une intervention » :
+                                // le chemin de « ← Retour », qui relit la
+                                // liste et ses compteurs
+                                onCloturee={onRetour}
                             />
                         </div>
                     </section>

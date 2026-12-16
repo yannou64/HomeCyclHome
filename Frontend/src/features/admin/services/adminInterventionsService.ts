@@ -91,8 +91,8 @@ export const adminInterventionsService = {
         return r.data;
     },
 
-    // « Contrôler le paiement et clôturer » : correction et clôture d'un
-    // seul « Enregistrer » (US-01, US-02)
+    // « Contrôler le paiement » : la correction du paiement (US-01), un
+    // geste distinct de la clôture (écart E1 du 15/12/2026)
     async controlerPaiement(
         id: string,
         payload: ControlePaiementPayload,
@@ -104,7 +104,16 @@ export const adminInterventionsService = {
         return r.data;
     },
 
-    // Décocher la clôture (US-03) : 204, sans corps
+    // Le bouton « Clôturer » (US-02) : 204, sans corps. La justification,
+    // saisie dans la fenêtre ouverte en cas d'écart, est exigée par le
+    // serveur, qui calcule l'écart sur le montant enregistré (RG8)
+    async cloturer(id: string, justification?: string): Promise<void> {
+        await apiClient.post(`/admin/interventions/${id}/cloture`, {
+            justification,
+        });
+    },
+
+    // Le bouton « Dé-clôturer » (US-03) : 204, sans corps
     async rouvrir(id: string): Promise<void> {
         await apiClient.delete(`/admin/interventions/${id}/cloture`);
     },
