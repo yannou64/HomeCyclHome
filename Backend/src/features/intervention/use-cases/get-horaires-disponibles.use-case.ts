@@ -10,9 +10,13 @@ import {
     ajouterJours,
     aujourdHui,
     instantDuJour,
+    minutesDuJour,
 } from '../../../shared/domain/jour-travail';
 import type { GetHorairesQueryDto } from '../dto/input/get-horaires-query.dto';
-import type { HorairesDisponiblesResponseDto } from '../dto/output/horaires-disponibles-response.dto';
+import type {
+    GrilleHorairesResponseDto,
+    HorairesDisponiblesResponseDto,
+} from '../dto/output/horaires-disponibles-response.dto';
 import {
     INTERVENTIONS_REPO,
     type IInterventionsRepository,
@@ -21,6 +25,40 @@ import {
 /** RG4 : du lendemain (J+1) au 30ᵉ jour (J+30) inclus. */
 const PREMIER_JOUR = 1;
 const DERNIER_JOUR = 30;
+
+/** 510 minutes → « 08:30 » */
+function heureDeLaGrille(minutes: number): string {
+    const heures = String(Math.floor(minutes / 60)).padStart(2, '0');
+    const reste = String(minutes % 60).padStart(2, '0');
+    return `${heures}:${reste}`;
+}
+
+/**
+ * RG15 : bornes de la grille du calendrier, communes à tous les jours. Le
+ * plus petit début (en minutes d'horloge de Paris, quel que soit le jour) est
+ * arrondi à l'heure inférieure, la plus grande fin à l'heure supérieure :
+ * 8h30 → 8h00, 16h30 → 17h00, et une heure pleine reste telle quelle
+ * (17h00 → 17h00). Aucun horaire : pas de grille, le calendrier n'est pas
+ * affiché (RG18).
+ *
+ * Exportée pour la création par l'admin, qui suit la même règle (RG5 de
+ * « (Admin) Créer une intervention 2.0 ») : même module, donc la règle reste
+ * dans le use case qui l'a introduite (Backend/CLAUDE.md, section 3).
+ *
+ * Une fin ne tombe jamais à minuit (que minutesDuJour lirait 0) : un bloc
+ * finit par un créneau de déplacement, qui commence au plus tard à 23h30.
+ */
+export function bornesGrille(
+    horaires: { debut: Date; fin: Date }[],
+): GrilleHorairesResponseDto | null {
+    if (horaires.length === 0) return null;
+    const debuts = horaires.map((h) => minutesDuJour(h.debut));
+    const fins = horaires.map((h) => minutesDuJour(h.fin));
+    return {
+        debut: heureDeLaGrille(Math.floor(Math.min(...debuts) / 60) * 60),
+        fin: heureDeLaGrille(Math.ceil(Math.max(...fins) / 60) * 60),
+    };
+}
 
 /**
  * Calcule les horaires proposables pour un forfait dans une zone (US-02
@@ -82,14 +120,15 @@ export class GetHorairesDisponiblesUseCase {
         const retenus = unHoraireParHeure(blocs, creneaux);
 
         // RG15, RG16 : début et fin arrondie seulement, jamais le technicien
-        // (CA17). Aucun horaire : liste vide, le tunnel affiche le message
-        // de RG18 (CA19).
+        // (CA17), et les bornes de la grille (CA23). Aucun horaire : liste
+        // vide et pas de grille, le tunnel affiche le message de RG18 (CA19).
         return {
             periode: { debut: premierJour, fin: dernierJour },
             horaires: retenus.map((b) => ({
                 debut: b.debut.toISOString(),
                 fin: b.fin.toISOString(),
             })),
+            grille: bornesGrille(retenus),
         };
     }
 }
