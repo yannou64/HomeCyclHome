@@ -186,6 +186,8 @@ describe('US-02 Calculer et proposer les horaires disponibles 2.0', () => {
         const reponse = await demander();
 
         expect(reponse.horaires).toEqual([]);
+        // Sans horaire, pas de grille : le calendrier n'est pas affiché
+        expect(reponse.grille).toBeNull();
         expect(reponse.periode).toEqual({
             debut: DEMAIN,
             fin: '2026-07-01',
@@ -208,5 +210,32 @@ describe('US-02 Calculer et proposer les horaires disponibles 2.0', () => {
             '2026-06-02 10:00',
             '2026-06-02 10:30',
         ]);
+    });
+
+    it('CA23 — premier début 8h30 et dernière fin 16h30 : grille de 8h00 à 17h00 ; une dernière fin à 17h00 donne une borne à 17h00 [RG15]', async () => {
+        // Le premier début et la dernière fin tombent sur deux jours
+        // différents : les bornes se calculent sur l'ensemble des jours, pas
+        // jour par jour. Forfait de 60 min = déplacement + 2 créneaux +
+        // déplacement : le lendemain (8h00–12h00) donne le premier début,
+        // 8h30 ; le surlendemain (13h00–17h00) la dernière fin, 16h30
+        // (horaire de 15h30, retour sur le créneau de 16h30).
+        repo.trouverCreneauxDeLaZone.mockResolvedValueOnce([
+            ...suite(DEMAIN, 8 * 60, 12 * 60),
+            ...suite(APRES_DEMAIN, 13 * 60, 17 * 60),
+        ]);
+        const reponse = await demander();
+        expect(reponse.grille).toEqual({ debut: '08:00', fin: '17:00' });
+
+        // Le surlendemain va jusqu'à 17h30 : dernière fin à 17h00 (horaire
+        // de 16h00), déjà une heure pleine, la borne reste 17h00
+        repo.trouverCreneauxDeLaZone.mockResolvedValueOnce([
+            ...suite(DEMAIN, 8 * 60, 12 * 60),
+            ...suite(APRES_DEMAIN, 13 * 60, 17 * 60 + 30),
+        ]);
+        const fin17h = await demander();
+        expect(fin17h.horaires.map((h) => enClair(h.fin)).at(-1)).toBe(
+            '2026-06-03 17:00',
+        );
+        expect(fin17h.grille).toEqual({ debut: '08:00', fin: '17:00' });
     });
 });

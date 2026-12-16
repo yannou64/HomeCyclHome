@@ -5,7 +5,11 @@ import frLocale from '@fullcalendar/core/locales/fr';
 import type { EventClickArg, EventInput } from '@fullcalendar/core';
 import { useState } from 'react';
 import { BarreJour } from '../BarreJour/BarreJour';
-import type { Horaire, PeriodeHoraires } from '../../types/horaire.types';
+import type {
+    GrilleHoraires,
+    Horaire,
+    PeriodeHoraires,
+} from '../../types/horaire.types';
 import {
     demiHeuresDeLaPlage,
     finDeDemiHeure,
@@ -17,6 +21,7 @@ import styles from './CalendrierHoraires.module.scss';
 interface CalendrierHorairesProps {
     periode: PeriodeHoraires; // bornes de la navigation, fixées par le serveur
     horaires: Horaire[]; // au moins un (le cas « aucun » est traité en amont)
+    grille: GrilleHoraires; // bornes de la grille, fixées par le serveur
     // Jour d'ouverture ; absent : le premier jour qui a un horaire
     jourInitial?: string;
     selection: Horaire | null; // l'horaire choisi, tenu par le parent
@@ -27,9 +32,9 @@ interface CalendrierHorairesProps {
  * Calendrier des horaires, partagé par le tunnel de réservation (US-03
  * « Choisir un horaire et voir la plage occupée 2.0 ») et la création d'une
  * intervention par l'admin (US-02 « Choisir un horaire pour le client
- * 2.0 »). Un jour à la fois, grille fixe 7h–20h (CA01), seulement les heures
- * de début reçues du serveur (CA02). Un clic colore toute la plage de
- * l'intervention (CA06 à CA10).
+ * 2.0 »). Un jour à la fois, sur une grille bornée par le serveur, la même
+ * pour tous les jours (CA01), seulement les heures de début reçues du serveur
+ * (CA02). Un clic colore toute la plage de l'intervention (CA06 à CA10).
  *
  * La sélection est tenue par le parent : c'est lui qui affiche le
  * récapitulatif et les boutons de son étape (Continuer, Retour…).
@@ -37,6 +42,7 @@ interface CalendrierHorairesProps {
 export function CalendrierHoraires({
     periode,
     horaires,
+    grille,
     jourInitial,
     selection,
     onSelection,
@@ -118,8 +124,12 @@ export function CalendrierHoraires({
                     locale={frLocale}
                     headerToolbar={false}
                     allDaySlot={false}
-                    slotMinTime="07:00:00"
-                    slotMaxTime="20:00:00"
+                    // CA01 (RG15) : bornes du serveur, la même grille chaque
+                    // jour. Elles sont en heure de Paris, la grille en heure
+                    // du navigateur : identiques en France (exception du
+                    // fuseau, Frontend/CLAUDE.md section 9)
+                    slotMinTime={`${grille.debut}:00`}
+                    slotMaxTime={`${grille.fin}:00`}
                     events={events}
                     eventClick={choisir}
                     // Blocs vides : l'heure se lit sur l'axe de gauche

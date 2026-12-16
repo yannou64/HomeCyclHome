@@ -46,6 +46,13 @@
     color: $color-text-label;
 }
 
+// « Nous allons vous contacter » (CA14) : sous l'horaire, dans la couleur
+// d'avertissement de la pastille (option A, choix de Yannick du 16/12/2026)
+.aContacter {
+    font-size: $font-size-label;
+    color: $color-warning;
+}
+
 .badge {
     flex-shrink: 0;
     display: inline-flex;
@@ -65,12 +72,12 @@
         color: $color-text-primary;
     }
 
+    // Libellé court : la pastille tient sur une ligne (CA14)
     &.badgeAReconfirmer {
         background: transparent;
         border: 1px solid $color-warning;
         color: $color-warning;
-        white-space: normal;
-        text-align: right;
+        white-space: nowrap;
     }
 
     &.badgeAnnulee {

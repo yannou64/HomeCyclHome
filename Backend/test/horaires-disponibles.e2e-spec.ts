@@ -66,6 +66,8 @@ describe('US-02 Calculer et proposer les horaires disponibles 2.0', () => {
                     fin: instantDuJour(demain, 570).toISOString(),
                 },
             ],
+            // Bornes de la grille (RG15) : 8h30 → 8h00, fin 9h30 → 10h00
+            grille: { debut: '08:00', fin: '10:00' },
         });
     });
 

@@ -19,7 +19,7 @@ import styles from './CreneauSelector.module.scss';
 export function CreneauSelector() {
     const { zone, forfait, goToStep, setCreneau } = useReservation();
     const { isAuthenticated } = useAuth();
-    const { periode, horaires, isLoading, error } = useHoraires(
+    const { periode, horaires, grille, isLoading, error } = useHoraires(
         zone?.zoneId ?? '',
         forfait?.forfaitId ?? '',
     );
@@ -41,9 +41,11 @@ export function CreneauSelector() {
     return (
         <EtapeTunnel
             titre="Choisissez votre créneau"
-            // Sans horaire, pas de Continuer : seul le lien Retour reste
+            // Sans horaire, pas de Continuer : seul le lien Retour reste.
+            // La grille n'existe que s'il y a des horaires (null sinon) :
+            // la tester suffit, et garantit qu'elle est passée au calendrier
             actions={
-                horaires.length > 0 && (
+                grille && (
                     <CTAButton onClick={continuer} disabled={!selection}>
                         Continuer
                     </CTAButton>
@@ -51,10 +53,11 @@ export function CreneauSelector() {
             }
             onRetour={() => goToStep('cycle')}
         >
-            {horaires.length > 0 ? (
+            {grille ? (
                 <CalendrierHoraires
                     periode={periode}
                     horaires={horaires}
+                    grille={grille}
                     selection={selection}
                     onSelection={setSelection}
                 />

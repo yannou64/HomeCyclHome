@@ -212,6 +212,10 @@ par heure** : `shared/domain/horaires.ts` — `unHoraireParHeure(blocs, creneaux
 garde, pour chaque heure de début, le bloc du technicien le moins chargé du jour ;
 à égalité, le premier dans l'ordre des créneaux (le repository les trie par heure
 puis par technicien). Sert à la consultation et au recalcul à la confirmation.
+**Bornes de la grille du calendrier** : `bornesGrille(horaires)`, exportée par
+`intervention/use-cases/get-horaires-disponibles.use-case.ts` et reprise par
+les horaires de la création par l'admin ; champ `grille` de la réponse, `null`
+sans horaire.
 **Couverture d'une adresse** : `shared/domain/couverture-zone.ts` —
 `pointDansPolygone` (ray casting) et `zoneContenant(zones, point)`. Sert à la
 vérification de couverture du tunnel et à la confirmation, qui déduit la zone de

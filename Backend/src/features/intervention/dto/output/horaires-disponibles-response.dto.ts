@@ -26,9 +26,24 @@ export class PeriodeHorairesResponseDto {
 }
 
 /**
+ * Bornes de la grille du calendrier (RG15), en heures d'horloge de Paris :
+ * du premier début arrondi à l'heure inférieure à la dernière fin arrondie à
+ * l'heure supérieure, sur tous les jours de la période. La même grille sert
+ * à chaque jour.
+ */
+export class GrilleHorairesResponseDto {
+    @ApiProperty({ example: '08:00' })
+    debut!: string;
+
+    @ApiProperty({ example: '17:00' })
+    fin!: string;
+}
+
+/**
  * Réponse de la demande des horaires. La période est renvoyée pour que le
  * calendrier borne sa navigation sans calculer de jour lui-même (même choix
- * que les écarts du 22/11 et du 23/11/2026). Liste vide : aucun créneau (RG18).
+ * que les écarts du 22/11 et du 23/11/2026). Liste vide : aucun créneau (RG18),
+ * et pas de grille.
  */
 export class HorairesDisponiblesResponseDto {
     @ApiProperty({ type: () => PeriodeHorairesResponseDto })
@@ -36,4 +51,11 @@ export class HorairesDisponiblesResponseDto {
 
     @ApiProperty({ type: () => [HoraireResponseDto] })
     horaires!: HoraireResponseDto[];
+
+    @ApiProperty({
+        type: () => GrilleHorairesResponseDto,
+        nullable: true,
+        description: 'null quand aucun horaire n’est proposé',
+    })
+    grille!: GrilleHorairesResponseDto | null;
 }

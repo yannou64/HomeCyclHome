@@ -423,8 +423,8 @@ incohérence entre maquette, wireframe du vault et design system.
 - **Variables d'environnement** préfixées `VITE_` ; jamais de clé API en dur.
 - **Heure affichée** : formatée par `Intl.DateTimeFormat` avec
   `timeZone: 'Europe/Paris'` (le fuseau d'exploitation), jamais par `getHours()`.
-  Référence : `technicien/utils/formatInterventionTechnicien`.
-  `intervention/utils/formatIntervention` (client) sera corrigé quand on le touche.
+  Références : `technicien/utils/formatInterventionTechnicien`,
+  `intervention/utils/formatIntervention` (client).
   Exception assumée : le calendrier du tunnel de réservation
   (`shared/utils/horaires`, `shared/components/CalendrierHoraires`, partagé avec la création par l'admin) suit le fuseau du navigateur, comme la grille
   FullCalendar qu'il accompagne ; corriger l'heure seule désaccorderait la

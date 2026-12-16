@@ -12,6 +12,7 @@ import {
     INTERVENTIONS_REPO,
     type IInterventionsRepository,
 } from '../repositories/interventions.repository.interface';
+import { bornesGrille } from './get-horaires-disponibles.use-case';
 import { controlerDemandeCreation } from './verifier-demande-creation.use-case';
 
 /** RG6 : d'aujourd'hui (J+0) au 30ᵉ jour (J+30) inclus. */
@@ -67,13 +68,15 @@ export class GetHorairesCreationUseCase {
             creneaux,
         );
 
-        // CA07 : début et fin seulement, jamais le technicien (RG7)
+        // CA07 : début et fin seulement, jamais le technicien (RG7) ; les
+        // bornes de la grille suivent la règle de la réservation (RG5)
         return {
             periode: { debut: premierJour, fin: dernierJour },
             horaires: retenus.map((b) => ({
                 debut: b.debut.toISOString(),
                 fin: b.fin.toISOString(),
             })),
+            grille: bornesGrille(retenus),
         };
     }
 }

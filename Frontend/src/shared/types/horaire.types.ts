@@ -18,7 +18,15 @@ export type PeriodeHoraires = {
     fin: string; // AAAA-MM-JJ, compris
 };
 
+// Bornes de la grille du calendrier (RG15), calculées par le serveur sur tous
+// les jours de la période : la même grille pour chaque jour
+export type GrilleHoraires = {
+    debut: string; // « HH:MM », premier début arrondi à l'heure inférieure
+    fin: string; // « HH:MM », dernière fin arrondie à l'heure supérieure
+};
+
 export type HorairesDisponibles = {
     periode: PeriodeHoraires;
     horaires: Horaire[]; // triés chronologiquement ; vide = aucun créneau
+    grille: GrilleHoraires | null; // null exactement quand horaires est vide
 };
