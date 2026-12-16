@@ -80,8 +80,9 @@ import { INTERVENTIONS_REPO } from './repositories/interventions.repository.inte
         GetHorairesCreationUseCase,
         CreerInterventionPourClientUseCase,
     ],
-    // Les compteurs des onglets, repris par le tableau de bord de l'admin
-    // (« Consulter les alertes du tableau de bord 2.0 », RG10)
-    exports: [GetCompteursInterventionsUseCase],
+    // Les compteurs des onglets et la lecture de l'activité du mois (même
+    // condition que la liste « Toutes »), repris par le tableau de bord de
+    // l'admin (« Consulter les alertes du tableau de bord 2.0 », RG10)
+    exports: [GetCompteursInterventionsUseCase, INTERVENTIONS_REPO],
 })
 export class InterventionModule {}

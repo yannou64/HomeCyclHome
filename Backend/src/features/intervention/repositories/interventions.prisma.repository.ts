@@ -22,6 +22,7 @@ import type {
     InterventionTechnicien,
     EtatDeclaration,
     InterventionAReprendre,
+    LigneActivite,
 } from './interventions.repository.interface';
 import type { CreneauPlanifie } from '../../../shared/domain/blocs';
 import {
@@ -45,6 +46,7 @@ import {
     instantDuJour,
     jourTravail,
     minutesDuJour,
+    type JourCalendaire,
 } from '../../../shared/domain/jour-travail';
 
 // Durée d'un créneau : la fenêtre verrouillée à l'annulation s'en déduit
@@ -77,9 +79,13 @@ const CONDITION_ONGLET = {
 
 // Condition complète d'une recherche : l'onglet, plus les filtres de RG9,
 // qui ne valent que pour « toutes ». Chaque filtre absent n'ajoute rien :
-// ceux qui sont présents se combinent (ET).
+// ceux qui sont présents se combinent (ET). Seule définition : la liste et
+// l'activité du mois du tableau de bord la lisent (RG10 du tableau de bord).
 function whereRecherche(
-    recherche: RechercheOnglet,
+    recherche: Pick<
+        RechercheOnglet,
+        'onglet' | 'statut' | 'technicienId' | 'zoneId' | 'du' | 'au'
+    >,
 ): Prisma.InterventionWhereInput {
     const { onglet, statut, technicienId, zoneId, du, au } = recherche;
     if (onglet !== 'toutes') return CONDITION_ONGLET[onglet];
@@ -1055,6 +1061,35 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             ],
         );
         return { conflits, planifies, aCloturer };
+    }
+
+    async trouverActivite(
+        du: JourCalendaire,
+        au: JourCalendaire,
+    ): Promise<LigneActivite[]> {
+        // La condition de la liste « Toutes » filtrée sur la période (jours
+        // de Paris, bornes incluses) : la card et la liste qu'elle ouvre
+        // comptent les mêmes interventions (RG10 du tableau de bord)
+        const lignes = await this.prisma.intervention.findMany({
+            where: whereRecherche({ onglet: 'toutes', du, au }),
+            select: {
+                statut: true,
+                date_prevue: true,
+                date_cloture: true,
+                historique_prix: { select: { montant: true } },
+                paiement: { select: { montant_total: true } },
+            },
+        });
+        // Decimal (PostgreSQL) → nombre, comme le reste du repository
+        return lignes.map((i) => ({
+            statut: i.statut,
+            datePrevue: i.date_prevue,
+            cloturee: i.date_cloture !== null,
+            prixFige: Number(i.historique_prix.montant),
+            montantEncaisse: i.paiement
+                ? Number(i.paiement.montant_total)
+                : null,
+        }));
     }
 
     async trouverEtatPhotos(interventionId: string): Promise<{

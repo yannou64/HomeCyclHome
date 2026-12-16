@@ -126,6 +126,7 @@ export type OptionsIntervention = {
     commentaireClient?: string; // aucun par défaut
     commentaireTechnicien?: string; // commentaire partagé ; aucun par défaut
     dateCloture?: Date; // renseignée = clôturée ; aucune par défaut
+    prix?: number; // prix figé à la réservation ; 59 par défaut
 };
 
 /**
@@ -157,7 +158,7 @@ export async function creerIntervention(
             nom: `Forfait ${suffixe}`,
             duree_minutes: options.dureeMinutes ?? 60,
             historique_prix: {
-                create: { montant: 59, date_debut: new Date() },
+                create: { montant: options.prix ?? 59, date_debut: new Date() },
             },
         },
         include: { historique_prix: true },
