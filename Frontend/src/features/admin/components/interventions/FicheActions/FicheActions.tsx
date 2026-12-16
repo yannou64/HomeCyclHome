@@ -21,7 +21,7 @@ const LIBELLES: Record<ActionFiche, string> = {
     'creer-intervention': 'Créer une nouvelle intervention',
     // Affichées par FicheCloture, en bas de la fiche, pas ici
     cloturer: 'Clôturer',
-    'decocher-cloture': 'Décocher la clôture',
+    'decocher-cloture': 'Dé-clôturer',
 };
 
 /**

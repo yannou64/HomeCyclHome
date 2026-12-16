@@ -6,9 +6,9 @@ import {
 import { entreeCommentaire } from '../../../shared/domain/commentaire-partage';
 
 /**
- * Décocher la clôture d'une intervention (US-03 « Rouvrir une intervention
- * clôturée 2.0 »). La confirmation a eu lieu à l'écran (RG11) : le serveur
- * vide la date de clôture et trace le décochage, en une transaction.
+ * Le bouton « Dé-clôturer » d'une intervention (US-03 « Rouvrir une
+ * intervention clôturée 2.0 »). La confirmation a eu lieu à l'écran (RG11) :
+ * le serveur vide la date de clôture et trace la levée, en une transaction.
  *
  * Comme le veut la séquence, rien n'est lu avant d'écrire : l'écriture
  * conditionnelle (« encore Réalisée et clôturée ») suffit à refuser une

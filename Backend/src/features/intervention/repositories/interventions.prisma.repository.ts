@@ -1516,7 +1516,7 @@ export class InterventionsPrismaRepository implements IInterventionsRepository {
             await this.prisma.$transaction(async (tx) => {
                 // 1. Écriture conditionnelle : la date n'est vidée que si
                 //    l'intervention est encore Réalisée et clôturée (RG11).
-                //    De deux décochages simultanés, le second attend le
+                //    De deux levées simultanées, la seconde attend le
                 //    verrou de la ligne, puis ne la trouve plus clôturée :
                 //    0 ligne, refusé (RG13).
                 exigerLignesModifiees(

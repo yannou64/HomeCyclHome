@@ -27,7 +27,8 @@ interface FicheClotureProps {
  *   correction (US-01) ; « Clôturer » (US-02) clôture directement sans
  *   écart (CA05), ou ouvre la fenêtre de justification (CA06). Clôturée,
  *   l'admin revient à l'onglet Interventions (CA19) ;
- * - clôturée : « Décocher la clôture » ouvre la confirmation (US-03).
+ * - clôturée : « Dé-clôturer », la seule action (US-03, CA02), ouvre la
+ *   fenêtre de confirmation (CA03).
  */
 export function FicheCloture({
     interventionId,
@@ -97,7 +98,7 @@ export function FicheCloture({
                         className={styles.secondaire}
                         onClick={() => setOuvert('decocher-cloture')}
                     >
-                        Décocher la clôture
+                        Dé-clôturer
                     </button>
                 )}
             </div>

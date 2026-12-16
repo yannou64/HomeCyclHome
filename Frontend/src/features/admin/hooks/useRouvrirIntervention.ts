@@ -3,7 +3,7 @@ import { adminInterventionsService } from '../services/adminInterventionsService
 import { getApiErrorMessage } from '../../../shared/utils/apiError';
 
 /**
- * Décocher la clôture d'une intervention (US-03 « Rouvrir une intervention
+ * « Dé-clôturer » une intervention (US-03 « Rouvrir une intervention
  * clôturée 2.0 »), après la confirmation : action déclenchée par l'admin,
  * état local modifié dans la fonction appelée par le clic.
  */
