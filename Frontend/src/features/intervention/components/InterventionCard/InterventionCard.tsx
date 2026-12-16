@@ -16,8 +16,9 @@ interface InterventionCardProps {
 /**
  * Une intervention dans « Mes interventions » (US-01) : date, plage arrondie
  * et statut (CA05), forfait et prix figé, prénom du technicien (CA07),
- * libellé du vélo (CA06), adresse. « À reconfirmer » sur un fond
- * d'avertissement (CA08).
+ * libellé du vélo (CA06), adresse. « À reconfirmer » (CA08) sur un fond
+ * d'avertissement (CA13), avec « Nous allons vous contacter » sous l'horaire
+ * (CA14).
  */
 export function InterventionCard({
     intervention,
@@ -34,6 +35,13 @@ export function InterventionCard({
                 <div className={styles.dateBlock}>
                     <span className={styles.date}>{formatDate(i.debut)}</span>
                     <span className={styles.time}>{formatPlage(i)}</span>
+                    {/* CA14 (RG4) : texte sous l'horaire, hors de la
+                        pastille, pour qu'elle tienne sur une ligne */}
+                    {aReconfirmer && (
+                        <span className={styles.aContacter}>
+                            Nous allons vous contacter
+                        </span>
+                    )}
                 </div>
                 <span
                     className={`${styles.badge} ${styles[`badge${i.statut}`]}`}
