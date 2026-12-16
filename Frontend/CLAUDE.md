@@ -175,6 +175,10 @@ site. Briques en place, à réutiliser par les écrans suivants :
 - retour à la liste avec un message : `navigate('/technicien', { state: {
   message } })` pour un refus, `{ message, succes: true }` pour un succès ;
   la liste l'affiche en erreur ou en confirmation.
+- titre d'un écran de liste en bandeau blanc pleine largeur (marges négatives
+  sur le padding du cadre) : `technicien/components/MesInterventionsTechnicien` ;
+- informations regroupées en cartes blanches, une par thème :
+  `technicien/components/FicheInterventionTechnicien` (classe `.carte`).
 
 **Styles inline :** seulement pour une valeur calculée à l'exécution (variable CSS,
 durée d'animation).
