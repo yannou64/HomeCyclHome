@@ -251,6 +251,12 @@ redéfinir « en conflit » ni « à clôturer ». **Tableau de bord** :
 `GetAdminStatsUseCase` reprend `GetCompteursInterventionsUseCase` (exporté par
 `InterventionModule`) et `derniersCreneaux()` (`PLANNING_REPO`, exporté par
 `PlanningModule`) ; il ne redéfinit aucun compteur ni la dernière couverture.
+**Activité du mois** : `GetActiviteMoisUseCase` lit `trouverActivite(du, au)`
+(`INTERVENTIONS_REPO`, exporté par `InterventionModule`), qui reprend
+`whereRecherche`, la condition de *Toutes* filtrée sur la période : un compteur
+du mois et la liste qu'il ouvre comptent les mêmes interventions. La réponse
+renvoie aussi `aujourdhui` (jour de Paris) : l'écran ne recalcule jamais le
+fuseau.
 **Fiche d'une intervention** :
 `findFicheIntervention` (repository des interventions) est la seule lecture
 d'une fiche, partagée par l'admin et le technicien ; chaque use case n'en
@@ -396,7 +402,7 @@ En CI, le job `test-backend` fournit une base PostgreSQL jetable et les variable
 | `viderLaBase(prisma)` | `TRUNCATE … CASCADE` de toutes les tables sauf `_prisma_migrations` ; à appeler en `beforeEach` |
 | `creerUtilisateur(prisma, role, options?)` | Utilisateur actif, email unique, mot de passe `MOT_DE_PASSE_DE_TEST` ; options `nom`, `prenom`, `email`, `telephone` pour un test de recherche |
 | `seConnecter(app, utilisateur)` | Connexion par la vraie route `/api/auth/login`, renvoie les cookies à passer en `.set('Cookie', cookies)` |
-| `creerIntervention(prisma, options?)` | Intervention avec tout ce qu'elle exige (client, technicien, cycle, adresse liée, forfait, prix) ; options `statut`, `clientId`, `technicienId` pour réutiliser un utilisateur déjà connecté, `datePrevue`, `dureeMinutes`, `commentaireClient`, `commentaireTechnicien` |
+| `creerIntervention(prisma, options?)` | Intervention avec tout ce qu'elle exige (client, technicien, cycle, adresse liée, forfait, prix) ; options `statut`, `clientId`, `technicienId` pour réutiliser un utilisateur déjà connecté, `datePrevue`, `dureeMinutes`, `prix` (prix figé, 59 par défaut), `commentaireClient`, `commentaireTechnicien` |
 | `creerPhoto(prisma, interventionId, contexte?)` | Photo jointe directement en base, contexte `client` par défaut ; renvoie `id` et `url` |
 | `creerCycle(prisma, utilisateurId)` · `creerAdresseDe(prisma, utilisateurId)` | Un cycle de l'utilisateur ; une `Adresse` et son lien `PeutSeSituer` (renvoie les deux ids) |
 | `creerForfait(prisma, { dureeMinutes?, isActif?, prix? })` | Forfait au nom unique, 60 min, actif, prix actif depuis la veille ; `prix: null` = sans prix ; renvoie `id` et `prixId` |
@@ -414,6 +420,11 @@ Une fabrique manque pour un test : l'ajouter dans `test/helpers/fabriques.ts`,
 Modèle : `test/banc-integration.e2e-spec.ts` (application créée en `beforeAll`,
 base vidée en `beforeEach`, `app.close()` en `afterAll`). Il vérifie le banc
 lui-même et ne porte pas de `CAnn`.
+
+**Figer « aujourd'hui » dans un test d'intégration :** ne figer que l'horloge
+`Date`, avec `jest.useFakeTimers({ now, doNotFake: [...] })`, tous les autres
+minuteurs dans `doNotFake`. La connexion (JWT) et le pilote `pg` continuent de
+fonctionner. Modèle : `test/activite-mois.e2e-spec.ts`.
 
 **Remise à zéro complète de la base de test** (migrations réécrites, base
 corrompue) : à la main, par Yannick, jamais par l'IA (Prisma bloque

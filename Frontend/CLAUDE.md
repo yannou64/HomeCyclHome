@@ -153,6 +153,11 @@ composant.
   Recopiées dans les modules qui les affichent (`composes` impossible entre
   fichiers) : `AdminInterventionsList`, `AdminInterventionsSection`,
   `FicheEntete`.
+- **Histogramme** (palette C, validée par le skill dataviz, choix de Yannick
+  du 16/12/2026) : *Planifiée* `$color-graphe-planifiee`, *En conflit*
+  `$color-danger`, *Réalisée* `$color-graphe-realisee`. Le texte (légende,
+  valeurs) reste à la couleur du texte, jamais à celle de la série. Référence :
+  `admin/components/dashboard/HistogrammeMois` (SVG écrit à la main).
 
 **Tailles et hauteurs** (option B « Lisible », choix de Yannick du 16/12/2026) :
 - `$font-size-label` (14 px) : libellé de formulaire, message d'erreur, texte
@@ -173,6 +178,11 @@ composant.
 - Card d'une page du site client : `shared/components/Card` telle quelle
   (largeur `$largeur-etape`, padding `$spacing-md`, ombre `$shadow-sm`), sans
   surcharge.
+
+**Tableau de bord de l'admin :** une card commune,
+`admin/components/dashboard/CarteTableauDeBord` (titre, chiffre, sous-texte ;
+un `<button>` si elle est cliquable), et les mixins `cadre-tableau-de-bord` et
+`libelle-tableau-de-bord`, partagés avec le bloc de l'activité du mois.
 
 **Constantes d'affichage partagées :** une correspondance utilisée à plusieurs
 endroits (couleur de zone → code hexadécimal…) vit dans un seul fichier de `shared/`.
@@ -351,6 +361,14 @@ export function useAdminForfaits() {
 - `{ enabled: false }` suspend le chargement (dialogue fermé, utilisateur non
   connecté).
 - Référence avec filtres : `features/admin/hooks/useAdminUsers.ts`.
+
+**Ouvrir une section de l'admin avec des filtres** (un clic du tableau de
+bord) : `AdminLayout` garde l'état d'arrivée et le passe à la section en
+`ongletInitial` ou `filtresInitiaux`. Le hook ne le lit qu'au premier rendu
+(`useState(filtresInitiaux)`) ; le menu latéral le remet à zéro. Les champs de
+filtre sont contrôlés par l'état du hook, pour afficher un filtre posé
+ailleurs. Références : `admin/components/interventions/AdminInterventionsSection`,
+`admin/components/users/AdminUsersSection`.
 
 **Déclencher une action** (connexion, envoi de formulaire, suppression) : état local
 `isLoading` / `error` modifié **dans la fonction appelée par l'événement**. Référence :
