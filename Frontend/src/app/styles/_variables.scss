@@ -26,6 +26,14 @@ $color-error: color.adjust($color-myViolet, $lightness: -30%);
 // Actions destructrices (boutons « Supprimer ») et signaux de conflit
 $color-danger: #b91c1c; // contraste 6,5:1 sur blanc
 
+// Histogramme du tableau de bord (option C, choix de Yannick du 16/12/2026) :
+// Planifiée en bleu, En conflit en $color-danger, Réalisée en vert d'eau.
+// Palette passée au validateur du skill dataviz (écart des couleurs voisines
+// et lisibilité pour les daltoniens). Le vert d'eau contraste peu sur blanc
+// (2,5:1) : ses valeurs restent lisibles par l'infobulle et le tableau.
+$color-graphe-planifiee: #257de0;
+$color-graphe-realisee: #00b894;
+
 // Messages de succès et état réussi : le vert menthe de la charte en fond,
 // le texte en $color-text-primary (choix de Yannick du 16/12/2026). Le vert
 // menthe est trop pâle pour servir de couleur de texte.
@@ -60,6 +68,11 @@ $line-height-texte: 1.6;
 // principal est un peu plus haut, pour rester le premier repère de l'écran
 $hauteur-controle: 48px;
 $hauteur-cta: 56px;
+// Largeur minimale commune des deux boutons principaux empilés de la fiche
+// intervention de l'admin, « Ajouter » (commentaire) et « Clôturer » : même
+// taille quel que soit le libellé, « En cours… » compris (choix de Yannick
+// du 16/12/2026)
+$largeur-bouton-fiche: 9rem;
 
 //spacing
 $spacing-xs: 0.5rem; // 8px

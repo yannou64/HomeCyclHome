@@ -99,7 +99,7 @@ export type ModifierStatutPayload = {
     paiement?: PaiementPayload; // Réalisée seulement
 };
 
-// « Enregistrer » du dialogue « Contrôler le paiement » (cas d'utilisation
+// « Enregistrer » du dialogue « Corriger le paiement » (cas d'utilisation
 // « (Admin) Contrôler le paiement et clôturer une intervention 2.0 ») : le
 // paiement, corrigé ou non (US-01). La clôture est un geste distinct
 // (écart E1 du 15/12/2026)

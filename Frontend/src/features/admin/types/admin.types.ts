@@ -27,6 +27,12 @@ export type GetUsersParams = {
     isActif?: boolean;
 };
 
+// Filtres de la page Utilisateurs réglables à l'arrivée, sans la pagination
+export type FiltresUtilisateurs = Pick<
+    GetUsersParams,
+    'search' | 'role' | 'isActif'
+>;
+
 export type CreateUserPayload = {
     nom: string;
     prenom: string;

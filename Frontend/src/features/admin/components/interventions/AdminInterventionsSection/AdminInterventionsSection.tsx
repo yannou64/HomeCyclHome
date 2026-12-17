@@ -12,6 +12,7 @@ import { FicheIntervention } from '../FicheIntervention/FicheIntervention';
 import { CreationIntervention } from '../CreationIntervention/CreationIntervention';
 import type {
     CompteursInterventions,
+    FiltresInterventions,
     OngletInterventions,
 } from '../../../types/adminIntervention.types';
 import styles from './AdminInterventionsSection.module.scss';
@@ -34,6 +35,9 @@ interface AdminInterventionsSectionProps {
     // cliquée sur le tableau de bord (« Ouvrir la page de traitement d'une
     // alerte 2.0 », RG3, RG7)
     ongletInitial?: OngletInterventions;
+    // Filtres de « Toutes » à l'arrivée : la période du mois, et un statut,
+    // quand on vient d'une card de l'activité du mois (RG17 du tableau de bord)
+    filtresInitiaux?: FiltresInterventions;
 }
 
 /**
@@ -43,6 +47,7 @@ interface AdminInterventionsSectionProps {
  */
 export function AdminInterventionsSection({
     ongletInitial,
+    filtresInitiaux,
 }: AdminInterventionsSectionProps) {
     const {
         interventions,
@@ -56,7 +61,7 @@ export function AdminInterventionsSection({
         setFiltres,
         setPage,
         recharger,
-    } = useAdminInterventions(ongletInitial);
+    } = useAdminInterventions(ongletInitial, filtresInitiaux);
 
     // Fiche ouverte (US-02) : null = la liste. Même navigation que la page
     // d'un technicien dans la section Planning : un état, pas une route

@@ -10,6 +10,7 @@ import { UpdateUserUseCase } from './use-cases/update-user.use-case';
 import { ADMIN_USERS_REPO } from './repositories/admin-users.repository.interface';
 import { ADMIN_STATS_REPO } from './repositories/admin-stats.repository.interface';
 import { GetAdminStatsUseCase } from './use-cases/get-admin-stats.use-case';
+import { GetActiviteMoisUseCase } from './use-cases/get-activite-mois.use-case';
 import { InterventionModule } from '../intervention/intervention.module';
 import { PlanningModule } from '../planning/planning.module';
 
@@ -34,6 +35,7 @@ import { PlanningModule } from '../planning/planning.module';
             useClass: AdminStatsPrismaRepository,
         },
         GetAdminStatsUseCase,
+        GetActiviteMoisUseCase,
     ],
 })
 export class AdminModule {}

@@ -3,6 +3,7 @@ import { useAsyncData } from '../../../shared/hooks/useAsyncData';
 import { adminUsersService } from '../services/adminUsersService';
 import type {
     CreateUserPayload,
+    FiltresUtilisateurs,
     GetUsersParams,
     PaginatedUsers,
     UpdateUserPayload,
@@ -14,10 +15,16 @@ const EMPTY_PAGE: PaginatedUsers = {
     meta: { total: 0, page: 1, limit: 6, totalPages: 1 },
 };
 
-export function useAdminUsers() {
+/**
+ * @param filtresInitiaux filtres à l'arrivée, lus au premier rendu
+ *   seulement : aucun depuis le menu, les techniciens actifs depuis le
+ *   tableau de bord (RG17)
+ */
+export function useAdminUsers(filtresInitiaux: FiltresUtilisateurs = {}) {
     const [filters, setFilters] = useState<GetUsersParams>({
         page: 1,
         limit: 6,
+        ...filtresInitiaux,
     });
 
     // Le loader dépend des filtres : useCallback ne le recrée que lorsqu'ils

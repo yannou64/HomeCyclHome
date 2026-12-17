@@ -1,80 +1,33 @@
 @use '../../../../../app/styles/index' as *;
 
-// Mise en forme provisoire, reprise des cartes des chiffres clés : la forme
-// définitive des alertes est un choix de Yannick
-.alertes {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-md;
-    margin-bottom: $spacing-lg;
-}
-
-.alerte {
+// Deux colonnes égales : la couverture prend toute la ligne (pleineLargeur),
+// conflits et à clôturer se partagent la suivante (écart E13). Une seule
+// colonne sur mobile.
+.grille {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: $spacing-sm;
-    padding: $spacing-md $spacing-lg;
-    background: #fff;
-    border: 1px solid $color-border;
-    border-radius: $radius-lg;
-    box-shadow: $shadow-sm;
-    // Remise à zéro du style natif du bouton : l'alerte garde l'aspect
-    // d'une carte, cliquable en entier
-    width: 100%;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
+    grid-template-columns: 1fr;
+    gap: $spacing-md;
 
-    &:hover,
-    &:focus-visible {
-        border-color: $color-myBrown;
+    @media (min-width: $bp-tablet) {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-.icone {
-    width: 1.5rem;
-    height: 1.5rem;
-    color: $color-myBrown;
-}
-
-.titre {
-    font-size: $font-size-body;
-    font-weight: $font-bold;
-    color: $color-text-primary;
-}
-
-.nombre {
-    font-size: $font-size-h2;
-    font-weight: $font-bold;
-    color: $color-text-primary;
-}
-
-// La liste des zones passe sous le titre, sur toute la largeur
+// Les petites cards des zones, centrées dans l'alerte, à largeur fixe : la
+// dernière ligne, incomplète, reste centrée elle aussi
 .zones {
-    grid-column: 1 / -1;
     display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-}
-
-.zone {
-    display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: $spacing-sm;
-    font-size: $font-size-body;
-}
 
-.nomZone {
-    color: $color-text-primary;
-}
-
-.etat {
-    color: $color-text-label;
+    > * {
+        width: 14rem;
+    }
 }
 
 .rien {
-    margin-bottom: $spacing-lg;
+    margin: 0;
     font-size: $font-size-body;
     color: $color-text-label;
 }

@@ -94,23 +94,12 @@
     gap: $spacing-xs;
 }
 
-// Bouton principal, aligné à droite sous la saisie
+// Bouton principal, aligné à droite sous la saisie : le mixin des
+// formulaires de l'admin, et la largeur de « Clôturer » juste dessous
 .bouton {
+    @include bouton-principal-admin;
     align-self: flex-end;
-    padding: $spacing-xs $spacing-md;
-    border: none;
-    border-radius: $radius-md;
-    background-color: $color-myOrange;
-    font-family: $font-primary;
-    font-size: $font-size-body;
-    font-weight: $font-semibold;
-    color: white;
-    cursor: pointer;
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
+    min-width: $largeur-bouton-fiche;
 }
 
 // Photos du technicien, sous le commentaire (RG10, écart W2). Mêmes

@@ -1,0 +1,82 @@
+@use '../../../../../app/styles/index' as *;
+
+// Une seule forme pour toutes les cards du tableau de bord (RG18) : titre,
+// chiffre, sous-texte facultatif
+.carte {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-xs;
+    @include cadre-tableau-de-bord;
+    // Remise à zéro du style natif quand la card est un bouton
+    width: 100%;
+    font: inherit;
+    color: $color-text-primary;
+    text-align: left;
+}
+
+// Une card cliquable se signale au survol (RG18) ; les autres ne changent
+// pas d'aspect (CA15)
+.cliquable {
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $color-myBrown;
+    }
+}
+
+.pleineLargeur {
+    grid-column: 1 / -1;
+}
+
+.entete {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+}
+
+.icone {
+    display: flex;
+    flex-shrink: 0;
+    color: $color-myBrown;
+
+    svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+.titre {
+    @include libelle-tableau-de-bord;
+}
+
+.chiffre {
+    font-size: 2rem;
+    font-weight: $font-bold;
+    line-height: $line-height-titre;
+}
+
+.sousTexte {
+    font-size: $font-size-label;
+    color: $color-text-label;
+}
+
+// Sous le chiffre : les zones de la couverture, ou l'histogramme
+.contenu {
+    display: block;
+    margin-top: $spacing-xs;
+}
+
+// Une zone de la couverture (RG5) : même forme, en plus petit, sans ombre
+.petite {
+    padding: $spacing-sm $spacing-md;
+    box-shadow: none;
+    border-radius: $radius-md;
+
+    .titre {
+        font-size: $font-size-body;
+        color: $color-text-primary;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+}

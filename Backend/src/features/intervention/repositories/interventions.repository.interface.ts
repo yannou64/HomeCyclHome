@@ -25,6 +25,19 @@ export type GetAdminInterventionsParams = {
     au?: JourCalendaire;
 };
 
+/**
+ * Une intervention du mois, ce que le tableau de bord en lit pour l'activité
+ * et le chiffre d'affaires (US-03 « Afficher l'activité et le chiffre
+ * d'affaires du mois 2.0 »). Montants en euros.
+ */
+export type LigneActivite = {
+    statut: StatutIntervention;
+    datePrevue: Date;
+    cloturee: boolean; // date de clôture renseignée
+    prixFige: number; // prix du forfait à la réservation
+    montantEncaisse: number | null; // null : aucun paiement déclaré
+};
+
 /** Ce que le repository reçoit en plus : la taille de page et l'instant présent. */
 export type RechercheOnglet = GetAdminInterventionsParams & {
     taille: number;
@@ -369,6 +382,16 @@ export interface IInterventionsRepository {
     }>;
     /** Compteurs de Conflits, Planifiés et À clôturer (RG2). */
     compterParOnglet(): Promise<CompteursInterventionsResponseDto>;
+    /**
+     * Interventions d'une période (jours de Paris, bornes incluses), lues
+     * avec la condition de l'onglet « toutes » filtré sur cette période :
+     * le tableau de bord et la liste qu'il ouvre comptent les mêmes (RG10 de
+     * « Consulter les alertes du tableau de bord 2.0 »).
+     */
+    trouverActivite(
+        du: JourCalendaire,
+        au: JourCalendaire,
+    ): Promise<LigneActivite[]>;
     /** Fiche d'une intervention, quel que soit son client, ou null. */
     findFicheIntervention(id: string): Promise<FicheIntervention | null>;
     /**

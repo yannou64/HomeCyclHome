@@ -23,7 +23,7 @@ const euros = new Intl.NumberFormat('fr-FR', {
 });
 
 /**
- * « Contrôler le paiement » (cas d'utilisation « (Admin) Contrôler le
+ * « Corriger le paiement » (cas d'utilisation « (Admin) Contrôler le
  * paiement et clôturer une intervention 2.0 », US-01), ouvert depuis la
  * fiche d'une Réalisée non clôturée : le paiement à corriger, puis
  * enregistrer. La clôture est un geste distinct, le bouton « Clôturer » de
@@ -42,7 +42,7 @@ export function ControlerPaiementDialog({
             <DialogContent className={styles.content}>
                 <DialogHeader>
                     <DialogTitle className={styles.title}>
-                        Contrôler le paiement
+                        Corriger le paiement
                     </DialogTitle>
                 </DialogHeader>
                 {/* Monté à chaque ouverture, démonté à la fermeture : le

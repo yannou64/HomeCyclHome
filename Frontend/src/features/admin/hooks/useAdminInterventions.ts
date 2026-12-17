@@ -31,14 +31,22 @@ const chargerCompteurs = () => adminInterventionsService.getCompteurs();
  * @param ongletInitial onglet sélectionné à l'ouverture : Conflits par
  *   défaut (RG2), À clôturer quand on vient de cette alerte du tableau de
  *   bord (« Ouvrir la page de traitement d'une alerte 2.0 », RG7)
+ * @param filtresInitiaux filtres de « Toutes » à l'ouverture : aucun par
+ *   défaut, la période du mois (et un statut) quand on vient d'une card de
+ *   l'activité du mois (« Consulter les alertes du tableau de bord 2.0 »,
+ *   RG17)
  */
 export function useAdminInterventions(
     ongletInitial: OngletInterventions = 'conflits',
+    filtresInitiaux: FiltresInterventions = {},
 ) {
-    // Lu au premier rendu seulement : ensuite, l'onglet suit les clics
+    // Lus au premier rendu seulement : ensuite, l'onglet et les filtres
+    // suivent les clics. La barre de filtres affiche ces valeurs (elle est
+    // contrôlée par `filtres`) : l'admin voit pourquoi la liste est réduite.
     const [onglet, setOngletState] =
         useState<OngletInterventions>(ongletInitial);
-    const [filtres, setFiltresState] = useState<FiltresInterventions>({});
+    const [filtres, setFiltresState] =
+        useState<FiltresInterventions>(filtresInitiaux);
     const [page, setPage] = useState(1);
 
     // Le chargeur dépend de l'onglet, des filtres et de la page : useCallback
